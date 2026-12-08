@@ -17,7 +17,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+import { cn, resolveMediaUrl } from "@/lib/utils";
 
 interface VideoReelsSectionProps {
   videos: VideoReel[];
@@ -142,7 +142,7 @@ export function VideoReelsSection({
                 >
                   {reel.thumbnailUrl ? (
                     <img
-                      src={reel.thumbnailUrl}
+                      src={resolveMediaUrl(reel.thumbnailUrl)}
                       alt={reel.title}
                       className="h-full w-full rounded-full object-cover"
                     />
@@ -218,7 +218,7 @@ export function VideoReelsSection({
                 >
                   {reel.thumbnailUrl ? (
                     <img
-                      src={reel.thumbnailUrl}
+                      src={resolveMediaUrl(reel.thumbnailUrl)}
                       alt={reel.title}
                       className="h-full w-full object-cover"
                     />
@@ -338,8 +338,8 @@ export function VideoReelsSection({
               <div className="mt-3 aspect-[9/14] max-h-[62vh] w-full overflow-hidden rounded-xl border border-[#E8DDD7] bg-[#2A0D20]">
                 {popupReel.videoUrl ? (
                   <video
-                    src={popupReel.videoUrl}
-                    poster={popupReel.thumbnailUrl}
+                    src={resolveMediaUrl(popupReel.videoUrl)}
+                    poster={resolveMediaUrl(popupReel.thumbnailUrl)}
                     controls
                     autoPlay
                     playsInline
@@ -347,7 +347,7 @@ export function VideoReelsSection({
                   />
                 ) : popupReel.thumbnailUrl ? (
                   <img
-                    src={popupReel.thumbnailUrl}
+                    src={resolveMediaUrl(popupReel.thumbnailUrl)}
                     alt={popupReel.title}
                     className="h-full w-full object-cover"
                   />

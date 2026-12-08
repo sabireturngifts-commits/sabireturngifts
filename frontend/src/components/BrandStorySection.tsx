@@ -4,6 +4,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { Badge } from "@/components/ui/badge";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { Marquee } from "@/components/ui/marquee";
+import { resolveMediaUrl } from "@/lib/utils";
 
 interface BrandStorySectionProps {
   storeInfo: StoreInfo;
@@ -136,7 +137,7 @@ export function BrandStorySection({
                 <figcaption className="mt-4 flex items-center gap-3 border-t border-[#E8DDD7] pt-3">
                   {t.avatarUrl && (
                     <img
-                      src={t.avatarUrl}
+                      src={resolveMediaUrl(t.avatarUrl)}
                       alt={t.author}
                       className="size-9 shrink-0 rounded-full border border-[#E8DDD7] object-cover"
                     />

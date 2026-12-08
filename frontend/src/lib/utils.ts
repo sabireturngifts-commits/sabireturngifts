@@ -25,3 +25,16 @@ export function buildWhatsAppUrl(message: string): string {
   const normalized = digits.length === 10 ? `91${digits}` : digits;
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
+
+const BACKEND_ORIGIN = (import.meta.env.VITE_BACKEND_URL ?? "").replace(/\/+$/, "");
+
+export function resolveMediaUrl(url?: string): string | undefined {
+  if (!url) return undefined;
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:") || url.startsWith("blob:")) {
+    return url;
+  }
+  if (url.startsWith("/uploads") && BACKEND_ORIGIN && !BACKEND_ORIGIN.includes("localhost:4000")) {
+    return `${BACKEND_ORIGIN}${url}`;
+  }
+  return url;
+}

@@ -3,7 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import type { Banner, Product } from "@/types/catalog";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
-import { cn, formatINR, getMemberPrice } from "@/lib/utils";
+import { cn, formatINR, getMemberPrice, resolveMediaUrl } from "@/lib/utils";
 
 interface HeroBannerCarouselProps {
   banners: Banner[];
@@ -80,29 +80,29 @@ export function HeroBannerCarousel({
                     <div className="relative w-full overflow-hidden bg-[#2A0D20]">
                       {/* Responsive Uploaded Background Images */}
                       <img
-                        src={
+                        src={resolveMediaUrl(
                           banner.desktopImageUrl ||
-                          banner.tabletImageUrl ||
-                          banner.mobileImageUrl
-                        }
+                            banner.tabletImageUrl ||
+                            banner.mobileImageUrl
+                        )}
                         alt={banner.title}
                         className="hidden aspect-[3/1] max-h-[440px] w-full object-cover lg:block"
                       />
                       <img
-                        src={
+                        src={resolveMediaUrl(
                           banner.tabletImageUrl ||
-                          banner.desktopImageUrl ||
-                          banner.mobileImageUrl
-                        }
+                            banner.desktopImageUrl ||
+                            banner.mobileImageUrl
+                        )}
                         alt={banner.title}
                         className="hidden aspect-[1024/440] min-h-[300px] w-full object-cover md:block lg:hidden"
                       />
                       <img
-                        src={
+                        src={resolveMediaUrl(
                           banner.mobileImageUrl ||
-                          banner.tabletImageUrl ||
-                          banner.desktopImageUrl
-                        }
+                            banner.tabletImageUrl ||
+                            banner.desktopImageUrl
+                        )}
                         alt={banner.title}
                         className="block aspect-[5/4] min-h-[260px] w-full object-cover md:hidden"
                       />

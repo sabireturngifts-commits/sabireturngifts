@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Product } from "@/types/catalog";
-import { cn } from "@/lib/utils";
+import { cn, resolveMediaUrl } from "@/lib/utils";
 
 interface ProductVisualProps {
   visualType: Product["visualType"];
@@ -35,7 +35,10 @@ export function ProductVisual({
     return () => clearInterval(timer);
   }, [imageUrl, secondaryImageUrl]);
 
-  if (imageUrl) {
+  const resolvedPrimary = resolveMediaUrl(imageUrl);
+  const resolvedSecondary = resolveMediaUrl(secondaryImageUrl);
+
+  if (resolvedPrimary) {
     return (
       <div
         className={cn(
@@ -44,20 +47,20 @@ export function ProductVisual({
         )}
       >
         <img
-          src={imageUrl}
+          src={resolvedPrimary}
           alt={alt}
           className={cn(
             "h-full w-full object-cover transition-all duration-500",
-            secondaryImageUrl
+            resolvedSecondary
               ? mobileShowSecond
                 ? "opacity-0 md:opacity-100 md:group-hover:opacity-0"
                 : "opacity-100 md:group-hover:opacity-0"
               : "group-hover:scale-[1.03]"
           )}
         />
-        {secondaryImageUrl && (
+        {resolvedSecondary && (
           <img
-            src={secondaryImageUrl}
+            src={resolvedSecondary}
             alt={`${alt} alternate view`}
             className={cn(
               "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
