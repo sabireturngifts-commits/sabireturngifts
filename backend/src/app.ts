@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
 import { getDatabaseStatus } from "./config/database.js";
@@ -10,6 +13,10 @@ import { homeRoutes } from "./routes/homeRoutes.js";
 import { inquiryRoutes } from "./routes/inquiryRoutes.js";
 import { productRoutes } from "./routes/productRoutes.js";
 import { ensureUploadsDir, uploadsDir } from "./services/adminService.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const frontendDistDir = path.resolve(__dirname, "../../frontend/dist");
+const frontendIndexHtml = path.join(frontendDistDir, "index.html");
 
 export function createApp() {
   const app = express();
@@ -32,22 +39,24 @@ export function createApp() {
   ensureUploadsDir();
   app.use("/uploads", express.static(uploadsDir));
 
-  app.get("/", (_req, res) => {
-    res.json({
-      status: "ok",
-      service: "Sabi Return Gifts API",
-      environment: env.nodeEnv,
-      database: getDatabaseStatus(),
-      endpoints: {
-        health: `${env.apiPrefix}/health`,
-        home: `${env.apiPrefix}/home`,
-        categories: `${env.apiPrefix}/categories`,
-        products: `${env.apiPrefix}/products`,
-        banners: `${env.apiPrefix}/banners`,
-        videos: `${env.apiPrefix}/videos`,
-      },
-      timestamp: new Date().toISOString(),
-    });
+  const statusPayload = () => ({
+    status: "ok",
+    service: "Sabi Return Gifts API",
+    environment: env.nodeEnv,
+    database: getDatabaseStatus(),
+    endpoints: {
+      health: `${env.apiPrefix}/health`,
+      home: `${env.apiPrefix}/home`,
+      categories: `${env.apiPrefix}/categories`,
+      products: `${env.apiPrefix}/products`,
+      banners: `${env.apiPrefix}/banners`,
+      videos: `${env.apiPrefix}/videos`,
+    },
+    timestamp: new Date().toISOString(),
+  });
+
+  app.get(env.apiPrefix, (_req, res) => {
+    res.json(statusPayload());
   });
 
   app.get(`${env.apiPrefix}/health`, (_req, res) => {
@@ -67,6 +76,18 @@ export function createApp() {
   app.use(env.apiPrefix, cartRoutes);
   app.use(env.apiPrefix, inquiryRoutes);
   app.use(env.apiPrefix, adminRoutes);
+
+  // Serve built React Storefront & Admin Dashboard (/admin) when frontend/dist exists
+  if (fs.existsSync(frontendIndexHtml)) {
+    app.use(express.static(frontendDistDir));
+    app.get(/^\/(?!api|uploads).*/, (_req, res) => {
+      res.sendFile(frontendIndexHtml);
+    });
+  } else {
+    app.get("/", (_req, res) => {
+      res.json(statusPayload());
+    });
+  }
 
   return app;
 }
