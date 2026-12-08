@@ -1,0 +1,200 @@
+export interface SubCategoryNode {
+  slug: string;
+  name: string;
+  description?: string;
+  children?: SubCategoryNode[];
+}
+
+export interface MainCategory {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  iconKey: string;
+  imageUrl?: string;
+  featured: boolean;
+  displayOrder: number;
+  subcategories: SubCategoryNode[];
+}
+
+export interface WholesaleSlab {
+  rangeLabel: string;
+  rateNote: string;
+  price?: number;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  sku: string;
+  categorySlug: string;
+  subcategorySlug: string;
+  occasionSlugs: string[];
+  shortDescription: string;
+  description: string;
+  price: number;
+  compareAtPrice?: number;
+  unitLabel: string;
+  minOrderQty: number;
+  customisable: boolean;
+  customisationOptions: string[];
+  bestseller: boolean;
+  featured: boolean;
+  rating: number;
+  reviewCount: number;
+  dispatchDays: string;
+  imageUrl?: string;
+  secondaryImageUrl?: string;
+  visualType:
+    | "photocover-chocolate"
+    | "chocolate-box"
+    | "photo-frame"
+    | "resin-frame"
+    | "kids-kit"
+    | "stationery-set"
+    | "potli-bag"
+    | "steel-gift"
+    | "tamboolam-set"
+    | "brass-diya"
+    | "jewellery-box"
+    | "gift-hamper"
+    | "combo-set"
+    | "gift-packaging";
+  badgeText?: string;
+  highlights: string[];
+  wholesaleSlabs?: WholesaleSlab[];
+  stockQty?: number;
+  displayOrder?: number;
+  inStock: boolean;
+}
+
+export interface StoreInfo {
+  brandName: string;
+  tagline: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  aboutSummary: string;
+  storyHeadline: string;
+  storyParagraphs: string[];
+  established: string;
+  happyCustomersCount: number;
+  happyCustomersLabel: string;
+  panIndiaDelivery: string;
+  signatureProductTitle: string;
+  signatureProductDescription: string;
+  offerings: string[];
+  promisePillars: Array<{
+    title: string;
+    description: string;
+    iconKey: string;
+  }>;
+  closingStatement: string;
+  contact: {
+    email: string;
+    phone: string;
+    whatsapp: string;
+    location: string;
+    businessHours: string;
+  };
+}
+
+export interface CartItem {
+  id: string;
+  productId: string;
+  slug: string;
+  name: string;
+  unitPrice: number;
+  quantity: number;
+  customisationNote?: string;
+  visualType: Product["visualType"];
+  unitLabel: string;
+}
+
+export interface Cart {
+  cartId: string;
+  items: CartItem[];
+  subtotal: number;
+  totalItems: number;
+  updatedAt: string;
+}
+
+export interface BulkInquiryInput {
+  name: string;
+  phone: string;
+  email?: string;
+  occasion: string;
+  categoryInterest: string;
+  estimatedQuantity: number;
+  eventDate?: string;
+  budgetPerGift?: string;
+  notes?: string;
+}
+
+export interface BulkInquiryRecord extends BulkInquiryInput {
+  id: string;
+  status: "received" | "quoted" | "confirmed" | "completed";
+  createdAt: string;
+}
+
+export interface Banner {
+  id: string;
+  title: string;
+  subtitle: string;
+  badgeText?: string;
+  ctaLabel?: string;
+  navigationTarget: string;
+  desktopImageUrl?: string;
+  tabletImageUrl?: string;
+  mobileImageUrl?: string;
+  showTextOverlay?: boolean;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AnnouncementItem {
+  id: string;
+  text: string;
+  linkTarget?: string;
+  ctaLabel?: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+export interface VideoReel {
+  id: string;
+  title: string;
+  subtitle: string;
+  thumbnailUrl?: string;
+  videoUrl?: string;
+  instagramUrl?: string;
+  linkedProductSlug?: string;
+  linkedCategorySlug?: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CustomerUser {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  avatarUrl?: string;
+  authProvider?: "email" | "google";
+  createdAt: string;
+}
+
+export interface Testimonial {
+  id: string;
+  author: string;
+  city: string;
+  occasion: string;
+  quote: string;
+  rating: number;
+  avatarUrl?: string;
+  isActive: boolean;
+  displayOrder: number;
+}

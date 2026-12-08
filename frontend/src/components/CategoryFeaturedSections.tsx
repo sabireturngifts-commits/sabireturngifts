@@ -1,0 +1,299 @@
+import { useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  Heart,
+  LayoutGrid,
+  MessageCircle,
+  Share2,
+  ShoppingCart,
+} from "lucide-react";
+import type { MainCategory, Product } from "@/types/catalog";
+import { ProductVisual } from "@/components/ProductVisual";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn, formatINR, getMemberPrice } from "@/lib/utils";
+
+interface CategoryFeaturedSectionsProps {
+  categories: MainCategory[];
+  allFeaturedProducts: Product[];
+  wishlistIds: string[];
+  onOpenCategoryPage: (categorySlug: string) => void;
+  onOpenProduct: (productSlug: string) => void;
+  onAddToCart: (product: Product, qty: number) => Promise<void>;
+  onToggleWishlist: (productId: string) => void;
+  onOpenWhatsApp: (context?: string) => void;
+}
+
+export function CategoryFeaturedSections({
+  categories,
+  allFeaturedProducts,
+  wishlistIds,
+  onOpenCategoryPage,
+  onOpenProduct,
+  onAddToCart,
+  onToggleWishlist,
+  onOpenWhatsApp,
+}: CategoryFeaturedSectionsProps) {
+  const [addedId, setAddedId] = useState<string | null>(null);
+
+  const orderedCategories = [...categories].sort(
+    (a, b) => a.displayOrder - b.displayOrder
+  );
+
+  // Build only categories that have at least 1 featured product
+  const populatedCategories = orderedCategories
+    .map((cat) => {
+      const items =
+        cat.slug === "shop-by-occasion"
+          ? allFeaturedProducts
+              .filter((p) => p.featured && p.occasionSlugs.length > 0)
+              .slice(0, 2)
+          : allFeaturedProducts
+              .filter((p) => p.featured && p.categorySlug === cat.slug)
+              .slice(0, 2);
+      return { category: cat, items };
+    })
+    .filter((entry) => entry.items.length > 0);
+
+  if (populatedCategories.length === 0) return null;
+
+  // Group into pairs of 2 categories per section row for Desktop & Tablet
+  const categoryPairs: Array<typeof populatedCategories> = [];
+  for (let i = 0; i < populatedCategories.length; i += 2) {
+    categoryPairs.push(populatedCategories.slice(i, i + 2));
+  }
+
+  const handleQuickAdd = async (p: Product) => {
+    await onAddToCart(p, p.minOrderQty);
+    setAddedId(p.id);
+    setTimeout(() => setAddedId(null), 1500);
+  };
+
+  const renderProductCard = (keyPrefix: string, product: Product) => {
+    const memberPrice = getMemberPrice(product.price, 5);
+    const isWishlisted = wishlistIds.includes(product.id);
+    const isAdded = addedId === product.id;
+
+    return (
+      <article
+        key={`${keyPrefix}-${product.id}`}
+        className="group flex flex-col justify-between rounded-xl border border-[#E8DDD7] bg-white p-2.5 shadow-[0_1px_4px_rgba(70,17,51,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-3"
+      >
+        <div>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => onOpenProduct(product.slug)}
+              className="block w-full cursor-pointer text-left focus:outline-none"
+            >
+              <ProductVisual
+                visualType={product.visualType}
+                imageUrl={product.imageUrl}
+                secondaryImageUrl={product.secondaryImageUrl}
+                alt={product.name}
+              />
+            </button>
+
+            {product.badgeText && (
+              <Badge
+                variant="gold"
+                className="absolute top-1.5 left-1.5 max-w-[calc(100%-2.75rem)] truncate px-1.5 py-0.5 text-[9px] sm:top-2 sm:left-2 sm:max-w-[calc(100%-3rem)] sm:px-2 sm:text-[10px]"
+              >
+                {product.badgeText}
+              </Badge>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onToggleWishlist(product.id)}
+              aria-label={`Shortlist ${product.name}`}
+              className="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#E8DDD7] bg-white/95 text-[#461133] shadow-xs transition-colors hover:bg-[#F8ECE8] sm:top-2 sm:right-2 sm:size-7.5"
+            >
+              <Heart
+                className={cn(
+                  "size-3.5",
+                  isWishlisted && "fill-[#5B1842] text-[#5B1842]"
+                )}
+              />
+            </button>
+          </div>
+
+          <h3 className="mt-2.5 line-clamp-2 font-heading text-xs font-bold leading-snug text-[#461133] sm:text-sm">
+            <button
+              type="button"
+              onClick={() => onOpenProduct(product.slug)}
+              className="cursor-pointer text-left hover:underline"
+            >
+              {product.name}
+            </button>
+          </h3>
+        </div>
+
+        <div className="mt-2.5 space-y-2 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <div className="flex items-baseline gap-1">
+              {product.compareAtPrice && (
+                <span className="text-[10px] text-[#6B7280] line-through">
+                  {formatINR(product.compareAtPrice)}
+                </span>
+              )}
+              <span className="text-xs font-bold text-[#461133] sm:text-sm">
+                {formatINR(product.price)}
+              </span>
+              <span className="text-[10px] text-[#6B7280]">/pc</span>
+            </div>
+
+            <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-bold text-[#78350F] sm:text-[10px]">
+              Member {formatINR(memberPrice)}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              className="h-8 flex-1 px-2 text-[11px] sm:text-xs"
+              onClick={() => void handleQuickAdd(product)}
+            >
+              {isAdded ? (
+                <>
+                  <Check className="size-3" />
+                  Added
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="size-3" />
+                  <span>Add</span>
+                  <span className="hidden sm:inline">to cart</span>
+                </>
+              )}
+            </Button>
+
+            <Button
+              size="icon-sm"
+              variant="whatsapp"
+              className="size-8 shrink-0"
+              aria-label={`Ask on WhatsApp about ${product.name}`}
+              onClick={() => onOpenWhatsApp(product.name)}
+            >
+              <MessageCircle className="size-3.5" />
+            </Button>
+
+            <Button
+              size="icon-sm"
+              variant="outline"
+              className="hidden size-8 shrink-0 sm:inline-flex"
+              aria-label={`Share ${product.name}`}
+              onClick={() => {
+                if (navigator.clipboard) {
+                  void navigator.clipboard.writeText(
+                    `${product.name} — ${formatINR(product.price)} at Sabi Return Gifts`
+                  );
+                }
+              }}
+            >
+              <Share2 className="size-3.5" />
+            </Button>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <div className="border-b border-[#E8DDD7] bg-[#FDFBF7]">
+      {/* Desktop & Tablet: 2 Categories Side-by-Side Per Section */}
+      <div className="hidden divide-y divide-[#E8DDD7] md:block">
+        {categoryPairs.map((pair, pairIdx) => (
+          <section
+            key={`pair-${pairIdx}`}
+            className={cn(
+              "py-10",
+              pairIdx % 2 === 1 ? "bg-[#F8ECE8]/40" : "bg-[#FDFBF7]"
+            )}
+          >
+            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 md:grid-cols-2 lg:gap-10 lg:px-8">
+              {pair.map(({ category, items }) => (
+                <div
+                  key={category.slug}
+                  className="flex flex-col justify-between rounded-xl border border-[#E8DDD7] bg-white/75 p-5 shadow-[0_1px_4px_rgba(70,17,51,0.03)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3 border-b border-[#E8DDD7] pb-3">
+                      <div className="min-w-0">
+                        <h2 className="truncate font-heading text-xl font-bold text-[#461133]">
+                          {category.name}
+                        </h2>
+                        <p className="mt-0.5 truncate text-xs text-[#6B7280]">
+                          {category.tagline}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenCategoryPage(category.slug)}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E8DDD7] bg-white px-3 py-1 text-xs font-semibold text-[#5B1842] transition-colors hover:bg-[#F8ECE8]"
+                      >
+                        View all
+                        <ArrowRight className="size-3" />
+                      </button>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-3.5">
+                      {items.map((product) => renderProductCard(category.slug, product))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      {/* Mobile View: Show Only First 3 Category Sections + "View All Categories" Navigation */}
+      <div className="divide-y divide-[#E8DDD7] md:hidden">
+        {populatedCategories.slice(0, 3).map(({ category, items }, idx) => (
+          <section
+            key={`mob-${category.slug}`}
+            className={cn("py-7", idx % 2 === 1 ? "bg-[#F8ECE8]/40" : "bg-[#FDFBF7]")}
+          >
+            <div className="px-3">
+              <div className="flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="truncate font-heading text-lg font-bold text-[#461133]">
+                    {category.name}
+                  </h2>
+                  <p className="truncate text-[11px] text-[#6B7280]">{category.tagline}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenCategoryPage(category.slug)}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-[#5B1842] hover:underline"
+                >
+                  View all
+                  <ArrowRight className="size-3.5" />
+                </button>
+              </div>
+
+              <div className="mt-3.5 grid grid-cols-2 gap-3">
+                {items.map((product) => renderProductCard(`mob-${category.slug}`, product))}
+              </div>
+            </div>
+          </section>
+        ))}
+
+        {/* Mobile View-All Categories CTA */}
+        <div className="bg-[#F8ECE8]/55 px-4 py-6 text-center">
+          <Button
+            size="lg"
+            className="w-full"
+            onClick={() => onOpenCategoryPage("all")}
+          >
+            <LayoutGrid className="size-4" />
+            View All Gift Categories &amp; Products
+            <ArrowRight className="size-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

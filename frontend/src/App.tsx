@@ -1,0 +1,591 @@
+import { useCallback, useEffect, useState } from "react";
+import { ArrowUp, MessageCircle } from "lucide-react";
+import type { Cart, CustomerUser, HomePayload, Product } from "@/types/catalog";
+import { api, setStoredCustomerToken } from "@/lib/api";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { BrandStorySection } from "@/components/BrandStorySection";
+import { BulkInquiryModal } from "@/components/BulkInquiryModal";
+import { CartDrawer } from "@/components/CartDrawer";
+import { CategoryDirectory } from "@/components/CategoryDirectory";
+import { CategoryFeaturedSections } from "@/components/CategoryFeaturedSections";
+import { CategoryPageView } from "@/components/CategoryPageView";
+import { CustomerAuthModal } from "@/components/CustomerAuthModal";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { HeroBannerCarousel } from "@/components/HeroBannerCarousel";
+import { ProductCatalogSection } from "@/components/ProductCatalogSection";
+import { ProductDetailView } from "@/components/ProductDetailView";
+import { ShopByBudgetAndGuides } from "@/components/ShopByBudgetAndGuides";
+import { VideoReelsSection } from "@/components/VideoReelsSection";
+import { WhatsAppModal } from "@/components/WhatsAppModal";
+import { Button } from "@/components/ui/button";
+
+type RouteState =
+  | { view: "home" }
+  | { view: "category"; categorySlug: string; subcategorySlug?: string }
+  | { view: "product"; productSlug: string }
+  | { view: "admin" };
+
+function parseRouteFromLocation(): RouteState {
+  const path = window.location.pathname;
+  if (path.startsWith("/admin")) return { view: "admin" };
+  if (path.startsWith("/category/")) {
+    const slug = path.slice("/category/".length).split("/")[0] || "all";
+    return { view: "category", categorySlug: slug };
+  }
+  if (path.startsWith("/products/")) {
+    const slug = path.slice("/products/".length).split("/")[0];
+    if (slug) return { view: "product", productSlug: slug };
+  }
+  return { view: "home" };
+}
+
+export function App() {
+  const [route, setRoute] = useState<RouteState>(parseRouteFromLocation);
+  const [homeData, setHomeData] = useState<HomePayload | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [cart, setCart] = useState<Cart | null>(null);
+  const [customer, setCustomer] = useState<CustomerUser | null>(null);
+  const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("sabi_wishlist_ids");
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [productsLoading, setProductsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [activeCategorySlug, setActiveCategorySlug] = useState<string>("all");
+  const [activeSubcategorySlug, setActiveSubcategorySlug] = useState<string | undefined>(
+    undefined
+  );
+  const [activeOccasionSlug, setActiveOccasionSlug] = useState<string>("all");
+  const [budgetFilter, setBudgetFilter] = useState<{
+    key: string;
+    label?: string;
+    min?: number;
+    max?: number;
+  }>({ key: "all" });
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [sortBy, setSortBy] = useState<string>("featured");
+
+  const [cartOpen, setCartOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quoteOccasionPrefill, setQuoteOccasionPrefill] = useState<string>("");
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
+  const [whatsappContext, setWhatsappContext] = useState<string | undefined>(undefined);
+
+  const loadInitialData = useCallback(async () => {
+    setInitialLoading(true);
+    setLoadError(null);
+    try {
+      const [homeRes, cartRes, meRes] = await Promise.all([
+        api.getHome(),
+        api.getCart(),
+        api.getCustomerMe(),
+      ]);
+      setHomeData(homeRes);
+      setProducts(homeRes.featuredProducts);
+      setCart(cartRes.cart);
+      setCustomer(meRes);
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : "Unable to load store catalog from backend."
+      );
+    } finally {
+      setInitialLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadInitialData();
+  }, [loadInitialData]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(parseRouteFromLocation());
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const pushPath = (nextPath: string, nextRoute: RouteState) => {
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, "", nextPath);
+    }
+    setRoute(nextRoute);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Dynamic catalog query whenever filters/search/sort change
+  useEffect(() => {
+    if (!homeData) return;
+    let cancelled = false;
+
+    const timer = setTimeout(async () => {
+      setProductsLoading(true);
+      try {
+        const res = await api.getProducts({
+          category: activeCategorySlug,
+          subcategory: activeSubcategorySlug,
+          occasion: activeOccasionSlug,
+          search: searchQuery,
+          sort: sortBy,
+        });
+        if (!cancelled) {
+          let filtered = res.products;
+          if (budgetFilter.min !== undefined) {
+            filtered = filtered.filter((p) => p.price >= budgetFilter.min!);
+          }
+          if (budgetFilter.max !== undefined) {
+            filtered = filtered.filter((p) => p.price <= budgetFilter.max!);
+          }
+          setProducts(filtered);
+        }
+      } catch {
+        // Keep existing list on transient hiccup
+      } finally {
+        if (!cancelled) {
+          setProductsLoading(false);
+        }
+      }
+    }, 150);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    homeData,
+    activeCategorySlug,
+    activeSubcategorySlug,
+    activeOccasionSlug,
+    budgetFilter,
+    searchQuery,
+    sortBy,
+  ]);
+
+  const handleOpenCategoryPage = (categorySlug: string, subcategorySlug?: string) => {
+    setActiveCategorySlug(categorySlug);
+    setActiveSubcategorySlug(subcategorySlug);
+    setActiveOccasionSlug("all");
+    pushPath(`/category/${categorySlug}`, {
+      view: "category",
+      categorySlug,
+      subcategorySlug,
+    });
+  };
+
+  const handleOpenProductPage = (slug: string) => {
+    pushPath(`/products/${slug}`, { view: "product", productSlug: slug });
+  };
+
+  const handleGoHome = () => {
+    pushPath("/", { view: "home" });
+  };
+
+  const handleSelectCategoryInline = (categorySlug: string, subcategorySlug?: string) => {
+    setActiveCategorySlug(categorySlug);
+    setActiveSubcategorySlug(subcategorySlug);
+    setActiveOccasionSlug("all");
+  };
+
+  const handleSelectOccasion = (occasionSlug: string) => {
+    setActiveOccasionSlug(occasionSlug);
+    setActiveCategorySlug("all");
+    setActiveSubcategorySlug(undefined);
+  };
+
+  const handleSelectBudget = (key: string, min?: number, max?: number) => {
+    const labelMap: Record<string, string> = {
+      "under-50": "Under Rs. 50",
+      "50-100": "Rs. 50 – Rs. 100",
+      "100-200": "Rs. 100 – Rs. 200",
+      "200-500": "Rs. 200 – Rs. 500",
+      "500-1000": "Rs. 500 – Rs. 1,000",
+      "above-1000": "Above Rs. 1,000",
+    };
+    setBudgetFilter({ key, label: labelMap[key], min, max });
+    setActiveCategorySlug("all");
+    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleClearFilters = () => {
+    setActiveCategorySlug("all");
+    setActiveSubcategorySlug(undefined);
+    setActiveOccasionSlug("all");
+    setBudgetFilter({ key: "all" });
+    setSearchQuery("");
+    setSortBy("featured");
+  };
+
+  const handleToggleWishlist = (productId: string) => {
+    setWishlistIds((prev) => {
+      const next = prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId];
+      localStorage.setItem("sabi_wishlist_ids", JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const handleAddToCart = async (
+    product: Product,
+    quantity: number,
+    customisationNote?: string
+  ) => {
+    const res = await api.addToCart(product.id, quantity, customisationNote);
+    setCart(res.cart);
+  };
+
+  const handleUpdateCartQuantity = async (itemId: string, quantity: number) => {
+    const res = await api.updateCartItem(itemId, quantity);
+    setCart(res.cart);
+  };
+
+  const handleRemoveCartItem = async (itemId: string) => {
+    const res = await api.removeCartItem(itemId);
+    setCart(res.cart);
+  };
+
+  const handleOpenWhatsApp = (context?: string) => {
+    setWhatsappContext(context);
+    setWhatsappOpen(true);
+  };
+
+  const handleOpenBulkQuote = (prefillOccasion?: string) => {
+    setQuoteOccasionPrefill(prefillOccasion ?? "");
+    setQuoteModalOpen(true);
+  };
+
+  const handleNavigateTarget = (target: string) => {
+    const trimmed = target.trim();
+    if (!trimmed) return;
+
+    if (trimmed === "action:signin") {
+      setAuthModalOpen(true);
+      return;
+    }
+
+    if (trimmed === "action:whatsapp") {
+      handleOpenWhatsApp("Custom Return Gift Inquiry");
+      return;
+    }
+
+    if (trimmed.startsWith("category:")) {
+      const slug = trimmed.slice("category:".length);
+      handleOpenCategoryPage(slug);
+      return;
+    }
+
+    if (trimmed.startsWith("occasion:")) {
+      const slug = trimmed.slice("occasion:".length);
+      handleSelectOccasion(slug);
+      if (route.view !== "home") handleGoHome();
+      setTimeout(() => {
+        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+      return;
+    }
+
+    if (trimmed.startsWith("#")) {
+      if (route.view !== "home") {
+        handleGoHome();
+        setTimeout(() => {
+          document.getElementById(trimmed.slice(1))?.scrollIntoView({ behavior: "smooth" });
+        }, 120);
+      } else {
+        document.getElementById(trimmed.slice(1))?.scrollIntoView({ behavior: "smooth" });
+      }
+      return;
+    }
+
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+      window.open(trimmed, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  if (route.view === "admin") {
+    return (
+      <AdminDashboard
+        onBackToStorefront={() => {
+          handleGoHome();
+          void loadInitialData();
+        }}
+      />
+    );
+  }
+
+  if (initialLoading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FDFBF7] px-4">
+        <div className="flex items-center gap-3">
+          <div className="size-11 overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#171311]">
+            <img
+              src="/images/logo-sr-gold.jpg"
+              alt="SR Gold Monogram"
+              className="h-full w-full scale-110 object-cover"
+            />
+          </div>
+          <span className="font-heading text-2xl font-bold text-[#461133]">
+            Sabi Return Gifts
+          </span>
+        </div>
+        <p className="mt-4 text-xs font-medium text-[#6B7280]">
+          Loading curated return gift collections...
+        </p>
+      </div>
+    );
+  }
+
+  if (loadError || !homeData) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FDFBF7] px-4 text-center">
+        <h1 className="font-heading text-2xl font-bold text-[#461133]">
+          Storefront API Unavailable
+        </h1>
+        <p className="mt-2 max-w-md text-xs text-[#6B7280]">
+          {loadError ?? "Could not reach the backend service."}
+        </p>
+        <Button className="mt-5" onClick={() => void loadInitialData()}>
+          Retry Connection
+        </Button>
+      </div>
+    );
+  }
+
+  const activeCategoryObj =
+    route.view === "category"
+      ? homeData.categories.find((c) => c.slug === route.categorySlug) ?? null
+      : null;
+
+  const activeProductObj =
+    route.view === "product"
+      ? homeData.featuredProducts.find((p) => p.slug === route.productSlug) ??
+        products.find((p) => p.slug === route.productSlug) ??
+        homeData.signatureProduct
+      : null;
+
+  const sameCategorySimilarProducts = activeProductObj
+    ? homeData.featuredProducts
+        .filter(
+          (p) =>
+            p.categorySlug === activeProductObj.categorySlug &&
+            p.id !== activeProductObj.id
+        )
+        .concat(
+          homeData.featuredProducts.filter(
+            (p) => p.categorySlug !== activeProductObj.categorySlug
+          )
+        )
+        .slice(0, 4)
+    : [];
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] text-[#374151]">
+      <Header
+        categories={homeData.categories}
+        announcements={homeData.announcements}
+        cartItemCount={cart?.totalItems ?? 0}
+        wishlistCount={wishlistIds.length}
+        customer={customer}
+        searchQuery={searchQuery}
+        onSearchChange={(q) => {
+          setSearchQuery(q);
+          if (route.view !== "home") handleGoHome();
+          if (q.trim().length > 0) {
+            setTimeout(() => {
+              document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+            }, 80);
+          }
+        }}
+        onGoHome={handleGoHome}
+        onSelectCategory={handleOpenCategoryPage}
+        onNavigateTarget={handleNavigateTarget}
+        onOpenCart={() => setCartOpen(true)}
+        onOpenWishlist={() => {
+          if (wishlistIds.length === 0) {
+            setAuthModalOpen(true);
+          } else {
+            if (route.view !== "home") handleGoHome();
+            setTimeout(() => {
+              document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+            }, 80);
+          }
+        }}
+        onOpenSignIn={() => setAuthModalOpen(true)}
+        onSignOutCustomer={() => {
+          setStoredCustomerToken(null);
+          setCustomer(null);
+        }}
+        onOpenWhatsApp={handleOpenWhatsApp}
+        onOpenBulkQuote={handleOpenBulkQuote}
+      />
+
+      <main className="flex-1">
+        {route.view === "category" ? (
+          <CategoryPageView
+            category={activeCategoryObj}
+            categories={homeData.categories}
+            products={products}
+            activeSubcategorySlug={activeSubcategorySlug}
+            sortBy={sortBy}
+            wishlistIds={wishlistIds}
+            onBackHome={handleGoHome}
+            onSelectCategory={handleOpenCategoryPage}
+            onSortChange={setSortBy}
+            onOpenProduct={handleOpenProductPage}
+            onAddToCart={handleAddToCart}
+            onToggleWishlist={handleToggleWishlist}
+            onOpenWhatsApp={handleOpenWhatsApp}
+          />
+        ) : route.view === "product" && activeProductObj ? (
+          <ProductDetailView
+            product={activeProductObj}
+            similarProducts={sameCategorySimilarProducts}
+            wishlistIds={wishlistIds}
+            onBack={() =>
+              handleOpenCategoryPage(activeProductObj.categorySlug)
+            }
+            onOpenProduct={handleOpenProductPage}
+            onAddToCart={handleAddToCart}
+            onToggleWishlist={handleToggleWishlist}
+            onOpenWhatsApp={handleOpenWhatsApp}
+          />
+        ) : (
+          <>
+            <HeroBannerCarousel
+              banners={homeData.banners}
+              signatureProduct={homeData.signatureProduct}
+              onNavigateTarget={handleNavigateTarget}
+              onOpenSignIn={() => setAuthModalOpen(true)}
+            />
+
+            <CategoryDirectory
+              categories={homeData.categories}
+              activeCategorySlug={activeCategorySlug}
+              onOpenCategoryPage={handleOpenCategoryPage}
+            />
+
+            <CategoryFeaturedSections
+              categories={homeData.categories}
+              allFeaturedProducts={homeData.featuredProducts}
+              wishlistIds={wishlistIds}
+              onOpenCategoryPage={handleOpenCategoryPage}
+              onOpenProduct={handleOpenProductPage}
+              onAddToCart={handleAddToCart}
+              onToggleWishlist={handleToggleWishlist}
+              onOpenWhatsApp={handleOpenWhatsApp}
+            />
+
+            <ShopByBudgetAndGuides
+              activeBudgetRange={budgetFilter.key}
+              onSelectBudget={handleSelectBudget}
+              onOpenWhatsApp={handleOpenWhatsApp}
+              onOpenBulkQuote={handleOpenBulkQuote}
+              onSelectCategory={handleOpenCategoryPage}
+            />
+
+            <VideoReelsSection
+              videos={homeData.videos}
+              products={homeData.featuredProducts}
+              onOpenProduct={handleOpenProductPage}
+              onSelectCategory={handleOpenCategoryPage}
+              onOpenWhatsApp={handleOpenWhatsApp}
+            />
+
+            <ProductCatalogSection
+              products={products}
+              categories={homeData.categories}
+              isLoading={productsLoading}
+              activeCategorySlug={activeCategorySlug}
+              activeBudgetLabel={budgetFilter.label}
+              searchQuery={searchQuery}
+              sortBy={sortBy}
+              wishlistIds={wishlistIds}
+              onCategoryChange={(slug) => handleSelectCategoryInline(slug)}
+              onSortChange={setSortBy}
+              onClearFilters={handleClearFilters}
+              onOpenProduct={handleOpenProductPage}
+              onOpenCategoryPage={handleOpenCategoryPage}
+              onAddToCart={handleAddToCart}
+              onToggleWishlist={handleToggleWishlist}
+              onOpenWhatsApp={handleOpenWhatsApp}
+            />
+
+            <BrandStorySection
+              storeInfo={homeData.storeInfo}
+              testimonials={homeData.testimonials}
+            />
+          </>
+        )}
+      </main>
+
+      <Footer
+        storeInfo={homeData.storeInfo}
+        categories={homeData.categories}
+        onSelectCategory={handleOpenCategoryPage}
+        onOpenWhatsApp={handleOpenWhatsApp}
+        onOpenAdmin={() => pushPath("/admin", { view: "admin" })}
+      />
+
+      {/* Floating Scroll Top & WhatsApp Quick Button */}
+      <div className="fixed right-5 bottom-5 z-30 flex flex-col gap-2.5">
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Scroll to top"
+          className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#E8DDD7] bg-white text-[#461133] shadow-md transition-colors hover:bg-[#5B1842] hover:text-white"
+        >
+          <ArrowUp className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => handleOpenWhatsApp("Quick Return Gift Chat")}
+          aria-label="WhatsApp Sabi Return Gifts 9363438753"
+          className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-[#1FA855] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#178E46]"
+        >
+          <MessageCircle className="size-5" />
+        </button>
+      </div>
+
+      <CartDrawer
+        open={cartOpen}
+        onOpenChange={setCartOpen}
+        cart={cart}
+        customer={customer}
+        onUpdateQuantity={handleUpdateCartQuantity}
+        onRemoveItem={handleRemoveCartItem}
+        onOpenSignIn={() => setAuthModalOpen(true)}
+        onProceedToBulkQuote={() => handleOpenBulkQuote("Cart Order Customisation")}
+      />
+
+      <CustomerAuthModal
+        open={authModalOpen}
+        onOpenChange={setAuthModalOpen}
+        googleClientId={homeData.config?.googleClientId}
+        onSuccess={(user) => setCustomer(user)}
+      />
+
+      <WhatsAppModal
+        open={whatsappOpen}
+        onOpenChange={setWhatsappOpen}
+        contextLabel={whatsappContext}
+      />
+
+      <BulkInquiryModal
+        open={quoteModalOpen}
+        onOpenChange={setQuoteModalOpen}
+        categories={homeData.categories}
+        prefillOccasion={quoteOccasionPrefill}
+      />
+    </div>
+  );
+}
+
+export default App;

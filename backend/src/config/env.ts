@@ -1,0 +1,24 @@
+import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+
+export const env = {
+  nodeEnv: process.env.NODE_ENV ?? "development",
+  port: Number(process.env.PORT ?? 4000),
+  mongodbUri:
+    process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/sabi-return-gifts",
+  corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
+  apiPrefix: process.env.API_PREFIX ?? "/api",
+  storeName: process.env.STORE_NAME ?? "Sabi Return Gifts",
+  storeCurrency: process.env.STORE_CURRENCY ?? "INR",
+  whatsappNumber: process.env.WHATSAPP_NUMBER ?? "919363438753",
+  memberDiscountPercent: Number(process.env.MEMBER_DISCOUNT_PERCENT ?? 5),
+  adminEmail: process.env.ADMIN_EMAIL ?? "admin@sabireturngifts.com",
+  adminPassword: process.env.ADMIN_PASSWORD ?? "SabiAdmin@2026",
+  customerAuthSecret:
+    process.env.CUSTOMER_AUTH_SECRET ?? "sabi-return-gifts-member-secret-2026",
+  googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
+};

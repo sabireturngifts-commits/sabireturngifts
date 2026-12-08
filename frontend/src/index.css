@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Cormorant Garamond", "Manrope", Georgia, serif;
+  --font-ui: "Manrope", "Inter", sans-serif;
+
+  --color-plum: #5B1842;
+  --color-plum-dark: #461133;
+  --color-cream: #FDFBF7;
+  --color-blush: #F8ECE8;
+  --color-gold: #D4A437;
+  --color-whatsapp: #1FA855;
+  --color-border-warm: #E8DDD7;
+
+  --animate-marquee: marquee var(--duration, 40s) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration, 40s) infinite linear;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+}
+
+:root {
+  --background: #FDFBF7;
+  --foreground: #374151;
+  --card: #FFFFFF;
+  --card-foreground: #461133;
+  --primary: #5B1842;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F8ECE8;
+  --secondary-foreground: #461133;
+  --border: #E8DDD7;
+  --ring: #5B1842;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #FDFBF7;
+    color: #374151;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: #461133;
+    letter-spacing: -0.01em;
+  }
+}

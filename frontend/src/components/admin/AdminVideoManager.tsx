@@ -1,0 +1,422 @@
+import { useState } from "react";
+import { Film, Image as ImageIcon, Loader2, Pencil, Plus, Trash2, UploadCloud } from "lucide-react";
+import type { MainCategory, Product, VideoReel } from "@/types/catalog";
+import { api } from "@/lib/api";
+import { ImageCropModal } from "@/components/admin/ImageCropModal";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+
+interface AdminVideoManagerProps {
+  videos: VideoReel[];
+  products: Product[];
+  categories: MainCategory[];
+  onRefresh: () => Promise<void>;
+}
+
+export function AdminVideoManager({
+  videos,
+  products,
+  categories,
+  onRefresh,
+}: AdminVideoManagerProps) {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<VideoReel | null>(null);
+
+  const [title, setTitle] = useState("");
+  const [subtitle, setSubtitle] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [linkedProductSlug, setLinkedProductSlug] = useState("");
+  const [linkedCategorySlug, setLinkedCategorySlug] = useState("");
+  const [displayOrder, setDisplayOrder] = useState(1);
+  const [isActive, setIsActive] = useState(true);
+
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [cropOpen, setCropOpen] = useState(false);
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const openCreate = () => {
+    setEditing(null);
+    setTitle("");
+    setSubtitle("");
+    setVideoUrl("");
+    setThumbnailUrl("");
+    setInstagramUrl("");
+    setLinkedProductSlug(products[0]?.slug ?? "");
+    setLinkedCategorySlug(categories[0]?.slug ?? "");
+    setDisplayOrder(videos.length + 1);
+    setIsActive(true);
+    setError(null);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (reel: VideoReel) => {
+    setEditing(reel);
+    setTitle(reel.title);
+    setSubtitle(reel.subtitle);
+    setVideoUrl(reel.videoUrl ?? "");
+    setThumbnailUrl(reel.thumbnailUrl ?? "");
+    setInstagramUrl(reel.instagramUrl ?? "");
+    setLinkedProductSlug(reel.linkedProductSlug ?? "");
+    setLinkedCategorySlug(reel.linkedCategorySlug ?? "");
+    setDisplayOrder(reel.displayOrder);
+    setIsActive(reel.isActive);
+    setError(null);
+    setDialogOpen(true);
+  };
+
+  const handleVideoUpload = async (file: File) => {
+    setUploadingVideo(true);
+    setError(null);
+    try {
+      const res = await api.uploadVideoFile(file);
+      setVideoUrl(res.videoUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Video upload failed.");
+    } finally {
+      setUploadingVideo(false);
+    }
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    try {
+      const payload: Partial<VideoReel> = {
+        title: title.trim(),
+        subtitle: subtitle.trim(),
+        videoUrl: videoUrl.trim() || undefined,
+        thumbnailUrl: thumbnailUrl.trim() || undefined,
+        instagramUrl: instagramUrl.trim() || undefined,
+        linkedProductSlug: linkedProductSlug || undefined,
+        linkedCategorySlug: linkedCategorySlug || undefined,
+        displayOrder: Number(displayOrder) || 1,
+        isActive,
+      };
+      if (editing) {
+        await api.updateVideoReel(editing.id, payload);
+      } else {
+        await api.createVideoReel(payload);
+      }
+      await onRefresh();
+      setDialogOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save video reel.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E8DDD7] bg-white p-5 sm:flex-row sm:items-center">
+        <div>
+          <Badge variant="pink">Return Gifts in Motion</Badge>
+          <h2 className="mt-2 font-heading text-xl font-bold text-[#461133]">
+            Instagram &amp; Studio Video Reels
+          </h2>
+          <p className="mt-1 text-xs text-[#6B7280]">
+            Upload MP4/WEBM videos (9:16 vertical, up to 30MB), crop 720×1280 portrait covers, or
+            link Instagram Reels to showcase real return gifts.
+          </p>
+        </div>
+        <Button onClick={openCreate}>
+          <Plus className="size-4" />
+          Add Video Reel
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {videos.map((reel) => (
+          <div
+            key={reel.id}
+            className="flex flex-col justify-between rounded-lg border border-[#E8DDD7] bg-white p-4 shadow-xs"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <Badge variant={reel.isActive ? "default" : "outline"}>
+                  {reel.isActive ? "Active" : "Hidden"}
+                </Badge>
+                <span className="text-[11px] font-semibold text-[#6B7280]">
+                  Order #{reel.displayOrder}
+                </span>
+              </div>
+
+              <div className="mt-3 aspect-[9/12] overflow-hidden rounded-md border border-[#E8DDD7] bg-[#2A0D20]">
+                {reel.videoUrl ? (
+                  <video
+                    src={reel.videoUrl}
+                    poster={reel.thumbnailUrl}
+                    controls
+                    className="h-full w-full object-cover"
+                  />
+                ) : reel.thumbnailUrl ? (
+                  <img
+                    src={reel.thumbnailUrl}
+                    alt={reel.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full flex-col items-center justify-center text-white/70">
+                    <Film className="size-8" />
+                    <span className="mt-2 text-xs">No MP4 uploaded yet</span>
+                  </div>
+                )}
+              </div>
+
+              <h3 className="mt-3 font-heading text-base font-bold text-[#461133]">
+                {reel.title}
+              </h3>
+              <p className="mt-0.5 text-xs text-[#6B7280]">{reel.subtitle}</p>
+            </div>
+
+            <div className="mt-4 flex gap-2 border-t border-[#E8DDD7] pt-3">
+              <Button variant="outline" size="sm" className="flex-1" onClick={() => openEdit(reel)}>
+                <Pencil className="size-3.5" />
+                Edit
+              </Button>
+              <Button
+                variant="outline"
+                size="icon-sm"
+                className="text-red-600 hover:bg-red-50"
+                onClick={async () => {
+                  await api.deleteVideoReel(reel.id);
+                  await onRefresh();
+                }}
+                aria-label={`Delete ${reel.title}`}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogTitle>{editing ? "Edit Video Reel" : "Upload New Video Reel"}</DialogTitle>
+          <DialogDescription className="mt-1">
+            Recommended format: 9:16 Vertical MP4/WEBM video (up to 30MB) and 720×1280 portrait
+            cover image.
+          </DialogDescription>
+
+          <form onSubmit={handleSave} className="mt-4 space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-md border border-[#E8DDD7] bg-[#FDFBF7] p-3.5">
+                <div className="text-xs font-bold text-[#461133]">1. Video File (MP4 / WEBM)</div>
+                <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                  Best ratio: 9:16 portrait (max 30MB)
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#5B1842] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#461133]">
+                    {uploadingVideo ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin" />
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <UploadCloud className="size-3.5" />
+                        Upload Video
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm,video/quicktime"
+                      className="sr-only"
+                      disabled={uploadingVideo}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleVideoUpload(file);
+                      }}
+                    />
+                  </label>
+                  {videoUrl && (
+                    <span className="text-[11px] font-semibold text-emerald-700">
+                      Video ready
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-md border border-[#E8DDD7] bg-[#FDFBF7] p-3.5">
+                <div className="text-xs font-bold text-[#461133]">
+                  2. Cover Thumbnail (720×1280 px)
+                </div>
+                <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                  Shown before playback &amp; in story rings
+                </p>
+                <div className="mt-2.5 flex items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E8DDD7] bg-white px-3 py-1.5 text-xs font-semibold text-[#461133] hover:bg-[#F8ECE8]">
+                    <ImageIcon className="size-3.5" />
+                    Crop &amp; Upload Cover
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setCropFile(file);
+                          setCropOpen(true);
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {thumbnailUrl && (
+                    <img
+                      src={thumbnailUrl}
+                      alt="Cover"
+                      className="h-9 w-7 rounded border object-cover"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="reel-title" className="block text-xs font-semibold text-[#461133]">
+                  Reel Title *
+                </label>
+                <Input
+                  id="reel-title"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g., Custom Photocover Chocolates"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <label htmlFor="reel-ig" className="block text-xs font-semibold text-[#461133]">
+                  Instagram Reel URL (Optional)
+                </label>
+                <Input
+                  id="reel-ig"
+                  value={instagramUrl}
+                  onChange={(e) => setInstagramUrl(e.target.value)}
+                  placeholder="https://www.instagram.com/reel/..."
+                  className="mt-1"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reel-sub" className="block text-xs font-semibold text-[#461133]">
+                Caption / Subtitle *
+              </label>
+              <Input
+                id="reel-sub"
+                required
+                value={subtitle}
+                onChange={(e) => setSubtitle(e.target.value)}
+                placeholder="Short description shown under the active reel"
+                className="mt-1"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="reel-prod" className="block text-xs font-semibold text-[#461133]">
+                  Linked Product ("View this gift")
+                </label>
+                <select
+                  id="reel-prod"
+                  value={linkedProductSlug}
+                  onChange={(e) => setLinkedProductSlug(e.target.value)}
+                  className="mt-1 flex h-10 w-full rounded-md border border-[#E8DDD7] bg-white px-3 text-xs text-[#461133]"
+                >
+                  <option value="">None</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.slug}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="reel-cat" className="block text-xs font-semibold text-[#461133]">
+                  Linked Category
+                </label>
+                <select
+                  id="reel-cat"
+                  value={linkedCategorySlug}
+                  onChange={(e) => setLinkedCategorySlug(e.target.value)}
+                  className="mt-1 flex h-10 w-full rounded-md border border-[#E8DDD7] bg-white px-3 text-xs text-[#461133]"
+                >
+                  <option value="">None</option>
+                  {categories.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-6 rounded-md border border-[#E8DDD7] bg-[#FDFBF7] px-4 py-2.5 text-xs">
+              <div className="flex items-center gap-2">
+                <label htmlFor="reel-ord" className="font-semibold text-[#461133]">
+                  Order:
+                </label>
+                <Input
+                  id="reel-ord"
+                  type="number"
+                  min={1}
+                  value={displayOrder}
+                  onChange={(e) => setDisplayOrder(Number(e.target.value) || 1)}
+                  className="h-8 w-20"
+                />
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#461133]">
+                <input
+                  type="checkbox"
+                  checked={isActive}
+                  onChange={(e) => setIsActive(e.target.checked)}
+                  className="size-4 accent-[#5B1842]"
+                />
+                Visible on Home Page
+              </label>
+            </div>
+
+            {error && (
+              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {error}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2.5">
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving || uploadingVideo}>
+                {saving ? "Saving..." : editing ? "Update Reel" : "Publish Reel"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ImageCropModal
+        open={cropOpen}
+        onOpenChange={setCropOpen}
+        file={cropFile}
+        viewportType="reel"
+        onCroppedUploaded={(url) => setThumbnailUrl(url)}
+      />
+    </div>
+  );
+}

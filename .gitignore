@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Runtime fallback data & uploads
+backend/data-runtime/
+backend/uploads/
+
+# Logs
+*.log

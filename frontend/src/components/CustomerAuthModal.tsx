@@ -1,0 +1,302 @@
+import { useEffect, useRef, useState } from "react";
+import { CheckCircle2, Tag } from "lucide-react";
+import type { CustomerUser } from "@/types/catalog";
+import { api } from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+
+interface CustomerAuthModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  googleClientId?: string;
+  onSuccess: (user: CustomerUser) => void;
+}
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (cfg: {
+            client_id: string;
+            callback: (resp: { credential?: string }) => void;
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: { theme?: string; size?: string; width?: number; text?: string }
+          ) => void;
+        };
+      };
+    };
+  }
+}
+
+export function CustomerAuthModal({
+  open,
+  onOpenChange,
+  googleClientId,
+  onSuccess,
+}: CustomerAuthModalProps) {
+  const [mode, setMode] = useState<"signin" | "register">("signin");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const googleBtnRef = useRef<HTMLDivElement>(null);
+
+  const effectiveClientId =
+    googleClientId || import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
+
+  useEffect(() => {
+    if (!open || !effectiveClientId) return;
+
+    const initGoogle = () => {
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return;
+      window.google.accounts.id.initialize({
+        client_id: effectiveClientId,
+        callback: async (resp) => {
+          if (!resp.credential) return;
+          setSubmitting(true);
+          setError(null);
+          try {
+            const res = await api.customerGoogleLogin(resp.credential);
+            onSuccess(res.user);
+            onOpenChange(false);
+          } catch (err) {
+            setError(
+              err instanceof Error ? err.message : "Google sign-in failed."
+            );
+          } finally {
+            setSubmitting(false);
+          }
+        },
+      });
+      googleBtnRef.current.innerHTML = "";
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: "outline",
+        size: "large",
+        width: 340,
+        text: "continue_with",
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      initGoogle();
+      return;
+    }
+
+    const scriptId = "google-gsi-client";
+    if (!document.getElementById(scriptId)) {
+      const s = document.createElement("script");
+      s.id = scriptId;
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.defer = true;
+      s.onload = initGoogle;
+      document.head.appendChild(s);
+    }
+  }, [open, effectiveClientId, onSuccess, onOpenChange]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res =
+        mode === "signin"
+          ? await api.customerLogin({ email, password })
+          : await api.customerRegister({ name, email, phone, password });
+      onSuccess(res.user);
+      onOpenChange(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Authentication failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <div className="flex items-center gap-2">
+          <Badge variant="gold" className="gap-1">
+            <Tag className="size-3" />
+            5% Member Discount
+          </Badge>
+        </div>
+
+        <DialogTitle className="mt-2 font-heading text-2xl font-bold text-[#461133]">
+          {mode === "signin" ? "Sign in & Save 5%" : "Create Member Account"}
+        </DialogTitle>
+        <DialogDescription className="mt-1 text-xs">
+          Enjoy an automatic 5% member discount on every return gift order across all devices.
+        </DialogDescription>
+
+        {/* Google Sign-In Section */}
+        <div className="mt-4">
+          {effectiveClientId ? (
+            <div ref={googleBtnRef} className="flex justify-center" />
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                setError(
+                  "Add GOOGLE_CLIENT_ID & VITE_GOOGLE_CLIENT_ID in .env to enable live Google Sign-In, or sign in below with Email."
+                )
+              }
+              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-md border border-[#E8DDD7] bg-white px-4 py-2.5 text-xs font-semibold text-[#374151] shadow-2xs transition-colors hover:bg-[#FDFBF7]"
+            >
+              <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                />
+              </svg>
+              Continue with Google
+            </button>
+          )}
+        </div>
+
+        <div className="relative my-4 flex items-center">
+          <div className="flex-1 border-t border-[#E8DDD7]" />
+          <span className="px-3 text-[11px] font-medium text-[#6B7280]">or with email</span>
+          <div className="flex-1 border-t border-[#E8DDD7]" />
+        </div>
+
+        <div className="flex rounded-md border border-[#E8DDD7] bg-[#FDFBF7] p-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signin");
+              setError(null);
+            }}
+            className={`flex-1 rounded py-1.5 transition-colors ${
+              mode === "signin"
+                ? "bg-[#5B1842] text-white"
+                : "text-[#461133] hover:bg-[#F8ECE8]"
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("register");
+              setError(null);
+            }}
+            className={`flex-1 rounded py-1.5 transition-colors ${
+              mode === "register"
+                ? "bg-[#5B1842] text-white"
+                : "text-[#461133] hover:bg-[#F8ECE8]"
+            }`}
+          >
+            New Account (5% Off)
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+          {mode === "register" && (
+            <>
+              <div>
+                <label htmlFor="cust-name" className="block text-xs font-semibold text-[#461133]">
+                  Full Name *
+                </label>
+                <Input
+                  id="cust-name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your full name"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <label htmlFor="cust-phone" className="block text-xs font-semibold text-[#461133]">
+                  WhatsApp / Mobile (Optional)
+                </label>
+                <Input
+                  id="cust-phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+91 93634 38753"
+                  className="mt-1"
+                />
+              </div>
+            </>
+          )}
+
+          <div>
+            <label htmlFor="cust-email" className="block text-xs font-semibold text-[#461133]">
+              Email Address *
+            </label>
+            <Input
+              id="cust-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="mt-1"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="cust-pass" className="block text-xs font-semibold text-[#461133]">
+              Password *
+            </label>
+            <Input
+              id="cust-pass"
+              type="password"
+              required
+              minLength={4}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimum 4 characters"
+              className="mt-1"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 rounded-md bg-[#F8ECE8] px-3 py-2 text-xs text-[#461133]">
+            <CheckCircle2 className="size-4 shrink-0 text-[#5B1842]" />
+            <span>5% member savings applied automatically in cart &amp; product pages.</span>
+          </div>
+
+          {error && (
+            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+              {error}
+            </div>
+          )}
+
+          <Button type="submit" className="w-full" disabled={submitting}>
+            {submitting
+              ? "Please wait..."
+              : mode === "signin"
+                ? "Sign In & Unlock 5% Off"
+                : "Create Account & Unlock 5% Off"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

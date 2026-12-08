@@ -1,0 +1,46 @@
+import cors from "cors";
+import express from "express";
+import { getDatabaseStatus } from "./config/database.js";
+import { env } from "./config/env.js";
+import { adminRoutes } from "./routes/adminRoutes.js";
+import { authRoutes } from "./routes/authRoutes.js";
+import { cartRoutes } from "./routes/cartRoutes.js";
+import { categoryRoutes } from "./routes/categoryRoutes.js";
+import { homeRoutes } from "./routes/homeRoutes.js";
+import { inquiryRoutes } from "./routes/inquiryRoutes.js";
+import { productRoutes } from "./routes/productRoutes.js";
+import { ensureUploadsDir, uploadsDir } from "./services/adminService.js";
+
+export function createApp() {
+  const app = express();
+
+  app.use(
+    cors({
+      origin: env.corsOrigin === "*" ? true : [env.corsOrigin, "http://localhost:5173"],
+      credentials: true,
+    })
+  );
+  app.use(express.json({ limit: "10mb" }));
+  ensureUploadsDir();
+  app.use("/uploads", express.static(uploadsDir));
+
+  app.get(`${env.apiPrefix}/health`, (_req, res) => {
+    res.json({
+      status: "ok",
+      service: "sabi-return-gifts-backend",
+      environment: env.nodeEnv,
+      database: getDatabaseStatus(),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.use(env.apiPrefix, homeRoutes);
+  app.use(env.apiPrefix, authRoutes);
+  app.use(env.apiPrefix, categoryRoutes);
+  app.use(env.apiPrefix, productRoutes);
+  app.use(env.apiPrefix, cartRoutes);
+  app.use(env.apiPrefix, inquiryRoutes);
+  app.use(env.apiPrefix, adminRoutes);
+
+  return app;
+}
