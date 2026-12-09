@@ -30,8 +30,8 @@ export function createApp() {
   const isOriginAllowed = (origin: string): boolean => {
     if (env.corsOrigin.trim() === "*") return true;
     if (origin === "http://localhost:5173" || origin.startsWith("http://localhost:")) return true;
-    // Allow Cloudflare Pages production and preview deployments (*.pages.dev)
-    if (/^https:\/\/[a-z0-9-]+\.pages\.dev$/i.test(origin)) return true;
+    // Allow Cloudflare Pages (*.pages.dev) and Cloudflare Workers (*.workers.dev) deployments
+    if (/^https:\/\/[a-z0-9.-]+\.(pages|workers)\.dev$/i.test(origin)) return true;
 
     return allowedOrigins.some((pattern) => {
       if (pattern === origin) return true;
