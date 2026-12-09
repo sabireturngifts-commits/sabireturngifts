@@ -30,8 +30,9 @@ export function createApp() {
   const isOriginAllowed = (origin: string): boolean => {
     if (env.corsOrigin.trim() === "*") return true;
     if (origin === "http://localhost:5173" || origin.startsWith("http://localhost:")) return true;
-    // Allow Cloudflare Pages (*.pages.dev) and Cloudflare Workers (*.workers.dev) deployments
+    // Allow Cloudflare Pages (*.pages.dev), Cloudflare Workers (*.workers.dev), and Render (*.onrender.com)
     if (/^https:\/\/[a-z0-9.-]+\.(pages|workers)\.dev$/i.test(origin)) return true;
+    if (/^https:\/\/[a-z0-9.-]+\.onrender\.com$/i.test(origin)) return true;
 
     return allowedOrigins.some((pattern) => {
       if (pattern === origin) return true;
@@ -43,18 +44,32 @@ export function createApp() {
     });
   };
 
-  app.use(
+  app.use((req, res, next) => {
+    const requestHost = req.get("host");
     cors({
       origin: (origin, callback) => {
-        if (!origin || isOriginAllowed(origin)) {
+        if (!origin) {
           callback(null, true);
           return;
         }
-        callback(new Error(`Origin ${origin} not allowed by CORS`));
+        try {
+          if (requestHost && new URL(origin).host === requestHost) {
+            callback(null, true);
+            return;
+          }
+        } catch {
+          // Ignore malformed Origin header
+        }
+        if (isOriginAllowed(origin)) {
+          callback(null, true);
+          return;
+        }
+        // Decline without throwing Error so static assets never return HTTP 500
+        callback(null, false);
       },
       credentials: true,
-    })
-  );
+    })(req, res, next);
+  });
   app.use(express.json({ limit: "10mb" }));
   ensureUploadsDir();
   app.use(

@@ -26,7 +26,15 @@ export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
-const BACKEND_ORIGIN = (import.meta.env.VITE_BACKEND_URL ?? "").replace(/\/+$/, "");
+const DEFAULT_RENDER_ORIGIN = "https://sabireturngifts.onrender.com";
+const isCloudflareStaticHost =
+  typeof window !== "undefined" &&
+  /\.(workers|pages)\.dev$/i.test(window.location.hostname);
+
+const BACKEND_ORIGIN = (
+  import.meta.env.VITE_BACKEND_URL ||
+  (isCloudflareStaticHost ? DEFAULT_RENDER_ORIGIN : "")
+).replace(/\/+$/, "");
 
 export function resolveMediaUrl(url?: string): string | undefined {
   if (!url) return undefined;

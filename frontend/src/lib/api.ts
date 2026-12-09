@@ -17,7 +17,14 @@ import type {
 } from "@/types/catalog";
 import { convertImageFileToWebp } from "@/lib/imageWebp";
 
-const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
+const DEFAULT_RENDER_ORIGIN = "https://sabireturngifts.onrender.com";
+const isCloudflareStaticHost =
+  typeof window !== "undefined" &&
+  /\.(workers|pages)\.dev$/i.test(window.location.hostname);
+
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (isCloudflareStaticHost ? `${DEFAULT_RENDER_ORIGIN}/api` : "/api");
 const ADMIN_TOKEN_KEY = "sabi_admin_token";
 const CUSTOMER_TOKEN_KEY = "sabi_customer_token";
 

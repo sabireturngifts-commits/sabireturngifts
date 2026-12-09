@@ -22,6 +22,7 @@ if (fs.existsSync(path.join(frontendDir, "package.json"))) {
     stdio: "inherit",
     env: {
       ...process.env,
+      NODE_ENV: "production",
       VITE_APP_MODE: "admin",
       VITE_API_URL: process.env.VITE_API_URL || "/api",
       VITE_BACKEND_URL: process.env.VITE_BACKEND_URL || "",
