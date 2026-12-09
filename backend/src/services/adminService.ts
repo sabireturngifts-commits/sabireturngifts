@@ -6,11 +6,13 @@ import { getDatabaseStatus } from "../config/database.js";
 import { AnnouncementModel, BannerModel } from "../models/Banner.js";
 import { CustomerModel } from "../models/Customer.js";
 import { InquiryModel, NewsletterModel } from "../models/Inquiry.js";
+import { MediaAssetModel } from "../models/MediaAsset.js";
 import { CategoryModel } from "../models/Category.js";
 import { ProductModel } from "../models/Product.js";
 import { TestimonialModel } from "../models/Testimonial.js";
 import { VideoReelModel } from "../models/VideoReel.js";
 import { getAllCategories, queryProducts } from "./catalogService.js";
+import { syncOrderStatusInCustomers } from "./customerActivityService.js";
 import { readRuntimeDb, writeRuntimeDb } from "../storage/runtimeStore.js";
 import type {
   AnnouncementItem,
@@ -40,7 +42,7 @@ function slugify(value: string): string {
 }
 
 export async function getAdminOverview() {
-  const [categories, products, inquiries, subscribers, banners, announcements, videos, customersCount] =
+  const [categories, products, inquiries, subscribers, banners, announcements, videos, customersCount, dbMediaCount] =
     await Promise.all([
       getAllCategories(),
       queryProducts({}),
@@ -52,6 +54,9 @@ export async function getAdminOverview() {
       getDatabaseStatus().connected
         ? CustomerModel.countDocuments()
         : Promise.resolve(readRuntimeDb().customers.length),
+      getDatabaseStatus().connected
+        ? MediaAssetModel.countDocuments()
+        : Promise.resolve(0),
     ]);
 
   ensureUploadsDir();
@@ -70,7 +75,7 @@ export async function getAdminOverview() {
       totalInquiries: inquiries.length,
       pendingInquiries,
       newsletterCount: subscribers.length,
-      uploadedImagesCount: uploadedFiles.length,
+      uploadedImagesCount: Math.max(uploadedFiles.length, dbMediaCount),
       activeBannersCount: banners.filter((b) => b.isActive).length,
       activeAnnouncementsCount: announcements.filter((a) => a.isActive).length,
       activeVideosCount: videos.filter((v) => v.isActive).length,
@@ -324,6 +329,7 @@ export async function updateInquiryStatus(
       { returnDocument: "after" }
     ).lean<BulkInquiryRecord | null>();
     if (!updated) throw new Error("Inquiry not found.");
+    await syncOrderStatusInCustomers(id, status);
     return updated;
   }
 
@@ -332,6 +338,7 @@ export async function updateInquiryStatus(
   if (!item) throw new Error("Inquiry not found.");
   item.status = status;
   writeRuntimeDb(db);
+  await syncOrderStatusInCustomers(id, status);
   return item;
 }
 

@@ -177,14 +177,14 @@ export function ImageCropModal({
       ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), "image/jpeg", 0.92)
+        canvas.toBlob((b) => resolve(b), "image/webp", 0.86)
       );
       if (!blob) throw new Error("Could not export cropped image");
 
       const croppedFile = new File(
         [blob],
-        `banner-${viewportType}-${Date.now()}.jpg`,
-        { type: "image/jpeg" }
+        `banner-${viewportType}-${Date.now()}.webp`,
+        { type: "image/webp" }
       );
       const uploaded = await api.uploadProductImage(croppedFile);
       onCroppedUploaded(uploaded.imageUrl);

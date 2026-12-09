@@ -4,6 +4,7 @@ import { env } from "../config/env.js";
 import { CustomerModel, type StoredCustomer } from "../models/Customer.js";
 import { readRuntimeDb, writeRuntimeDb } from "../storage/runtimeStore.js";
 import type { CustomerUser } from "../types/catalog.js";
+import { linkCartSessionToCustomer } from "./customerActivityService.js";
 
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(8).toString("hex");
@@ -68,6 +69,7 @@ export async function registerCustomer(input: {
   email: string;
   phone?: string;
   password: string;
+  cartId?: string;
 }): Promise<{ token: string; user: CustomerUser }> {
   const email = input.email?.trim().toLowerCase();
   const name = input.name?.trim();
@@ -76,28 +78,59 @@ export async function registerCustomer(input: {
     throw new Error("Please enter name, valid email, and a password (min 4 characters).");
   }
 
-  const record: StoredCustomer = {
+  let record: StoredCustomer = {
     id: `cust-${crypto.randomBytes(4).toString("hex")}`,
     name,
     email,
     phone: input.phone?.trim() || undefined,
+    authProvider: "email",
     passwordHash: hashPassword(password),
     createdAt: new Date().toISOString(),
   };
 
   if (getDatabaseStatus().connected) {
-    const existing = await CustomerModel.findOne({ email }).lean();
-    if (existing) throw new Error("An account with this email already exists. Please sign in.");
-    await CustomerModel.create(record);
+    const existing = await CustomerModel.findOne({ email }).lean<StoredCustomer | null>();
+    if (existing) {
+      if (existing.authProvider === "guest" && !existing.passwordHash) {
+        record = {
+          ...existing,
+          name,
+          phone: existing.phone || input.phone?.trim() || undefined,
+          authProvider: "email",
+          passwordHash: hashPassword(password),
+        };
+        await CustomerModel.updateOne({ id: existing.id }, { $set: record });
+      } else {
+        throw new Error("An account with this email already exists. Please sign in.");
+      }
+    } else {
+      await CustomerModel.create(record);
+    }
   } else {
     const db = readRuntimeDb();
-    if (db.customers.some((c) => c.email === email)) {
-      throw new Error("An account with this email already exists. Please sign in.");
+    const existingIdx = db.customers.findIndex((c) => c.email === email);
+    if (existingIdx !== -1) {
+      const existing = db.customers[existingIdx];
+      if (existing.authProvider === "guest" && !existing.passwordHash) {
+        record = {
+          ...existing,
+          name,
+          phone: existing.phone || input.phone?.trim() || undefined,
+          authProvider: "email",
+          passwordHash: hashPassword(password),
+        };
+        db.customers[existingIdx] = record;
+        writeRuntimeDb(db);
+      } else {
+        throw new Error("An account with this email already exists. Please sign in.");
+      }
+    } else {
+      db.customers.push(record);
+      writeRuntimeDb(db);
     }
-    db.customers.push(record);
-    writeRuntimeDb(db);
   }
 
+  await linkCartSessionToCustomer(record.id, input.cartId);
   const user = sanitize(record);
   return { token: signCustomerToken(user), user };
 }
@@ -105,6 +138,7 @@ export async function registerCustomer(input: {
 export async function loginCustomer(input: {
   email: string;
   password: string;
+  cartId?: string;
 }): Promise<{ token: string; user: CustomerUser }> {
   const email = input.email?.trim().toLowerCase();
   const password = input.password ?? "";
@@ -123,12 +157,14 @@ export async function loginCustomer(input: {
     throw new Error("Invalid email or password.");
   }
 
+  await linkCartSessionToCustomer(found.id, input.cartId);
   const user = sanitize(found);
   return { token: signCustomerToken(user), user };
 }
 
 export async function loginWithGoogleCredential(
-  credential: string
+  credential: string,
+  cartId?: string
 ): Promise<{ token: string; user: CustomerUser }> {
   if (!credential?.trim()) {
     throw new Error("Missing Google credential token.");
@@ -175,10 +211,20 @@ export async function loginWithGoogleCredential(
         createdAt: new Date().toISOString(),
       };
       await CustomerModel.create(record);
+    } else if (record.authProvider === "guest") {
+      record = {
+        ...record,
+        name: name || record.name,
+        avatarUrl: payload.picture || record.avatarUrl,
+        authProvider: "google",
+        googleId: payload.sub,
+      };
+      await CustomerModel.updateOne({ id: record.id }, { $set: record });
     }
   } else {
     const db = readRuntimeDb();
-    record = db.customers.find((c) => c.email === email) ?? null;
+    const existingIdx = db.customers.findIndex((c) => c.email === email);
+    record = existingIdx !== -1 ? db.customers[existingIdx] : null;
     if (!record) {
       record = {
         id: `cust-${crypto.randomBytes(4).toString("hex")}`,
@@ -191,9 +237,20 @@ export async function loginWithGoogleCredential(
       };
       db.customers.push(record);
       writeRuntimeDb(db);
+    } else if (record.authProvider === "guest") {
+      record = {
+        ...record,
+        name: name || record.name,
+        avatarUrl: payload.picture || record.avatarUrl,
+        authProvider: "google",
+        googleId: payload.sub,
+      };
+      db.customers[existingIdx] = record;
+      writeRuntimeDb(db);
     }
   }
 
+  await linkCartSessionToCustomer(record.id, cartId);
   const user = sanitize(record);
   return { token: signCustomerToken(user), user };
 }

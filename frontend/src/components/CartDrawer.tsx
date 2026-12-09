@@ -1,5 +1,6 @@
 import { MessageCircle, Minus, Plus, ShoppingBag, Tag, Trash2 } from "lucide-react";
 import type { Cart, CustomerUser } from "@/types/catalog";
+import { api } from "@/lib/api";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -42,6 +43,14 @@ export function CartDrawer({
       ),
       `Total: ${formatINR(finalTotal)}${customer ? " (Includes 5% Member Discount)" : ""}`,
     ];
+    void api
+      .recordCartCheckout({
+        name: customer?.name,
+        email: customer?.email,
+        phone: customer?.phone,
+        notes: "WhatsApp Cart Checkout",
+      })
+      .catch(() => {});
     window.open(buildWhatsAppUrl(lines.join("\n")), "_blank", "noopener,noreferrer");
   };
 

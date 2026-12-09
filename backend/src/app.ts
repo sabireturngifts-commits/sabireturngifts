@@ -13,6 +13,7 @@ import { homeRoutes } from "./routes/homeRoutes.js";
 import { inquiryRoutes } from "./routes/inquiryRoutes.js";
 import { productRoutes } from "./routes/productRoutes.js";
 import { ensureUploadsDir, uploadsDir } from "./services/adminService.js";
+import { findStoredMediaAsset } from "./services/mediaService.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendDistDir = path.resolve(__dirname, "../../frontend/dist");
@@ -37,7 +38,23 @@ export function createApp() {
   );
   app.use(express.json({ limit: "10mb" }));
   ensureUploadsDir();
-  app.use("/uploads", express.static(uploadsDir));
+  app.use(
+    "/uploads",
+    express.static(uploadsDir, {
+      maxAge: "365d",
+      immutable: true,
+    })
+  );
+  app.get("/uploads/:filename", async (req, res) => {
+    const asset = await findStoredMediaAsset(req.params.filename);
+    if (!asset) {
+      res.status(404).json({ error: "Media file not found" });
+      return;
+    }
+    res.setHeader("Content-Type", asset.contentType);
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.send(asset.data);
+  });
 
   const statusPayload = () => ({
     status: "ok",

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Crop, ImagePlus, Loader2, Trash2, UploadCloud } from "lucide-react";
+import { Crop, Eye, ImagePlus, Loader2, Trash2, UploadCloud } from "lucide-react";
 import type { MainCategory, Product } from "@/types/catalog";
 import { api } from "@/lib/api";
+import { AdminPreviewModal } from "@/components/admin/AdminPreviewModal";
 import { ImageCropModal } from "@/components/admin/ImageCropModal";
+import { resolveMediaUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -72,6 +74,7 @@ export function AdminProductDialog({
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [cropTargetSlot, setCropTargetSlot] = useState<"primary" | "secondary">("primary");
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -225,7 +228,11 @@ export function AdminProductDialog({
               <div className="flex items-center gap-3">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#E8DDD7] bg-white">
                   {imageUrl ? (
-                    <img src={imageUrl} alt="Primary preview" className="h-full w-full object-cover" />
+                    <img
+                      src={resolveMediaUrl(imageUrl)}
+                      alt="Primary preview"
+                      className="h-full w-full object-cover"
+                    />
                   ) : (
                     <ImagePlus className="size-6 text-[#6B7280]" />
                   )}
@@ -235,7 +242,7 @@ export function AdminProductDialog({
                     Image 1 (Main View)
                   </div>
                   <div className="text-[11px] text-[#6B7280]">
-                    Best: 800 × 800 px (1:1 Square)
+                    Best: 800 × 800 px (Auto-WebP)
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#5B1842] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#461133]">
@@ -243,7 +250,7 @@ export function AdminProductDialog({
                       Upload
                       <input
                         type="file"
-                        accept="image/png,image/jpeg,image/webp"
+                        accept="image/*"
                         className="sr-only"
                         disabled={uploadingImage}
                         onChange={(e) => {
@@ -257,7 +264,7 @@ export function AdminProductDialog({
                       Crop
                       <input
                         type="file"
-                        accept="image/png,image/jpeg,image/webp"
+                        accept="image/*"
                         className="sr-only"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
@@ -290,7 +297,7 @@ export function AdminProductDialog({
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#E8DDD7] bg-white">
                   {secondaryImageUrl ? (
                     <img
-                      src={secondaryImageUrl}
+                      src={resolveMediaUrl(secondaryImageUrl)}
                       alt="Hover preview"
                       className="h-full w-full object-cover"
                     />
@@ -303,7 +310,7 @@ export function AdminProductDialog({
                     Image 2 (Hover / Mobile Auto)
                   </div>
                   <div className="text-[11px] text-[#6B7280]">
-                    Best: 800 × 800 px (1:1 Square)
+                    Best: 800 × 800 px (Auto-WebP)
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#5B1842] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#461133]">
@@ -311,7 +318,7 @@ export function AdminProductDialog({
                       Upload
                       <input
                         type="file"
-                        accept="image/png,image/jpeg,image/webp"
+                        accept="image/*"
                         className="sr-only"
                         disabled={uploadingImage}
                         onChange={(e) => {
@@ -325,7 +332,7 @@ export function AdminProductDialog({
                       Crop
                       <input
                         type="file"
-                        accept="image/png,image/jpeg,image/webp"
+                        accept="image/*"
                         className="sr-only"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
@@ -650,15 +657,72 @@ export function AdminProductDialog({
             </div>
           )}
 
-          <div className="flex justify-end gap-2.5 pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPreviewOpen(true)}
+            >
+              <Eye className="size-4" />
+              Preview Card
             </Button>
-            <Button type="submit" disabled={saving || uploadingImage}>
-              {saving ? "Saving Product..." : editingProduct ? "Save Changes" : "Publish Product"}
-            </Button>
+            <div className="flex gap-2.5">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving || uploadingImage}>
+                {saving ? "Saving Product..." : editingProduct ? "Save Changes" : "Publish Product"}
+              </Button>
+            </div>
           </div>
         </form>
+
+        <AdminPreviewModal
+          open={previewOpen}
+          onOpenChange={setPreviewOpen}
+          target={{
+            mode: "product",
+            product: {
+              id: editingProduct?.id ?? "preview-product",
+              slug: editingProduct?.slug ?? "preview-product",
+              sku: sku.trim() || "SRG-PREVIEW",
+              name: name.trim() || "Untitled Return Gift",
+              categorySlug,
+              subcategorySlug,
+              occasionSlugs: occasionsInput
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean),
+              shortDescription: shortDescription.trim(),
+              description: description.trim(),
+              price: Number(price) || 0,
+              compareAtPrice: compareAtPrice ? Number(compareAtPrice) : undefined,
+              unitLabel: unitLabel.trim() || "per piece",
+              minOrderQty: Math.max(1, Number(minOrderQty) || 1),
+              customisable,
+              customisationOptions: customOptionsInput
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean),
+              bestseller,
+              featured,
+              rating: editingProduct?.rating ?? 4.9,
+              reviewCount: editingProduct?.reviewCount ?? 42,
+              dispatchDays: dispatchDays.trim() || "2–4 business days",
+              imageUrl: imageUrl.trim() || undefined,
+              secondaryImageUrl: secondaryImageUrl.trim() || undefined,
+              visualType,
+              badgeText: badgeText.trim() || undefined,
+              highlights: highlightsInput
+                .split("\n")
+                .map((s) => s.trim())
+                .filter(Boolean),
+              stockQty: editingProduct?.stockQty ?? 100,
+              displayOrder: Math.max(1, Number(displayOrder) || 1),
+              inStock,
+            },
+          }}
+        />
 
         <ImageCropModal
           open={cropOpen}

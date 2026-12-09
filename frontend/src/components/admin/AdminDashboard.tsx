@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Crop,
   Database,
+  Eye,
   FileSpreadsheet,
   Film,
   FolderTree,
@@ -23,8 +24,11 @@ import {
   RefreshCw,
   Search,
   Trash2,
+  Users,
 } from "lucide-react";
 import type {
+  AdminCustomerRecord,
+  AdminCustomersSummary,
   AdminOverview,
   AnnouncementItem,
   Banner,
@@ -39,7 +43,12 @@ import { ProductVisual } from "@/components/ProductVisual";
 import { AdminAnnouncementManager } from "@/components/admin/AdminAnnouncementManager";
 import { AdminBannerManager } from "@/components/admin/AdminBannerManager";
 import { AdminBulkImport } from "@/components/admin/AdminBulkImport";
+import { AdminCustomerManager } from "@/components/admin/AdminCustomerManager";
 import { AdminInventoryManager } from "@/components/admin/AdminInventoryManager";
+import {
+  AdminPreviewModal,
+  type AdminPreviewTarget,
+} from "@/components/admin/AdminPreviewModal";
 import { AdminProductDialog } from "@/components/admin/AdminProductDialog";
 import { AdminTestimonialManager } from "@/components/admin/AdminTestimonialManager";
 import { AdminVideoManager } from "@/components/admin/AdminVideoManager";
@@ -47,7 +56,7 @@ import { ImageCropModal } from "@/components/admin/ImageCropModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn, formatINR } from "@/lib/utils";
+import { cn, formatINR, resolveMediaUrl } from "@/lib/utils";
 
 type AdminTab =
   | "overview"
@@ -59,11 +68,12 @@ type AdminTab =
   | "bulk-import"
   | "categories"
   | "testimonials"
+  | "customers"
   | "inquiries"
   | "newsletter";
 
 interface AdminDashboardProps {
-  onBackToStorefront: () => void;
+  onBackToStorefront?: () => void;
 }
 
 export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
@@ -83,6 +93,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [inquiries, setInquiries] = useState<BulkInquiryRecord[]>([]);
+  const [customers, setCustomers] = useState<AdminCustomerRecord[]>([]);
+  const [customersSummary, setCustomersSummary] =
+    useState<AdminCustomersSummary | null>(null);
   const [subscribers, setSubscribers] = useState<
     Array<{ email: string; subscribedAt: string }>
   >([]);
@@ -98,23 +111,35 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [catCropOpen, setCatCropOpen] = useState(false);
   const [catCropFile, setCatCropFile] = useState<File | null>(null);
   const [catCropSlug, setCatCropSlug] = useState<string>("");
+  const [previewTarget, setPreviewTarget] = useState<AdminPreviewTarget | null>(null);
 
   const loadDashboardData = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     try {
-      const [ovRes, prodRes, catRes, banRes, vidRes, testRes, annRes, inqRes, newsRes] =
-        await Promise.all([
-          api.getAdminOverview(),
-          api.getProducts({}),
-          api.getCategories(),
-          api.getAdminBanners(),
-          api.getAdminVideos(),
-          api.getAdminTestimonials(),
-          api.getAdminAnnouncements(),
-          api.getAdminInquiries(),
-          api.getAdminNewsletter(),
-        ]);
+      const [
+        ovRes,
+        prodRes,
+        catRes,
+        banRes,
+        vidRes,
+        testRes,
+        annRes,
+        inqRes,
+        custRes,
+        newsRes,
+      ] = await Promise.all([
+        api.getAdminOverview(),
+        api.getProducts({}),
+        api.getCategories(),
+        api.getAdminBanners(),
+        api.getAdminVideos(),
+        api.getAdminTestimonials(),
+        api.getAdminAnnouncements(),
+        api.getAdminInquiries(),
+        api.getAdminCustomers(),
+        api.getAdminNewsletter(),
+      ]);
       setOverview(ovRes);
       setProducts(prodRes.products);
       setCategories(catRes.categories);
@@ -123,6 +148,8 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       setTestimonials(testRes.testimonials);
       setAnnouncements(annRes.announcements);
       setInquiries(inqRes.inquiries);
+      setCustomers(custRes.customers);
+      setCustomersSummary(custRes.summary);
       setSubscribers(newsRes.subscribers);
     } catch (err) {
       if (err instanceof Error && err.message.toLowerCase().includes("auth")) {
@@ -280,16 +307,18 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             </Button>
           </form>
 
-          <div className="mt-6 border-t border-[#E2E5E8] pt-4 text-center">
-            <button
-              type="button"
-              onClick={onBackToStorefront}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#25364A] hover:underline"
-            >
-              <ArrowLeft className="size-3.5" />
-              Return to Public Storefront
-            </button>
-          </div>
+          {onBackToStorefront && (
+            <div className="mt-6 border-t border-[#E2E5E8] pt-4 text-center">
+              <button
+                type="button"
+                onClick={onBackToStorefront}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#25364A] hover:underline"
+              >
+                <ArrowLeft className="size-3.5" />
+                Return to Public Storefront
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -327,6 +356,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     { id: "bulk-import", label: "Bulk CSV / JSON", icon: FileSpreadsheet },
     { id: "categories", label: "Categories", icon: FolderTree, badge: categories.length },
     { id: "testimonials", label: "Testimonials", icon: MessageSquareQuote, badge: testimonials.length },
+    { id: "customers", label: "Customers & Orders", icon: Users, badge: customers.length },
     {
       id: "inquiries",
       label: "Bulk Inquiries",
@@ -396,15 +426,17 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         </div>
 
         <div className="space-y-2 border-t border-[#E2E5E8] p-4">
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full justify-start"
-            onClick={onBackToStorefront}
-          >
-            <ArrowLeft className="size-3.5" />
-            View Live Storefront
-          </Button>
+          {onBackToStorefront && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-start"
+              onClick={onBackToStorefront}
+            >
+              <ArrowLeft className="size-3.5" />
+              View Live Storefront
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"
@@ -455,14 +487,16 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               <Plus className="size-3.5" />
               Upload Product
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="lg:hidden"
-              onClick={onBackToStorefront}
-            >
-              Storefront
-            </Button>
+            {onBackToStorefront && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="lg:hidden"
+                onClick={onBackToStorefront}
+              >
+                Storefront
+              </Button>
+            )}
           </div>
         </header>
 
@@ -528,13 +562,14 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
 
                 <div className="rounded-lg border border-[#E2E5E8] bg-white p-5">
                   <div className="text-xs font-semibold uppercase tracking-wide text-[#58636D]">
-                    Uploaded Media &amp; Subscribers
+                    WebP Media &amp; Customers
                   </div>
                   <div className="mt-2 font-heading text-3xl font-bold text-[#1D2938]">
                     {overview.metrics.uploadedImagesCount}
                   </div>
                   <div className="mt-1 text-xs text-[#58636D]">
-                    Product images • {overview.metrics.newsletterCount} subscribers
+                    WebP assets • {customers.length} customers •{" "}
+                    {overview.metrics.newsletterCount} subscribers
                   </div>
                 </div>
               </div>
@@ -739,6 +774,15 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                             <Button
                               variant="outline"
                               size="icon-sm"
+                              aria-label={`Preview ${p.name}`}
+                              title="Preview Product Card"
+                              onClick={() => setPreviewTarget({ mode: "product", product: p })}
+                            >
+                              <Eye className="size-3.5" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="icon-sm"
                               aria-label={`Edit ${p.name}`}
                               onClick={() => {
                                 setEditingProduct(p);
@@ -872,7 +916,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                         <div className="size-14 shrink-0 overflow-hidden rounded-md border border-[#E8DDD7] bg-[#F8ECE8]">
                           {cat.imageUrl ? (
                             <img
-                              src={cat.imageUrl}
+                              src={resolveMediaUrl(cat.imageUrl)}
                               alt={cat.name}
                               className="h-full w-full object-cover"
                             />
@@ -895,24 +939,43 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                         </div>
                       </div>
 
-                      <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#E8DDD7] bg-[#FDFBF7] px-2.5 py-1.5 text-[11px] font-semibold text-[#461133] hover:bg-[#F8ECE8]">
-                        <Crop className="size-3.5" />
-                        Photo
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp"
-                          className="sr-only"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                              setCatCropSlug(cat.slug);
-                              setCatCropFile(file);
-                              setCatCropOpen(true);
-                            }
-                            e.target.value = "";
-                          }}
-                        />
-                      </label>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setPreviewTarget({
+                              mode: "category",
+                              category: cat,
+                              categoryProducts: products
+                                .filter((p) => p.categorySlug === cat.slug)
+                                .sort((a, b) => (a.displayOrder ?? 1) - (b.displayOrder ?? 1)),
+                            })
+                          }
+                        >
+                          <Eye className="size-3.5" />
+                          Preview
+                        </Button>
+                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#E8DDD7] bg-[#FDFBF7] px-2.5 py-1.5 text-[11px] font-semibold text-[#461133] hover:bg-[#F8ECE8]">
+                          <Crop className="size-3.5" />
+                          Photo
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                setCatCropSlug(cat.slug);
+                                setCatCropFile(file);
+                                setCatCropOpen(true);
+                              }
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {cat.subcategories.slice(0, 10).map((sub) => (
@@ -1002,6 +1065,14 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* NEWSLETTER SUBSCRIBERS TAB */}
+          {activeTab === "customers" && (
+            <AdminCustomerManager
+              customers={customers}
+              summary={customersSummary}
+              onUpdated={loadDashboardData}
+            />
+          )}
+
           {activeTab === "newsletter" && (
             <div className="rounded-lg border border-[#E2E5E8] bg-white p-6">
               <h2 className="font-heading text-base font-bold text-[#1D2938]">
@@ -1036,6 +1107,18 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         categories={categories}
         editingProduct={editingProduct}
         onSaved={loadDashboardData}
+      />
+
+      <AdminPreviewModal
+        open={Boolean(previewTarget)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setPreviewTarget(null);
+        }}
+        target={previewTarget}
+        onEditProduct={(product) => {
+          setEditingProduct(product);
+          setProductDialogOpen(true);
+        }}
       />
 
       <ImageCropModal

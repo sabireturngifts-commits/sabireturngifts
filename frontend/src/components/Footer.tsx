@@ -10,7 +10,7 @@ interface FooterProps {
   categories: MainCategory[];
   onSelectCategory: (slug: string) => void;
   onOpenWhatsApp: (context?: string) => void;
-  onOpenAdmin: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export function Footer({
@@ -152,13 +152,15 @@ export function Footer({
           </p>
           <div className="flex items-center gap-4">
             <p className="font-medium text-[#FDE68A]">{storeInfo.closingStatement}</p>
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="cursor-pointer rounded border border-white/30 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              Admin Portal
-            </button>
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="cursor-pointer rounded border border-white/30 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Admin Portal
+              </button>
+            )}
           </div>
         </div>
       </div>

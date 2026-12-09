@@ -1,10 +1,13 @@
 import type {
+  AdminCustomerRecord,
+  AdminCustomersSummary,
   AdminOverview,
   AnnouncementItem,
   Banner,
   BulkInquiryPayload,
   BulkInquiryRecord,
   Cart,
+  CustomerOrderRecord,
   CustomerUser,
   HomePayload,
   MainCategory,
@@ -12,6 +15,7 @@ import type {
   Testimonial,
   VideoReel,
 } from "@/types/catalog";
+import { convertImageFileToWebp } from "@/lib/imageWebp";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
 const ADMIN_TOKEN_KEY = "sabi_admin_token";
@@ -53,6 +57,7 @@ export function setStoredCustomerToken(token: string | null): void {
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const token = getStoredAdminToken();
+  const customerToken = getStoredCustomerToken();
   const isFormData = options?.body instanceof FormData;
 
   const res = await fetch(`${API_BASE}${path}`, {
@@ -60,6 +65,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     headers: {
       ...(isFormData ? {} : { "Content-Type": "application/json" }),
       "x-cart-id": getCartSessionId(),
+      ...(customerToken ? { "x-customer-token": customerToken } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options?.headers ?? {}),
     },
@@ -120,6 +126,17 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  recordCartCheckout: (payload?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    notes?: string;
+  }) =>
+    request<{ order: CustomerOrderRecord; customerId: string }>("/orders/checkout", {
+      method: "POST",
+      body: JSON.stringify(payload ?? {}),
+    }),
+
   subscribeNewsletter: (email: string) =>
     request<{ message: string }>("/newsletter", {
       method: "POST",
@@ -138,10 +155,19 @@ export const api = {
 
   getAdminOverview: () => request<AdminOverview>("/admin/overview"),
 
-  uploadProductImage: (file: File) => {
+  uploadProductImage: async (file: File) => {
+    const webpFile = await convertImageFileToWebp(file);
     const formData = new FormData();
-    formData.append("image", file);
-    return request<{ imageUrl: string; filename: string; size: number }>("/admin/upload", {
+    formData.append("image", webpFile);
+    return request<{
+      imageUrl: string;
+      filename: string;
+      size: number;
+      originalSize?: number;
+      savedPercent?: number;
+      format?: string;
+      storedIn?: string;
+    }>("/admin/upload", {
       method: "POST",
       body: formData,
     });
@@ -360,4 +386,23 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ orderedIds }),
     }),
+
+  getAdminCustomers: () =>
+    request<{
+      summary: AdminCustomersSummary;
+      customers: AdminCustomerRecord[];
+    }>("/admin/customers"),
+
+  updateAdminCustomerOrderStatus: (
+    customerId: string,
+    orderId: string,
+    status: CustomerOrderRecord["status"]
+  ) =>
+    request<{ customer: AdminCustomerRecord }>(
+      `/admin/customers/${encodeURIComponent(customerId)}/orders/${encodeURIComponent(orderId)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }
+    ),
 };

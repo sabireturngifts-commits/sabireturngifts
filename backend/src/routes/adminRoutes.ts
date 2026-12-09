@@ -4,6 +4,11 @@ import { Router } from "express";
 import multer from "multer";
 import { issueAdminToken, requireAdminAuth } from "../middleware/adminAuth.js";
 import {
+  getAllCustomersAdmin,
+  updateCustomerOrderStatusAdmin,
+} from "../services/customerActivityService.js";
+import { saveUploadedImageAsWebp } from "../services/mediaService.js";
+import {
   addSubcategoryToCategory,
   bulkImportProducts,
   bulkUpdateInventoryBySku,
@@ -40,13 +45,13 @@ import {
 
 ensureUploadsDir();
 
-const storage = multer.diskStorage({
+const videoStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     ensureUploadsDir();
     cb(null, uploadsDir);
   },
   filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || ".png";
+    const ext = path.extname(file.originalname).toLowerCase() || ".mp4";
     const base = path
       .basename(file.originalname, ext)
       .toLowerCase()
@@ -56,14 +61,31 @@ const storage = multer.diskStorage({
   },
 });
 
+const SUPPORTED_IMAGE_EXTENSIONS = new Set([
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".bmp",
+  ".tif",
+  ".tiff",
+  ".avif",
+  ".svg",
+  ".heic",
+  ".heif",
+  ".jfif",
+  ".ico",
+]);
+
 const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    const allowed = [".png", ".jpg", ".jpeg", ".webp"];
     const ext = path.extname(file.originalname).toLowerCase();
-    if (!allowed.includes(ext)) {
-      cb(new Error("Only PNG, JPG, JPEG, and WEBP images are supported."));
+    const isImageMime = file.mimetype.toLowerCase().startsWith("image/");
+    if (!isImageMime && !SUPPORTED_IMAGE_EXTENSIONS.has(ext)) {
+      cb(new Error("Please upload a valid image file (automatically converted to WebP)."));
       return;
     }
     cb(null, true);
@@ -71,7 +93,7 @@ const upload = multer({
 });
 
 const uploadVideo = multer({
-  storage,
+  storage: videoStorage,
   limits: { fileSize: 30 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowed = [".mp4", ".webm", ".mov"];
@@ -104,15 +126,32 @@ adminRoutes.get("/admin/overview", async (_req, res) => {
   res.json(overview);
 });
 
-adminRoutes.post("/admin/upload", upload.single("image"), (req, res) => {
-  if (!req.file) {
-    res.status(400).json({ error: "No image file provided." });
-    return;
-  }
-  res.status(201).json({
-    imageUrl: `/uploads/${req.file.filename}`,
-    filename: req.file.filename,
-    size: req.file.size,
+adminRoutes.post("/admin/upload", (req, res) => {
+  upload.single("image")(req, res, async (multerErr) => {
+    if (multerErr) {
+      res.status(400).json({
+        error: multerErr instanceof Error ? multerErr.message : "Image upload failed.",
+      });
+      return;
+    }
+    if (!req.file) {
+      res.status(400).json({ error: "No image file provided." });
+      return;
+    }
+    try {
+      const saved = await saveUploadedImageAsWebp(
+        req.file.buffer,
+        req.file.originalname
+      );
+      res.status(201).json(saved);
+    } catch (err) {
+      res.status(400).json({
+        error:
+          err instanceof Error
+            ? `Could not convert image to WebP: ${err.message}`
+            : "Could not convert image to WebP.",
+      });
+    }
   });
 });
 
@@ -398,6 +437,37 @@ adminRoutes.post("/admin/products/reorder", async (req, res) => {
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : "Failed to reorder products",
+    });
+  }
+});
+
+adminRoutes.get("/admin/customers", async (_req, res) => {
+  try {
+    const result = await getAllCustomersAdmin();
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({
+      error: err instanceof Error ? err.message : "Failed to load customers",
+    });
+  }
+});
+
+adminRoutes.patch("/admin/customers/:customerId/orders/:orderId", async (req, res) => {
+  try {
+    const status = String(req.body?.status ?? "received") as
+      | "received"
+      | "quoted"
+      | "confirmed"
+      | "completed";
+    const customer = await updateCustomerOrderStatusAdmin(
+      req.params.customerId,
+      req.params.orderId,
+      status
+    );
+    res.json({ customer });
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to update order status",
     });
   }
 });

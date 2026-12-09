@@ -20,6 +20,17 @@ import { VideoReelsSection } from "@/components/VideoReelsSection";
 import { WhatsAppModal } from "@/components/WhatsAppModal";
 import { Button } from "@/components/ui/button";
 
+type AppMode = "admin" | "storefront" | "all";
+
+const RAW_APP_MODE = (import.meta.env.VITE_APP_MODE ?? "").trim().toLowerCase();
+const APP_MODE: AppMode =
+  RAW_APP_MODE === "admin" || RAW_APP_MODE === "storefront" || RAW_APP_MODE === "all"
+    ? RAW_APP_MODE
+    : import.meta.env.PROD
+      ? "storefront"
+      : "all";
+const LIVE_STOREFRONT_URL = (import.meta.env.VITE_STOREFRONT_URL ?? "").trim();
+
 type RouteState =
   | { view: "home" }
   | { view: "category"; categorySlug: string; subcategorySlug?: string }
@@ -27,8 +38,11 @@ type RouteState =
   | { view: "admin" };
 
 function parseRouteFromLocation(): RouteState {
+  if (APP_MODE === "admin") return { view: "admin" };
   const path = window.location.pathname;
-  if (path.startsWith("/admin")) return { view: "admin" };
+  if (path.startsWith("/admin") && APP_MODE !== "storefront") {
+    return { view: "admin" };
+  }
   if (path.startsWith("/category/")) {
     const slug = path.slice("/category/".length).split("/")[0] || "all";
     return { view: "category", categorySlug: slug };
@@ -103,6 +117,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (APP_MODE === "admin") {
+      setInitialLoading(false);
+      return;
+    }
     void loadInitialData();
   }, [loadInitialData]);
 
@@ -311,14 +329,19 @@ export function App() {
   };
 
   if (route.view === "admin") {
-    return (
-      <AdminDashboard
-        onBackToStorefront={() => {
-          handleGoHome();
-          void loadInitialData();
-        }}
-      />
-    );
+    const handleBackToStorefront =
+      APP_MODE === "admin"
+        ? LIVE_STOREFRONT_URL
+          ? () => {
+              window.open(LIVE_STOREFRONT_URL, "_blank", "noopener,noreferrer");
+            }
+          : undefined
+        : () => {
+            handleGoHome();
+            void loadInitialData();
+          };
+
+    return <AdminDashboard onBackToStorefront={handleBackToStorefront} />;
   }
 
   if (initialLoading) {
@@ -531,7 +554,9 @@ export function App() {
         categories={homeData.categories}
         onSelectCategory={handleOpenCategoryPage}
         onOpenWhatsApp={handleOpenWhatsApp}
-        onOpenAdmin={() => pushPath("/admin", { view: "admin" })}
+        onOpenAdmin={
+          APP_MODE === "all" ? () => pushPath("/admin", { view: "admin" }) : undefined
+        }
       />
 
       {/* Floating Scroll Top & WhatsApp Quick Button */}

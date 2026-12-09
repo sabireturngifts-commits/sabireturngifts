@@ -1,11 +1,24 @@
 import { Router } from "express";
+import {
+  recordCartCheckoutToCustomer,
+  recordInquiryOrderToCustomer,
+} from "../services/customerActivityService.js";
 import { createBulkInquiry, subscribeNewsletter } from "../services/inquiryService.js";
 
 export const inquiryRoutes = Router();
 
+function readHeader(value: string | string[] | undefined): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
 inquiryRoutes.post("/inquiries", async (req, res) => {
   try {
     const inquiry = await createBulkInquiry(req.body ?? {});
+    await recordInquiryOrderToCustomer({
+      customerToken: readHeader(req.headers["x-customer-token"]),
+      cartId: readHeader(req.headers["x-cart-id"]),
+      inquiry,
+    });
     res.status(201).json({
       message:
         "Your customisation inquiry has been received. Our gifting specialist will contact you shortly.",
@@ -14,6 +27,25 @@ inquiryRoutes.post("/inquiries", async (req, res) => {
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : "Invalid inquiry submission",
+    });
+  }
+});
+
+inquiryRoutes.post("/orders/checkout", async (req, res) => {
+  try {
+    const cartId = readHeader(req.headers["x-cart-id"]) || "default-session";
+    const result = await recordCartCheckoutToCustomer({
+      customerToken: readHeader(req.headers["x-customer-token"]),
+      cartId,
+      name: req.body?.name,
+      email: req.body?.email,
+      phone: req.body?.phone,
+      notes: req.body?.notes,
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to record checkout order",
     });
   }
 });

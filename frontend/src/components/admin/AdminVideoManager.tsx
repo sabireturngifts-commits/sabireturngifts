@@ -263,7 +263,7 @@ export function AdminVideoManager({
                     Crop &amp; Upload Cover
                     <input
                       type="file"
-                      accept="image/png,image/jpeg,image/webp"
+                      accept="image/*"
                       className="sr-only"
                       onChange={(e) => {
                         const file = e.target.files?.[0];

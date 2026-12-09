@@ -9,9 +9,16 @@ import {
 
 export const authRoutes = Router();
 
+function readCartHeader(header: string | string[] | undefined): string | undefined {
+  return typeof header === "string" && header.trim() ? header.trim() : undefined;
+}
+
 authRoutes.post("/auth/register", async (req, res) => {
   try {
-    const result = await registerCustomer(req.body ?? {});
+    const result = await registerCustomer({
+      ...(req.body ?? {}),
+      cartId: readCartHeader(req.headers["x-cart-id"]),
+    });
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({ error: err instanceof Error ? err.message : "Registration failed" });
@@ -20,7 +27,10 @@ authRoutes.post("/auth/register", async (req, res) => {
 
 authRoutes.post("/auth/login", async (req, res) => {
   try {
-    const result = await loginCustomer(req.body ?? {});
+    const result = await loginCustomer({
+      ...(req.body ?? {}),
+      cartId: readCartHeader(req.headers["x-cart-id"]),
+    });
     res.json(result);
   } catch (err) {
     res.status(401).json({ error: err instanceof Error ? err.message : "Invalid credentials" });
@@ -30,7 +40,10 @@ authRoutes.post("/auth/login", async (req, res) => {
 authRoutes.post("/auth/google", async (req, res) => {
   try {
     const credential = String(req.body?.credential ?? "");
-    const result = await loginWithGoogleCredential(credential);
+    const result = await loginWithGoogleCredential(
+      credential,
+      readCartHeader(req.headers["x-cart-id"])
+    );
     res.json(result);
   } catch (err) {
     res.status(401).json({

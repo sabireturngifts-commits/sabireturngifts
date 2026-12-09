@@ -16,6 +16,15 @@ if (fs.existsSync(path.join(frontendDir, "package.json"))) {
     console.log("[Build] Installing frontend dependencies...");
     execSync("npm install --include=dev", { cwd: frontendDir, stdio: "inherit" });
   }
-  console.log("[Build] Building frontend bundle...");
-  execSync("npm run build", { cwd: frontendDir, stdio: "inherit" });
+  console.log("[Build] Building backend admin dashboard UI bundle...");
+  execSync("npm run build", {
+    cwd: frontendDir,
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      VITE_APP_MODE: "admin",
+      VITE_API_URL: process.env.VITE_API_URL || "/api",
+      VITE_BACKEND_URL: process.env.VITE_BACKEND_URL || "",
+    },
+  });
 }

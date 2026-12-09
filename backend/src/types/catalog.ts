@@ -177,14 +177,54 @@ export interface VideoReel {
   createdAt: string;
 }
 
+export interface CustomerOrderItem {
+  productId: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  customisationNote?: string;
+}
+
+export interface CustomerOrderRecord {
+  orderId: string;
+  source: "whatsapp-checkout" | "bulk-inquiry";
+  items: CustomerOrderItem[];
+  subtotal: number;
+  discountAmount: number;
+  totalAmount: number;
+  estimatedQuantity: number;
+  occasion?: string;
+  eventDate?: string;
+  notes?: string;
+  status: "received" | "quoted" | "confirmed" | "completed";
+  createdAt: string;
+}
+
+export interface CustomerActiveCartSnapshot {
+  items: CartItem[];
+  totalItems: number;
+  subtotal: number;
+  updatedAt: string;
+}
+
 export interface CustomerUser {
   id: string;
   name: string;
   email: string;
   phone?: string;
   avatarUrl?: string;
-  authProvider?: "email" | "google";
+  authProvider?: "email" | "google" | "guest";
   createdAt: string;
+}
+
+export interface AdminCustomerRecord extends CustomerUser {
+  cartSessionIds: string[];
+  activeCart: CustomerActiveCartSnapshot;
+  orders: CustomerOrderRecord[];
+  totalOrdersCount: number;
+  totalPurchasedValue: number;
+  lastActivityAt: string;
 }
 
 export interface Testimonial {
