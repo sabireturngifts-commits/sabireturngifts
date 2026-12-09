@@ -27,13 +27,17 @@ export function buildWhatsAppUrl(message: string): string {
 }
 
 const DEFAULT_RENDER_ORIGIN = "https://sabireturngifts.onrender.com";
-const isCloudflareStaticHost =
-  typeof window !== "undefined" &&
-  /\.(workers|pages)\.dev$/i.test(window.location.hostname);
+const currentHostname =
+  typeof window !== "undefined" ? window.location.hostname.toLowerCase() : "";
+const isExternalFrontendHost =
+  Boolean(currentHostname) &&
+  currentHostname !== "localhost" &&
+  currentHostname !== "127.0.0.1" &&
+  !currentHostname.endsWith(".onrender.com");
 
 const BACKEND_ORIGIN = (
   import.meta.env.VITE_BACKEND_URL ||
-  (isCloudflareStaticHost ? DEFAULT_RENDER_ORIGIN : "")
+  (isExternalFrontendHost ? DEFAULT_RENDER_ORIGIN : "")
 ).replace(/\/+$/, "");
 
 export function resolveMediaUrl(url?: string): string | undefined {

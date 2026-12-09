@@ -18,13 +18,17 @@ import type {
 import { convertImageFileToWebp } from "@/lib/imageWebp";
 
 const DEFAULT_RENDER_ORIGIN = "https://sabireturngifts.onrender.com";
-const isCloudflareStaticHost =
-  typeof window !== "undefined" &&
-  /\.(workers|pages)\.dev$/i.test(window.location.hostname);
+const currentHostname =
+  typeof window !== "undefined" ? window.location.hostname.toLowerCase() : "";
+const isExternalFrontendHost =
+  Boolean(currentHostname) &&
+  currentHostname !== "localhost" &&
+  currentHostname !== "127.0.0.1" &&
+  !currentHostname.endsWith(".onrender.com");
 
 const API_BASE =
   import.meta.env.VITE_API_URL ||
-  (isCloudflareStaticHost ? `${DEFAULT_RENDER_ORIGIN}/api` : "/api");
+  (isExternalFrontendHost ? `${DEFAULT_RENDER_ORIGIN}/api` : "/api");
 const ADMIN_TOKEN_KEY = "sabi_admin_token";
 const CUSTOMER_TOKEN_KEY = "sabi_customer_token";
 

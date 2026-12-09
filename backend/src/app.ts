@@ -30,7 +30,8 @@ export function createApp() {
   const isOriginAllowed = (origin: string): boolean => {
     if (env.corsOrigin.trim() === "*") return true;
     if (origin === "http://localhost:5173" || origin.startsWith("http://localhost:")) return true;
-    // Allow Cloudflare Pages (*.pages.dev), Cloudflare Workers (*.workers.dev), and Render (*.onrender.com)
+    // Allow official custom storefront domains, Cloudflare (*.pages.dev / *.workers.dev), and Render
+    if (/^https:\/\/(www\.)?sabireturngifts\.com$/i.test(origin)) return true;
     if (/^https:\/\/[a-z0-9.-]+\.(pages|workers)\.dev$/i.test(origin)) return true;
     if (/^https:\/\/[a-z0-9.-]+\.onrender\.com$/i.test(origin)) return true;
 
