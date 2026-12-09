@@ -6,39 +6,58 @@ interface ProductVisualProps {
   visualType: Product["visualType"];
   imageUrl?: string;
   secondaryImageUrl?: string;
+  images?: string[];
   alt?: string;
   className?: string;
   customTitle?: string;
   customSubtitle?: string;
+  forceMobileCycle?: boolean;
 }
 
 export function ProductVisual({
   visualType,
   imageUrl,
   secondaryImageUrl,
+  images,
   alt = "Product preview",
   className,
   customTitle = "Aarav & Diya",
   customSubtitle = "Celebration Keepsake",
+  forceMobileCycle = false,
 }: ProductVisualProps) {
-  const [mobileShowSecond, setMobileShowSecond] = useState(false);
+  const galleryImages = Array.from(
+    new Set(
+      [imageUrl, ...(images ?? []), secondaryImageUrl]
+        .map((url) => resolveMediaUrl(url))
+        .filter((url): url is string => Boolean(url))
+    )
+  );
+  const resolvedPrimary = galleryImages[0];
+  const resolvedHover =
+    resolveMediaUrl(secondaryImageUrl) ??
+    (galleryImages.length > 1 ? galleryImages[1] : undefined);
+
+  const [mobileIdx, setMobileIdx] = useState(0);
 
   useEffect(() => {
-    if (!imageUrl || !secondaryImageUrl) return;
+    setMobileIdx(0);
+  }, [resolvedPrimary, galleryImages.length]);
+
+  useEffect(() => {
+    if (galleryImages.length <= 1) return;
     const timer = setInterval(() => {
-      if (window.innerWidth < 768) {
-        setMobileShowSecond((prev) => !prev);
+      if (forceMobileCycle || window.innerWidth < 768) {
+        setMobileIdx((prev) => (prev + 1) % galleryImages.length);
       } else {
-        setMobileShowSecond(false);
+        setMobileIdx(0);
       }
     }, 2400);
     return () => clearInterval(timer);
-  }, [imageUrl, secondaryImageUrl]);
-
-  const resolvedPrimary = resolveMediaUrl(imageUrl);
-  const resolvedSecondary = resolveMediaUrl(secondaryImageUrl);
+  }, [forceMobileCycle, galleryImages.length]);
 
   if (resolvedPrimary) {
+    const activeMobileSrc = galleryImages[mobileIdx % galleryImages.length] ?? resolvedPrimary;
+
     return (
       <div
         className={cn(
@@ -46,29 +65,60 @@ export function ProductVisual({
           className
         )}
       >
-        <img
-          src={resolvedPrimary}
-          alt={alt}
+        {/* Mobile view: circulates automatically across all uploaded images */}
+        <div
           className={cn(
-            "h-full w-full object-cover transition-all duration-500",
-            resolvedSecondary
-              ? mobileShowSecond
-                ? "opacity-0 md:opacity-100 md:group-hover:opacity-0"
-                : "opacity-100 md:group-hover:opacity-0"
-              : "group-hover:scale-[1.03]"
+            "relative h-full w-full",
+            !forceMobileCycle && "md:hidden"
           )}
-        />
-        {resolvedSecondary && (
-          <img
-            src={resolvedSecondary}
-            alt={`${alt} alternate view`}
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
-              mobileShowSecond
-                ? "opacity-100 md:opacity-0 md:group-hover:opacity-100"
-                : "opacity-0 md:group-hover:opacity-100"
+        >
+          {galleryImages.map((src, idx) => (
+            <img
+              key={`${src}-${idx}`}
+              src={src}
+              alt={idx === 0 ? alt : `${alt} view ${idx + 1}`}
+              className={cn(
+                "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
+                src === activeMobileSrc ? "opacity-100" : "opacity-0"
+              )}
+            />
+          ))}
+          {galleryImages.length > 1 && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-1.5 z-10 flex justify-center gap-1">
+              {galleryImages.map((src, idx) => (
+                <span
+                  key={`dot-${src}-${idx}`}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all",
+                    idx === mobileIdx % galleryImages.length
+                      ? "w-3.5 bg-white shadow-xs"
+                      : "w-1.5 bg-white/60"
+                  )}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop view: Main image + ticked 2nd Hover image on cursor hover */}
+        {!forceMobileCycle && (
+          <div className="relative hidden h-full w-full md:block">
+            <img
+              src={resolvedPrimary}
+              alt={alt}
+              className={cn(
+                "h-full w-full object-cover transition-all duration-500",
+                resolvedHover ? "opacity-100 group-hover:opacity-0" : "group-hover:scale-[1.03]"
+              )}
+            />
+            {resolvedHover && (
+              <img
+                src={resolvedHover}
+                alt={`${alt} hover preview`}
+                className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              />
             )}
-          />
+          </div>
         )}
       </div>
     );

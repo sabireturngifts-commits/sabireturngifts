@@ -27,12 +27,31 @@ export function createApp() {
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const isOriginAllowed = (origin: string): boolean => {
+    if (env.corsOrigin.trim() === "*") return true;
+    if (origin === "http://localhost:5173" || origin.startsWith("http://localhost:")) return true;
+    // Allow Cloudflare Pages production and preview deployments (*.pages.dev)
+    if (/^https:\/\/[a-z0-9-]+\.pages\.dev$/i.test(origin)) return true;
+
+    return allowedOrigins.some((pattern) => {
+      if (pattern === origin) return true;
+      if (pattern.includes("*")) {
+        const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\\\*/g, ".*");
+        return new RegExp(`^${escaped}$`, "i").test(origin);
+      }
+      return false;
+    });
+  };
+
   app.use(
     cors({
-      origin:
-        env.corsOrigin.trim() === "*"
-          ? true
-          : Array.from(new Set([...allowedOrigins, "http://localhost:5173"])),
+      origin: (origin, callback) => {
+        if (!origin || isOriginAllowed(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      },
       credentials: true,
     })
   );

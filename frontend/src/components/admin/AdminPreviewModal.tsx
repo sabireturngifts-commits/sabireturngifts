@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   CheckCircle2,
+  ExternalLink,
   Eye,
   Heart,
   MessageCircle,
@@ -21,6 +22,12 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  getStorefrontBaseUrl,
+  openOnLiveFrontend,
+  setStorefrontBaseUrl,
+} from "@/lib/storefrontUrl";
 import { cn, formatINR, getMemberPrice } from "@/lib/utils";
 
 const CATEGORY_VISUAL_MAP: Record<string, Product["visualType"]> = {
@@ -72,6 +79,8 @@ function StorefrontProductCardPreview({
             visualType={product.visualType}
             imageUrl={product.imageUrl}
             secondaryImageUrl={product.secondaryImageUrl}
+            images={product.images}
+            forceMobileCycle={compact}
             alt={product.name}
           />
 
@@ -156,9 +165,30 @@ export function AdminPreviewModal({
   onEditProduct,
 }: AdminPreviewModalProps) {
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
+  const [promptingUrl, setPromptingUrl] = useState(false);
+  const [draftUrl, setDraftUrl] = useState(() => getStorefrontBaseUrl());
   const isMobile = viewport === "mobile";
 
   if (!target) return null;
+
+  const livePath =
+    target.mode === "product"
+      ? `/products/${target.product.slug}`
+      : `/category/${target.category.slug}`;
+
+  const handleOpenLivePage = () => {
+    if (!openOnLiveFrontend(livePath)) {
+      setPromptingUrl(true);
+    }
+  };
+
+  const handleSaveUrlAndOpen = (e: React.FormEvent) => {
+    e.preventDefault();
+    const saved = setStorefrontBaseUrl(draftUrl);
+    if (!saved) return;
+    setPromptingUrl(false);
+    openOnLiveFrontend(livePath);
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -177,35 +207,58 @@ export function AdminPreviewModal({
             </DialogDescription>
           </div>
 
-          <div className="inline-flex rounded-lg border border-[#E2E5E8] bg-[#FAF9F6] p-1">
-            <button
-              type="button"
-              onClick={() => setViewport("desktop")}
-              className={cn(
-                "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                viewport === "desktop"
-                  ? "bg-[#5B1842] text-white"
-                  : "text-[#58636D] hover:text-[#1D2938]"
-              )}
-            >
-              <Monitor className="size-3.5" />
-              Desktop
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewport("mobile")}
-              className={cn(
-                "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                viewport === "mobile"
-                  ? "bg-[#5B1842] text-white"
-                  : "text-[#58636D] hover:text-[#1D2938]"
-              )}
-            >
-              <Smartphone className="size-3.5" />
-              Mobile
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg border border-[#E2E5E8] bg-[#FAF9F6] p-1">
+              <button
+                type="button"
+                onClick={() => setViewport("desktop")}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                  viewport === "desktop"
+                    ? "bg-[#5B1842] text-white"
+                    : "text-[#58636D] hover:text-[#1D2938]"
+                )}
+              >
+                <Monitor className="size-3.5" />
+                Desktop
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewport("mobile")}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                  viewport === "mobile"
+                    ? "bg-[#5B1842] text-white"
+                    : "text-[#58636D] hover:text-[#1D2938]"
+                )}
+              >
+                <Smartphone className="size-3.5" />
+                Mobile
+              </button>
+            </div>
+            <Button type="button" size="sm" onClick={handleOpenLivePage}>
+              <ExternalLink className="size-3.5" />
+              Open on Frontend
+            </Button>
           </div>
         </div>
+
+        {promptingUrl && (
+          <form
+            onSubmit={handleSaveUrlAndOpen}
+            className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#D4A437]/50 bg-[#FDFBF7] p-3"
+          >
+            <Input
+              value={draftUrl}
+              onChange={(e) => setDraftUrl(e.target.value)}
+              placeholder="Paste your Cloudflare Frontend URL (e.g., https://sabireturngifts.pages.dev)"
+              className="h-9 flex-1 text-xs"
+            />
+            <Button type="submit" size="sm">
+              Save &amp; Redirect
+            </Button>
+          </form>
+        )}
 
         {target.mode === "product" && (
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr]">

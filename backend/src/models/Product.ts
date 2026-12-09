@@ -25,6 +25,7 @@ const ProductSchema = new Schema<Product>(
     dispatchDays: { type: String, required: true },
     imageUrl: { type: String },
     secondaryImageUrl: { type: String },
+    images: { type: [String], default: [] },
     visualType: { type: String, required: true },
     badgeText: { type: String },
     highlights: { type: [String], default: [] },

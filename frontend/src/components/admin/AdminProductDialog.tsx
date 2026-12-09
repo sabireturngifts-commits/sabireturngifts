@@ -63,8 +63,8 @@ export function AdminProductDialog({
   const [highlightsInput, setHighlightsInput] = useState("");
   const [customOptionsInput, setCustomOptionsInput] = useState("");
   const [visualType, setVisualType] = useState<Product["visualType"]>("photocover-chocolate");
-  const [imageUrl, setImageUrl] = useState<string>("");
-  const [secondaryImageUrl, setSecondaryImageUrl] = useState<string>("");
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [hoverImageUrl, setHoverImageUrl] = useState<string>("");
   const [bestseller, setBestseller] = useState(false);
   const [featured, setFeatured] = useState(true);
   const [customisable, setCustomisable] = useState(true);
@@ -73,7 +73,6 @@ export function AdminProductDialog({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
-  const [cropTargetSlot, setCropTargetSlot] = useState<"primary" | "secondary">("primary");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,8 +100,19 @@ export function AdminProductDialog({
       setHighlightsInput(editingProduct.highlights.join("\n"));
       setCustomOptionsInput(editingProduct.customisationOptions.join(", "));
       setVisualType(editingProduct.visualType);
-      setImageUrl(editingProduct.imageUrl ?? "");
-      setSecondaryImageUrl(editingProduct.secondaryImageUrl ?? "");
+      const initialGallery = Array.from(
+        new Set(
+          [
+            editingProduct.imageUrl,
+            ...(editingProduct.images ?? []),
+            editingProduct.secondaryImageUrl,
+          ].filter((u): u is string => Boolean(u && u.trim()))
+        )
+      );
+      setGalleryImages(initialGallery);
+      setHoverImageUrl(
+        editingProduct.secondaryImageUrl?.trim() || initialGallery[1] || ""
+      );
       setBestseller(editingProduct.bestseller);
       setFeatured(editingProduct.featured);
       setCustomisable(editingProduct.customisable);
@@ -127,8 +137,8 @@ export function AdminProductDialog({
       setHighlightsInput("Customised event tag included\nProtective pan-India transit packaging");
       setCustomOptionsInput("Upload Custom Photo, Name & Event Date");
       setVisualType("photocover-chocolate");
-      setImageUrl("");
-      setSecondaryImageUrl("");
+      setGalleryImages([]);
+      setHoverImageUrl("");
       setBestseller(false);
       setFeatured(true);
       setCustomisable(true);
@@ -138,20 +148,50 @@ export function AdminProductDialog({
 
   const activeCat = categories.find((c) => c.slug === categorySlug);
 
-  const handleFileUpload = async (file: File, slot: "primary" | "secondary") => {
+  const addUploadedImageUrl = (url: string) => {
+    setGalleryImages((prev) => {
+      if (prev.includes(url)) return prev;
+      const next = [...prev, url];
+      // Default 2nd image as hover preview if no hover image ticked yet
+      if (next.length === 2 && !hoverImageUrl) {
+        setHoverImageUrl(url);
+      }
+      return next;
+    });
+  };
+
+  const handleMultiFileUpload = async (files: FileList | File[]) => {
+    const fileArray = Array.from(files);
+    if (fileArray.length === 0) return;
     setError(null);
     setUploadingImage(true);
     try {
-      const res = await api.uploadProductImage(file);
-      if (slot === "primary") {
-        setImageUrl(res.imageUrl);
-      } else {
-        setSecondaryImageUrl(res.imageUrl);
+      for (const file of fileArray) {
+        const res = await api.uploadProductImage(file);
+        addUploadedImageUrl(res.imageUrl);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Image upload failed.");
     } finally {
       setUploadingImage(false);
+    }
+  };
+
+  const handleRemoveImage = (url: string) => {
+    setGalleryImages((prev) => {
+      const next = prev.filter((item) => item !== url);
+      if (hoverImageUrl === url) {
+        setHoverImageUrl(next[1] ?? "");
+      }
+      return next;
+    });
+  };
+
+  const handleSetMainImage = (url: string) => {
+    setGalleryImages((prev) => [url, ...prev.filter((item) => item !== url)]);
+    if (hoverImageUrl === url) {
+      const alt = galleryImages.find((item) => item !== url);
+      setHoverImageUrl(alt ?? "");
     }
   };
 
@@ -187,8 +227,9 @@ export function AdminProductDialog({
           .map((s) => s.trim())
           .filter(Boolean),
         visualType,
-        imageUrl: imageUrl.trim() || undefined,
-        secondaryImageUrl: secondaryImageUrl.trim() || undefined,
+        imageUrl: galleryImages[0] || undefined,
+        secondaryImageUrl: hoverImageUrl || undefined,
+        images: galleryImages,
         bestseller,
         featured,
         customisable,
@@ -221,143 +262,131 @@ export function AdminProductDialog({
         </DialogDescription>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {/* 2-Image Upload Dropzones (Primary + Hover/Auto-Cycle) */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            {/* Slot 1: Primary Image */}
-            <div className="rounded-lg border border-dashed border-[#5B1842]/35 bg-[#FDFBF7] p-3.5">
-              <div className="flex items-center gap-3">
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#E8DDD7] bg-white">
-                  {imageUrl ? (
-                    <img
-                      src={resolveMediaUrl(imageUrl)}
-                      alt="Primary preview"
-                      className="h-full w-full object-cover"
-                    />
+          {/* Multi-Image Gallery + Hover Selection + Mobile Auto-Cycle */}
+          <div className="rounded-lg border border-dashed border-[#5B1842]/35 bg-[#FDFBF7] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div>
+                <div className="text-xs font-bold text-[#461133]">
+                  Product Images ({galleryImages.length} uploaded • Auto-WebP)
+                </div>
+                <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                  Image #1 is the Main photo. Tick <strong>Hover Image</strong> on any photo
+                  to show it when cursor hovers on Desktop. On Mobile, all images rotate
+                  automatically.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded bg-[#5B1842] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#461133]">
+                  {uploadingImage ? (
+                    <Loader2 className="size-3.5 animate-spin" />
                   ) : (
-                    <ImagePlus className="size-6 text-[#6B7280]" />
+                    <UploadCloud className="size-3.5" />
                   )}
-                </div>
-                <div className="flex-1 space-y-1.5">
-                  <div className="text-xs font-bold text-[#461133]">
-                    Image 1 (Main View)
-                  </div>
-                  <div className="text-[11px] text-[#6B7280]">
-                    Best: 800 × 800 px (Auto-WebP)
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#5B1842] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#461133]">
-                      {uploadingImage ? <Loader2 className="size-3 animate-spin" /> : <UploadCloud className="size-3" />}
-                      Upload
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        disabled={uploadingImage}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void handleFileUpload(file, "primary");
-                        }}
-                      />
-                    </label>
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#E8DDD7] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#461133] hover:bg-[#F8ECE8]">
-                      <Crop className="size-3" />
-                      Crop
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            setCropTargetSlot("primary");
-                            setCropFile(file);
-                            setCropOpen(true);
-                          }
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
-                    {imageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setImageUrl("")}
-                        className="text-[11px] font-semibold text-red-600 hover:underline"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                </div>
+                  + Add Images
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="sr-only"
+                    disabled={uploadingImage}
+                    onChange={(e) => {
+                      if (e.target.files) {
+                        void handleMultiFileUpload(e.target.files);
+                      }
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#E8DDD7] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#461133] hover:bg-[#F8ECE8]">
+                  <Crop className="size-3.5" />
+                  Crop &amp; Add
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setCropFile(file);
+                        setCropOpen(true);
+                      }
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
               </div>
             </div>
 
-            {/* Slot 2: Secondary Hover / Mobile Auto-Cycle Image */}
-            <div className="rounded-lg border border-dashed border-[#D4A437]/60 bg-[#FDFBF7] p-3.5">
-              <div className="flex items-center gap-3">
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#E8DDD7] bg-white">
-                  {secondaryImageUrl ? (
-                    <img
-                      src={resolveMediaUrl(secondaryImageUrl)}
-                      alt="Hover preview"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <ImagePlus className="size-6 text-[#6B7280]" />
-                  )}
-                </div>
-                <div className="flex-1 space-y-1.5">
-                  <div className="text-xs font-bold text-[#461133]">
-                    Image 2 (Hover / Mobile Auto)
-                  </div>
-                  <div className="text-[11px] text-[#6B7280]">
-                    Best: 800 × 800 px (Auto-WebP)
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#5B1842] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#461133]">
-                      {uploadingImage ? <Loader2 className="size-3 animate-spin" /> : <UploadCloud className="size-3" />}
-                      Upload
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        disabled={uploadingImage}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void handleFileUpload(file, "secondary");
-                        }}
-                      />
-                    </label>
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#E8DDD7] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#461133] hover:bg-[#F8ECE8]">
-                      <Crop className="size-3" />
-                      Crop
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            setCropTargetSlot("secondary");
-                            setCropFile(file);
-                            setCropOpen(true);
-                          }
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
-                    {secondaryImageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setSecondaryImageUrl("")}
-                        className="text-[11px] font-semibold text-red-600 hover:underline"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                </div>
+            {galleryImages.length === 0 ? (
+              <div className="mt-3 flex flex-col items-center justify-center rounded-md border border-[#E8DDD7] bg-white py-6 text-center">
+                <ImagePlus className="size-6 text-[#6B7280]" />
+                <p className="mt-1.5 text-xs text-[#6B7280]">
+                  Click <strong>+ Add Images</strong> or <strong>Crop &amp; Add</strong> to
+                  upload multiple product photos (JPG, PNG, etc. auto-convert to WebP).
+                </p>
               </div>
-            </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {galleryImages.map((url, idx) => {
+                  const isMain = idx === 0;
+                  const isHover = hoverImageUrl === url;
+                  return (
+                    <div
+                      key={`${url}-${idx}`}
+                      className="flex flex-col justify-between rounded-md border border-[#E8DDD7] bg-white p-2.5 shadow-xs"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <div className="relative size-16 shrink-0 overflow-hidden rounded border border-[#E8DDD7] bg-[#FDFBF7]">
+                          <img
+                            src={resolveMediaUrl(url)}
+                            alt={`Product photo ${idx + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                          <span className="absolute top-0.5 left-0.5 rounded bg-[#461133]/85 px-1 py-0.5 text-[9px] font-bold text-white">
+                            {isMain ? "Main" : `#${idx + 1}`}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#1D2938]">
+                            <input
+                              type="checkbox"
+                              checked={isHover}
+                              onChange={(e) =>
+                                setHoverImageUrl(e.target.checked ? url : "")
+                              }
+                              className="size-3.5 accent-[#5B1842]"
+                            />
+                            Hover Image (2nd)
+                          </label>
+
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            {!isMain && (
+                              <button
+                                type="button"
+                                onClick={() => handleSetMainImage(url)}
+                                className="cursor-pointer text-[10px] font-semibold text-[#5B1842] hover:underline"
+                              >
+                                Make Main
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveImage(url)}
+                              aria-label={`Remove image ${idx + 1}`}
+                              className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-red-600 hover:underline"
+                            >
+                              <Trash2 className="size-3" />
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
@@ -709,8 +738,9 @@ export function AdminProductDialog({
               rating: editingProduct?.rating ?? 4.9,
               reviewCount: editingProduct?.reviewCount ?? 42,
               dispatchDays: dispatchDays.trim() || "2–4 business days",
-              imageUrl: imageUrl.trim() || undefined,
-              secondaryImageUrl: secondaryImageUrl.trim() || undefined,
+              imageUrl: galleryImages[0] || undefined,
+              secondaryImageUrl: hoverImageUrl || undefined,
+              images: galleryImages,
               visualType,
               badgeText: badgeText.trim() || undefined,
               highlights: highlightsInput
@@ -730,11 +760,7 @@ export function AdminProductDialog({
           file={cropFile}
           viewportType="product"
           onCroppedUploaded={(url) => {
-            if (cropTargetSlot === "primary") {
-              setImageUrl(url);
-            } else {
-              setSecondaryImageUrl(url);
-            }
+            addUploadedImageUrl(url);
           }}
         />
       </DialogContent>

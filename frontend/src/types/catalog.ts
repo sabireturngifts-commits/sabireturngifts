@@ -42,6 +42,7 @@ export interface Product {
   dispatchDays: string;
   imageUrl?: string;
   secondaryImageUrl?: string;
+  images?: string[];
   visualType:
     | "photocover-chocolate"
     | "chocolate-box"

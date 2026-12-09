@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Crop,
   Database,
+  ExternalLink,
   Eye,
   FileSpreadsheet,
   Film,
@@ -56,6 +57,11 @@ import { ImageCropModal } from "@/components/admin/ImageCropModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  getStorefrontBaseUrl,
+  openOnLiveFrontend,
+  setStorefrontBaseUrl,
+} from "@/lib/storefrontUrl";
 import { cn, formatINR, resolveMediaUrl } from "@/lib/utils";
 
 type AdminTab =
@@ -112,6 +118,19 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [catCropFile, setCatCropFile] = useState<File | null>(null);
   const [catCropSlug, setCatCropSlug] = useState<string>("");
   const [previewTarget, setPreviewTarget] = useState<AdminPreviewTarget | null>(null);
+  const [storefrontUrlInput, setStorefrontUrlInput] = useState<string>(() =>
+    getStorefrontBaseUrl()
+  );
+  const [editingFrontendUrl, setEditingFrontendUrl] = useState(false);
+
+  const handleOpenFrontendUrl = (relativePath = "/") => {
+    if (openOnLiveFrontend(relativePath)) return;
+    if (onBackToStorefront && relativePath === "/") {
+      onBackToStorefront();
+      return;
+    }
+    setEditingFrontendUrl(true);
+  };
 
   const loadDashboardData = useCallback(async () => {
     if (!token) return;
@@ -235,12 +254,12 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF9F6] px-4">
         <div className="w-full max-w-md rounded-lg border border-[#E8DDD7] bg-white p-8 shadow-sm">
           <div className="flex items-center justify-between border-b border-[#E8DDD7] pb-5">
-            <div className="flex items-center gap-2.5">
-              <div className="size-9 overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#171311]">
+            <div className="flex items-center gap-2">
+              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#0e0b09] p-0.5 shadow-xs">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Gold Monogram"
-                  className="h-full w-full scale-110 object-cover"
+                  className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
               <span className="font-heading text-xl font-bold text-[#461133]">
@@ -372,15 +391,15 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[#E8DDD7] bg-white lg:flex">
         <div>
           <div className="border-b border-[#E8DDD7] px-5 py-4">
-            <div className="flex items-center gap-2.5">
-              <div className="size-9 shrink-0 overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#171311]">
+            <div className="flex items-center gap-2">
+              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#0e0b09] p-0.5 shadow-xs">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Gold Monogram"
-                  className="h-full w-full scale-110 object-cover"
+                  className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
-              <span className="font-heading text-lg font-bold text-[#461133]">
+              <span className="font-heading text-lg font-bold tracking-tight text-[#461133]">
                 Sabi Return Gifts
               </span>
             </div>
@@ -426,17 +445,15 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         </div>
 
         <div className="space-y-2 border-t border-[#E2E5E8] p-4">
-          {onBackToStorefront && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full justify-start"
-              onClick={onBackToStorefront}
-            >
-              <ArrowLeft className="size-3.5" />
-              View Live Storefront
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full justify-start"
+            onClick={() => handleOpenFrontendUrl("/")}
+          >
+            <ExternalLink className="size-3.5" />
+            View Live Frontend
+          </Button>
           <Button
             variant="ghost"
             size="sm"
@@ -467,7 +484,15 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleOpenFrontendUrl("/")}
+            >
+              <ExternalLink className="size-3.5" />
+              Preview Frontend
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -487,18 +512,41 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               <Plus className="size-3.5" />
               Upload Product
             </Button>
-            {onBackToStorefront && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="lg:hidden"
-                onClick={onBackToStorefront}
-              >
-                Storefront
-              </Button>
-            )}
           </div>
         </header>
+
+        {editingFrontendUrl && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const saved = setStorefrontBaseUrl(storefrontUrlInput);
+              setEditingFrontendUrl(false);
+              if (saved) openOnLiveFrontend("/");
+            }}
+            className="flex flex-wrap items-center gap-2 border-b border-[#E2E5E8] bg-[#FDFBF7] px-6 py-2.5"
+          >
+            <span className="text-xs font-semibold text-[#461133]">
+              Cloudflare Frontend URL:
+            </span>
+            <Input
+              value={storefrontUrlInput}
+              onChange={(e) => setStorefrontUrlInput(e.target.value)}
+              placeholder="https://sabireturngifts.pages.dev"
+              className="h-8 max-w-sm text-xs"
+            />
+            <Button type="submit" size="sm">
+              Save &amp; Open
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setEditingFrontendUrl(false)}
+            >
+              Cancel
+            </Button>
+          </form>
+        )}
 
         {/* Mobile Tab Strip */}
         <div className="flex gap-1.5 overflow-x-auto border-b border-[#E2E5E8] bg-[#FAF9F6] px-4 py-2 lg:hidden">
@@ -737,6 +785,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                               visualType={p.visualType}
                               imageUrl={p.imageUrl}
                               secondaryImageUrl={p.secondaryImageUrl}
+                              images={p.images}
                               alt={p.name}
                               className="aspect-square p-1"
                             />

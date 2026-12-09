@@ -135,9 +135,28 @@ function normalizeProductInput(
     rating: Number(input.rating) || existing?.rating || 4.8,
     reviewCount: Number(input.reviewCount) || existing?.reviewCount || 0,
     dispatchDays: input.dispatchDays?.trim() || existing?.dispatchDays || "2–4 business days",
-    imageUrl: input.imageUrl?.trim() || existing?.imageUrl || undefined,
-    secondaryImageUrl:
-      input.secondaryImageUrl?.trim() || existing?.secondaryImageUrl || undefined,
+    ...(() => {
+      const rawGallery = Array.isArray(input.images)
+        ? input.images.map((u) => String(u).trim()).filter(Boolean)
+        : existing?.images ?? [];
+      const primary =
+        input.imageUrl !== undefined
+          ? input.imageUrl.trim() || rawGallery[0] || undefined
+          : rawGallery[0] || existing?.imageUrl || undefined;
+      const orderedGallery = Array.from(
+        new Set([primary, ...rawGallery].filter((u): u is string => Boolean(u)))
+      );
+      const secondary =
+        input.secondaryImageUrl !== undefined
+          ? input.secondaryImageUrl.trim() || undefined
+          : existing?.secondaryImageUrl || orderedGallery[1] || undefined;
+
+      return {
+        imageUrl: orderedGallery[0] || primary,
+        secondaryImageUrl: secondary,
+        images: orderedGallery,
+      };
+    })(),
     visualType: input.visualType ?? existing?.visualType ?? "combo-set",
     badgeText: input.badgeText?.trim() || existing?.badgeText || undefined,
     highlights: Array.isArray(input.highlights)

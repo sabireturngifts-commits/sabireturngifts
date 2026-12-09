@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -16,7 +16,7 @@ import { ProductVisual } from "@/components/ProductVisual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn, formatINR, getMemberPrice } from "@/lib/utils";
+import { cn, formatINR, getMemberPrice, resolveMediaUrl } from "@/lib/utils";
 
 interface ProductDetailViewProps {
   product: Product;
@@ -41,13 +41,31 @@ export function ProductDetailView({
 }: ProductDetailViewProps) {
   const [quantity, setQuantity] = useState<number>(product.minOrderQty);
   const [customNote, setCustomNote] = useState<string>("");
-  const [activeImageIdx, setActiveImageIdx] = useState<0 | 1>(0);
+  const [activeImageIdx, setActiveImageIdx] = useState<number>(0);
   const [added, setAdded] = useState(false);
 
-  const activeDisplayImage =
-    activeImageIdx === 1 && product.secondaryImageUrl
-      ? product.secondaryImageUrl
-      : product.imageUrl;
+  const galleryImages = Array.from(
+    new Set(
+      [product.imageUrl, ...(product.images ?? []), product.secondaryImageUrl]
+        .filter((u): u is string => Boolean(u && u.trim()))
+    )
+  );
+
+  useEffect(() => {
+    setActiveImageIdx(0);
+  }, [product.id]);
+
+  useEffect(() => {
+    if (galleryImages.length <= 1) return;
+    const timer = setInterval(() => {
+      if (window.innerWidth < 768) {
+        setActiveImageIdx((prev) => (prev + 1) % galleryImages.length);
+      }
+    }, 2800);
+    return () => clearInterval(timer);
+  }, [galleryImages.length]);
+
+  const activeDisplayImage = galleryImages[activeImageIdx] ?? product.imageUrl;
 
   const memberPrice = getMemberPrice(product.price, 5);
   const isWishlisted = wishlistIds.includes(product.id);
@@ -96,36 +114,27 @@ export function ProductDetailView({
                 alt={product.name}
                 className="aspect-square"
               />
-              {product.imageUrl && product.secondaryImageUrl && (
-                <div className="mt-3 flex gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setActiveImageIdx(0)}
-                    className={cn(
-                      "size-16 cursor-pointer overflow-hidden rounded-md border-2",
-                      activeImageIdx === 0 ? "border-[#5B1842]" : "border-[#E8DDD7]"
-                    )}
-                  >
-                    <img
-                      src={product.imageUrl}
-                      alt={`${product.name} view 1`}
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveImageIdx(1)}
-                    className={cn(
-                      "size-16 cursor-pointer overflow-hidden rounded-md border-2",
-                      activeImageIdx === 1 ? "border-[#5B1842]" : "border-[#E8DDD7]"
-                    )}
-                  >
-                    <img
-                      src={product.secondaryImageUrl}
-                      alt={`${product.name} view 2`}
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
+              {galleryImages.length > 1 && (
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  {galleryImages.map((imgUrl, idx) => (
+                    <button
+                      key={`${imgUrl}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveImageIdx(idx)}
+                      className={cn(
+                        "size-16 cursor-pointer overflow-hidden rounded-md border-2 transition-colors",
+                        activeImageIdx === idx
+                          ? "border-[#5B1842]"
+                          : "border-[#E8DDD7] hover:border-[#5B1842]/50"
+                      )}
+                    >
+                      <img
+                        src={resolveMediaUrl(imgUrl)}
+                        alt={`${product.name} view ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
                 </div>
               )}
               <div className="absolute top-6 right-6 flex flex-col gap-2">
@@ -355,6 +364,7 @@ export function ProductDetailView({
                         visualType={item.visualType}
                         imageUrl={item.imageUrl}
                         secondaryImageUrl={item.secondaryImageUrl}
+                        images={item.images}
                         alt={item.name}
                       />
                     </button>

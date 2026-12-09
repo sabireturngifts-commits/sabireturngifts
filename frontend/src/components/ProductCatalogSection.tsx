@@ -199,6 +199,7 @@ export function ProductCatalogSection({
                           visualType={product.visualType}
                           imageUrl={product.imageUrl}
                           secondaryImageUrl={product.secondaryImageUrl}
+                          images={product.images}
                           alt={product.name}
                         />
                       </button>
