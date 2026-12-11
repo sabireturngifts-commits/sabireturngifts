@@ -147,6 +147,10 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     setEditingFrontendUrl(true);
   };
 
+  useEffect(() => {
+    document.title = "Sabi Return Gifts | Backend Management";
+  }, []);
+
   const loadDashboardData = useCallback(async () => {
     if (!token) return;
     setLoading(true);

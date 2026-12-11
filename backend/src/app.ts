@@ -17,6 +17,7 @@ import { findStoredMediaAsset } from "./services/mediaService.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendDistDir = path.resolve(__dirname, "../../frontend/dist");
+const frontendPublicDir = path.resolve(__dirname, "../../frontend/public");
 const frontendIndexHtml = path.join(frontendDistDir, "index.html");
 
 export function createApp() {
@@ -128,6 +129,20 @@ export function createApp() {
   app.use(env.apiPrefix, cartRoutes);
   app.use(env.apiPrefix, inquiryRoutes);
   app.use(env.apiPrefix, adminRoutes);
+
+  app.get(["/favicon.ico", "/favicon.png"], (_req, res) => {
+    const iconCandidates = [
+      path.join(frontendDistDir, "favicon.png"),
+      path.join(frontendPublicDir, "favicon.png"),
+    ];
+    const iconPath = iconCandidates.find((p) => fs.existsSync(p));
+    if (iconPath) {
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.type("image/png").sendFile(iconPath);
+      return;
+    }
+    res.status(204).end();
+  });
 
   // Serve built React Storefront & Admin Dashboard (/admin) when frontend/dist exists
   if (fs.existsSync(frontendIndexHtml)) {

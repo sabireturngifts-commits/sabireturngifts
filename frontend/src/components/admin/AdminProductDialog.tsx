@@ -73,6 +73,8 @@ export function AdminProductDialog({
   const [dragOverGallery, setDragOverGallery] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
+  const [cropInitialUrl, setCropInitialUrl] = useState<string | null>(null);
+  const [editingImageIdx, setEditingImageIdx] = useState<number | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -158,6 +160,30 @@ export function AdminProductDialog({
       }
       return next;
     });
+  };
+
+  const replaceImageAtIndex = (index: number, newUrl: string) => {
+    setGalleryImages((prev) => {
+      const oldUrl = prev[index];
+      const next = prev.map((item, i) => (i === index ? newUrl : item));
+      if (oldUrl && hoverImageUrl === oldUrl) {
+        setHoverImageUrl(newUrl);
+      }
+      return Array.from(new Set(next));
+    });
+  };
+
+  const handleReplaceFileAtIndex = async (file: File, index: number) => {
+    setError(null);
+    setUploadingImage(true);
+    try {
+      const res = await api.uploadProductImage(file);
+      replaceImageAtIndex(index, res.imageUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Image replacement failed.");
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const handleMultiFileUpload = async (files: FileList | File[]) => {
@@ -325,6 +351,8 @@ export function AdminProductDialog({
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) {
+                        setEditingImageIdx(null);
+                        setCropInitialUrl(null);
                         setCropFile(file);
                         setCropOpen(true);
                       }
@@ -379,6 +407,34 @@ export function AdminProductDialog({
                           </label>
 
                           <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingImageIdx(idx);
+                                setCropFile(null);
+                                setCropInitialUrl(resolveMediaUrl(url) ?? url);
+                                setCropOpen(true);
+                              }}
+                              className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-[#25364A] hover:underline"
+                            >
+                              <Crop className="size-3" />
+                              Edit Crop
+                            </button>
+                            <label className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-[#5B1842] hover:underline">
+                              <UploadCloud className="size-3" />
+                              Replace
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="sr-only"
+                                disabled={uploadingImage}
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) void handleReplaceFileAtIndex(file, idx);
+                                  e.target.value = "";
+                                }}
+                              />
+                            </label>
                             {!isMain && (
                               <button
                                 type="button"
@@ -759,11 +815,23 @@ export function AdminProductDialog({
 
         <ImageCropModal
           open={cropOpen}
-          onOpenChange={setCropOpen}
+          onOpenChange={(isOpen) => {
+            setCropOpen(isOpen);
+            if (!isOpen) {
+              setEditingImageIdx(null);
+              setCropInitialUrl(null);
+              setCropFile(null);
+            }
+          }}
           file={cropFile}
+          initialImageUrl={cropInitialUrl}
           viewportType="product"
           onCroppedUploaded={(url) => {
-            addUploadedImageUrl(url);
+            if (editingImageIdx !== null) {
+              replaceImageAtIndex(editingImageIdx, url);
+            } else {
+              addUploadedImageUrl(url);
+            }
           }}
         />
       </DialogContent>

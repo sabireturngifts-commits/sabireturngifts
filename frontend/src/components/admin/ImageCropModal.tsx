@@ -64,6 +64,7 @@ interface ImageCropModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   file: File | null;
+  initialImageUrl?: string | null;
   viewportType: BannerViewportType;
   onCroppedUploaded: (imageUrl: string) => void;
 }
@@ -72,6 +73,7 @@ export function ImageCropModal({
   open,
   onOpenChange,
   file,
+  initialImageUrl,
   viewportType,
   onCroppedUploaded,
 }: ImageCropModalProps) {
@@ -92,27 +94,36 @@ export function ImageCropModal({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!file || !open) return;
+    if (!open || (!file && !initialImageUrl)) return;
     setError(null);
     setZoom(1);
     setOffset({ x: 0, y: 0 });
 
-    const objectUrl = URL.createObjectURL(file);
-    setImageSrc(objectUrl);
+    if (file) {
+      const objectUrl = URL.createObjectURL(file);
+      setImageSrc(objectUrl);
 
-    const img = new Image();
-    img.onload = () => {
-      const w = img.naturalWidth || 1;
-      const h = img.naturalHeight || 1;
-      setNaturalSize({ w, h });
-      // Auto-compute cover vs contain ratio; start at cover (1.0x) with instant Fit option
-    };
-    img.src = objectUrl;
+      const img = new Image();
+      img.onload = () => {
+        setNaturalSize({ w: img.naturalWidth || 1, h: img.naturalHeight || 1 });
+      };
+      img.src = objectUrl;
 
-    return () => {
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [file, open]);
+      return () => {
+        URL.revokeObjectURL(objectUrl);
+      };
+    }
+
+    if (initialImageUrl) {
+      setImageSrc(initialImageUrl);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        setNaturalSize({ w: img.naturalWidth || 1, h: img.naturalHeight || 1 });
+      };
+      img.src = initialImageUrl;
+    }
+  }, [file, initialImageUrl, open]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -144,6 +155,9 @@ export function ImageCropModal({
 
     try {
       const img = new Image();
+      if (!imageSrc.startsWith("blob:") && !imageSrc.startsWith("data:")) {
+        img.crossOrigin = "anonymous";
+      }
       img.src = imageSrc;
       await new Promise<void>((resolve, reject) => {
         img.onload = () => resolve();
@@ -251,6 +265,7 @@ export function ImageCropModal({
               <img
                 src={imageSrc}
                 alt="Crop preview"
+                crossOrigin="anonymous"
                 draggable={false}
                 style={{
                   position: "absolute",

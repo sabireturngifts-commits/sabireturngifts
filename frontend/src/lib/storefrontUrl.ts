@@ -8,7 +8,11 @@ export function getStorefrontBaseUrl(): string {
     // Ignore storage errors
   }
   const envUrl = (import.meta.env.VITE_STOREFRONT_URL ?? "").trim();
-  return envUrl ? envUrl.replace(/\/+$/, "") : "";
+  if (envUrl) return envUrl.replace(/\/+$/, "");
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".onrender.com")) {
+    return "https://sabireturngifts.com";
+  }
+  return "";
 }
 
 export function setStorefrontBaseUrl(url: string): string {

@@ -164,8 +164,8 @@ export function CustomerAuthModal({
               onClick={() =>
                 setError(
                   isSecretMistaken
-                    ? "The configured GOOGLE_CLIENT_ID starts with 'GOCSPX-' (which is a Client Secret, causing Google Error 401: invalid_client). Replace it in Render & Cloudflare with your OAuth Client ID ending in '.apps.googleusercontent.com'."
-                    : "Add your Google OAuth Client ID (ending in .apps.googleusercontent.com) in Render GOOGLE_CLIENT_ID & Cloudflare VITE_GOOGLE_CLIENT_ID to enable Google Sign-In, or sign in below with Email."
+                    ? "The configured GOOGLE_CLIENT_ID starts with 'GOCSPX-' (which is a Client Secret, causing Google Error 401: invalid_client). Replace it in Render GOOGLE_CLIENT_ID with your OAuth Client ID ending in '.apps.googleusercontent.com'."
+                    : "Set GOOGLE_CLIENT_ID (ending in .apps.googleusercontent.com) in Render Environment to enable Google Sign-In automatically, or sign in below with Email."
                 )
               }
               className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-md border border-[#E8DDD7] bg-white px-4 py-2.5 text-xs font-semibold text-[#374151] shadow-2xs transition-colors hover:bg-[#FDFBF7]"
