@@ -17,6 +17,7 @@ import type {
   VideoReel,
 } from "@/types/catalog";
 import { convertImageFileToWebp } from "@/lib/imageWebp";
+import { getRuntimeEnv } from "@/lib/runtimeEnv";
 
 const DEFAULT_RENDER_ORIGIN = "https://sabireturngifts.onrender.com";
 const currentHostname =
@@ -28,7 +29,7 @@ const isExternalFrontendHost =
   !currentHostname.endsWith(".onrender.com");
 
 const API_BASE =
-  import.meta.env.VITE_API_URL ||
+  getRuntimeEnv("VITE_API_URL") ||
   (isExternalFrontendHost ? `${DEFAULT_RENDER_ORIGIN}/api` : "/api");
 const ADMIN_TOKEN_KEY = "sabi_admin_token";
 const CUSTOMER_TOKEN_KEY = "sabi_customer_token";

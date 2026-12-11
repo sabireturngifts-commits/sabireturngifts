@@ -1,3 +1,5 @@
+import { getRuntimeEnv } from "@/lib/runtimeEnv";
+
 const STORAGE_KEY = "sabi_storefront_url";
 
 export function getStorefrontBaseUrl(): string {
@@ -7,7 +9,7 @@ export function getStorefrontBaseUrl(): string {
   } catch {
     // Ignore storage errors
   }
-  const envUrl = (import.meta.env.VITE_STOREFRONT_URL ?? "").trim();
+  const envUrl = getRuntimeEnv("VITE_STOREFRONT_URL");
   if (envUrl) return envUrl.replace(/\/+$/, "");
   if (typeof window !== "undefined" && window.location.hostname.endsWith(".onrender.com")) {
     return "https://sabireturngifts.com";

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Tag } from "lucide-react";
 import type { CustomerUser } from "@/types/catalog";
 import { api } from "@/lib/api";
+import { getRuntimeEnv } from "@/lib/runtimeEnv";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,7 +58,7 @@ export function CustomerAuthModal({
 
   const rawClientId = (
     googleClientId ||
-    import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+    getRuntimeEnv("VITE_GOOGLE_CLIENT_ID") ||
     ""
   ).trim();
   const isSecretMistaken = rawClientId.startsWith("GOCSPX-");

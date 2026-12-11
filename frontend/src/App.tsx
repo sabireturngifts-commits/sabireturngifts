@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowUp, MessageCircle } from "lucide-react";
 import type { Cart, CustomerUser, HomePayload, Product } from "@/types/catalog";
 import { api, setStoredCustomerToken } from "@/lib/api";
+import { getRuntimeEnv } from "@/lib/runtimeEnv";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { BrandStorySection } from "@/components/BrandStorySection";
 import { BulkInquiryModal } from "@/components/BulkInquiryModal";
@@ -23,14 +24,14 @@ import { Button } from "@/components/ui/button";
 
 type AppMode = "admin" | "storefront" | "all";
 
-const RAW_APP_MODE = (import.meta.env.VITE_APP_MODE ?? "").trim().toLowerCase();
+const RAW_APP_MODE = getRuntimeEnv("VITE_APP_MODE").toLowerCase();
 const APP_MODE: AppMode =
   RAW_APP_MODE === "admin" || RAW_APP_MODE === "storefront" || RAW_APP_MODE === "all"
     ? RAW_APP_MODE
     : import.meta.env.PROD
       ? "storefront"
       : "all";
-const LIVE_STOREFRONT_URL = (import.meta.env.VITE_STOREFRONT_URL ?? "").trim();
+const LIVE_STOREFRONT_URL = getRuntimeEnv("VITE_STOREFRONT_URL");
 
 type RouteState =
   | { view: "home" }

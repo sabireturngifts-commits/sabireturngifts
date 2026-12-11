@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { getRuntimeEnv } from "@/lib/runtimeEnv";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -18,7 +19,7 @@ export function getMemberPrice(price: number, discountPercent = 5): number {
 }
 
 export const WHATSAPP_NUMBER =
-  import.meta.env.VITE_WHATSAPP_NUMBER ?? "919363438753";
+  getRuntimeEnv("VITE_WHATSAPP_NUMBER") || "919363438753";
 
 export function buildWhatsAppUrl(message: string): string {
   const digits = WHATSAPP_NUMBER.replace(/\D/g, "");
@@ -36,7 +37,7 @@ const isExternalFrontendHost =
   !currentHostname.endsWith(".onrender.com");
 
 const BACKEND_ORIGIN = (
-  import.meta.env.VITE_BACKEND_URL ||
+  getRuntimeEnv("VITE_BACKEND_URL") ||
   (isExternalFrontendHost ? DEFAULT_RENDER_ORIGIN : "")
 ).replace(/\/+$/, "");
 
