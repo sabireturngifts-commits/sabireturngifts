@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -12,7 +12,10 @@ import type { MainCategory, Product } from "@/types/catalog";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import { cn, formatINR, getMemberPrice } from "@/lib/utils";
+
+const CATEGORY_PAGE_SIZE = 30;
 
 interface CategoryPageViewProps {
   category: MainCategory | null;
@@ -21,6 +24,7 @@ interface CategoryPageViewProps {
   activeSubcategorySlug?: string;
   sortBy: string;
   wishlistIds: string[];
+  memberDiscountPercent?: number;
   onBackHome: () => void;
   onSelectCategory: (slug: string, subSlug?: string) => void;
   onSortChange: (sort: string) => void;
@@ -37,6 +41,7 @@ export function CategoryPageView({
   activeSubcategorySlug,
   sortBy,
   wishlistIds,
+  memberDiscountPercent = 5,
   onBackHome,
   onSelectCategory,
   onSortChange,
@@ -47,6 +52,11 @@ export function CategoryPageView({
 }: CategoryPageViewProps) {
   const [maxPriceFilter, setMaxPriceFilter] = useState<string>("all");
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [category?.slug, activeSubcategorySlug, maxPriceFilter, sortBy]);
 
   const displayedProducts = products.filter((p) => {
     if (maxPriceFilter === "under-100") return p.price <= 100;
@@ -54,6 +64,15 @@ export function CategoryPageView({
     if (maxPriceFilter === "above-250") return p.price > 250;
     return true;
   });
+
+  const safePage = Math.min(
+    page,
+    Math.max(1, Math.ceil(displayedProducts.length / CATEGORY_PAGE_SIZE))
+  );
+  const paginatedProducts = displayedProducts.slice(
+    (safePage - 1) * CATEGORY_PAGE_SIZE,
+    safePage * CATEGORY_PAGE_SIZE
+  );
 
   const handleAdd = async (p: Product) => {
     await onAddToCart(p, p.minOrderQty);
@@ -285,9 +304,10 @@ export function CategoryPageView({
             </div>
           </div>
         ) : (
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {displayedProducts.map((product) => {
-              const memberPrice = getMemberPrice(product.price, 5);
+          <>
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              {paginatedProducts.map((product) => {
+                const memberPrice = getMemberPrice(product.price, memberDiscountPercent);
               const isWishlisted = wishlistIds.includes(product.id);
               const isAdded = addedId === product.id;
 
@@ -410,7 +430,18 @@ export function CategoryPageView({
                 </article>
               );
             })}
-          </div>
+            </div>
+            <PaginationBar
+              page={safePage}
+              pageSize={CATEGORY_PAGE_SIZE}
+              totalItems={displayedProducts.length}
+              onPageChange={(nextPage) => {
+                setPage(nextPage);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              itemLabel="products"
+            />
+          </>
         )}
       </div>
     </div>

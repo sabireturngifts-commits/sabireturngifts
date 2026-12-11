@@ -16,6 +16,7 @@ interface CustomerAuthModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   googleClientId?: string;
+  memberDiscountPercent?: number;
   onSuccess: (user: CustomerUser) => void;
 }
 
@@ -42,6 +43,7 @@ export function CustomerAuthModal({
   open,
   onOpenChange,
   googleClientId,
+  memberDiscountPercent = 5,
   onSuccess,
 }: CustomerAuthModalProps) {
   const [mode, setMode] = useState<"signin" | "register">("signin");
@@ -138,15 +140,18 @@ export function CustomerAuthModal({
         <div className="flex items-center gap-2">
           <Badge variant="gold" className="gap-1">
             <Tag className="size-3" />
-            5% Member Discount
+            {memberDiscountPercent}% Member Discount
           </Badge>
         </div>
 
         <DialogTitle className="mt-2 font-heading text-2xl font-bold text-[#461133]">
-          {mode === "signin" ? "Sign in & Save 5%" : "Create Member Account"}
+          {mode === "signin"
+            ? `Sign in & Save ${memberDiscountPercent}%`
+            : "Create Member Account"}
         </DialogTitle>
         <DialogDescription className="mt-1 text-xs">
-          Enjoy an automatic 5% member discount on every return gift order across all devices.
+          Enjoy an automatic {memberDiscountPercent}% member discount on every return gift
+          order across all devices.
         </DialogDescription>
 
         {/* Google Sign-In Section */}
@@ -221,7 +226,7 @@ export function CustomerAuthModal({
                 : "text-[#461133] hover:bg-[#F8ECE8]"
             }`}
           >
-            New Account (5% Off)
+            New Account ({memberDiscountPercent}% Off)
           </button>
         </div>
 
@@ -289,7 +294,10 @@ export function CustomerAuthModal({
 
           <div className="flex items-center gap-2 rounded-md bg-[#F8ECE8] px-3 py-2 text-xs text-[#461133]">
             <CheckCircle2 className="size-4 shrink-0 text-[#5B1842]" />
-            <span>5% member savings applied automatically in cart &amp; product pages.</span>
+            <span>
+              {memberDiscountPercent}% member savings applied automatically in cart &amp; product
+              pages.
+            </span>
           </div>
 
           {error && (
@@ -302,8 +310,8 @@ export function CustomerAuthModal({
             {submitting
               ? "Please wait..."
               : mode === "signin"
-                ? "Sign In & Unlock 5% Off"
-                : "Create Account & Unlock 5% Off"}
+                ? `Sign In & Unlock ${memberDiscountPercent}% Off`
+                : `Create Account & Unlock ${memberDiscountPercent}% Off`}
           </Button>
         </form>
       </DialogContent>

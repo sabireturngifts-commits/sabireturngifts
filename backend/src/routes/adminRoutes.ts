@@ -4,10 +4,20 @@ import { Router } from "express";
 import multer from "multer";
 import { issueAdminToken, requireAdminAuth } from "../middleware/adminAuth.js";
 import {
+  createComboPreset,
+  deleteComboPreset,
+  getAllCombosAdmin,
+  updateComboPreset,
+} from "../services/comboService.js";
+import {
   getAllCustomersAdmin,
   updateCustomerOrderStatusAdmin,
 } from "../services/customerActivityService.js";
 import { saveUploadedImageAsWebp } from "../services/mediaService.js";
+import {
+  getStoreSettings,
+  updateStoreSettings,
+} from "../services/storeSettingsService.js";
 import {
   addSubcategoryToCategory,
   bulkImportProducts,
@@ -468,6 +478,60 @@ adminRoutes.patch("/admin/customers/:customerId/orders/:orderId", async (req, re
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : "Failed to update order status",
+    });
+  }
+});
+
+adminRoutes.get("/admin/settings", async (_req, res) => {
+  const settings = await getStoreSettings();
+  res.json({ settings });
+});
+
+adminRoutes.patch("/admin/settings", async (req, res) => {
+  try {
+    const settings = await updateStoreSettings(req.body ?? {});
+    res.json({ settings });
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to update store settings",
+    });
+  }
+});
+
+adminRoutes.get("/admin/combos", async (_req, res) => {
+  const combos = await getAllCombosAdmin();
+  res.json({ combos });
+});
+
+adminRoutes.post("/admin/combos", async (req, res) => {
+  try {
+    const combo = await createComboPreset(req.body ?? {});
+    res.status(201).json({ combo });
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to create combo set",
+    });
+  }
+});
+
+adminRoutes.patch("/admin/combos/:id", async (req, res) => {
+  try {
+    const combo = await updateComboPreset(req.params.id, req.body ?? {});
+    res.json({ combo });
+  } catch (err) {
+    res.status(404).json({
+      error: err instanceof Error ? err.message : "Combo set not found",
+    });
+  }
+});
+
+adminRoutes.delete("/admin/combos/:id", async (req, res) => {
+  try {
+    await deleteComboPreset(req.params.id);
+    res.json({ deleted: true });
+  } catch (err) {
+    res.status(404).json({
+      error: err instanceof Error ? err.message : "Combo set not found",
     });
   }
 });

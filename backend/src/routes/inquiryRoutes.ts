@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   recordCartCheckoutToCustomer,
+  recordComboOrderToCustomer,
   recordInquiryOrderToCustomer,
 } from "../services/customerActivityService.js";
 import { createBulkInquiry, subscribeNewsletter } from "../services/inquiryService.js";
@@ -46,6 +47,26 @@ inquiryRoutes.post("/orders/checkout", async (req, res) => {
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : "Failed to record checkout order",
+    });
+  }
+});
+
+inquiryRoutes.post("/orders/combo", async (req, res) => {
+  try {
+    const result = await recordComboOrderToCustomer({
+      customerToken: readHeader(req.headers["x-customer-token"]),
+      cartId: readHeader(req.headers["x-cart-id"]),
+      name: String(req.body?.name ?? ""),
+      phone: String(req.body?.phone ?? ""),
+      comboTitle: String(req.body?.comboTitle ?? "Custom Return Gift Combo"),
+      boxQuantity: Number(req.body?.boxQuantity ?? 25),
+      items: Array.isArray(req.body?.items) ? req.body.items : [],
+      notes: req.body?.notes,
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to record custom combo order",
     });
   }
 });

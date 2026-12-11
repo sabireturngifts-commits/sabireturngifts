@@ -53,6 +53,7 @@ export function AdminBannerManager({
   const [desktopImageUrl, setDesktopImageUrl] = useState("");
   const [tabletImageUrl, setTabletImageUrl] = useState("");
   const [mobileImageUrl, setMobileImageUrl] = useState("");
+  const [dragViewport, setDragViewport] = useState<BannerViewportType | null>(null);
 
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
@@ -63,14 +64,14 @@ export function AdminBannerManager({
 
   const openCreate = () => {
     setEditing(null);
-    setTitle("");
+    setTitle("Promotional Banner");
     setSubtitle("");
-    setBadgeText("Special Offer");
+    setBadgeText("");
     setCtaLabel("Explore Gifts");
     setNavigationTarget("#catalog");
     setDisplayOrder(banners.length + 1);
     setIsActive(true);
-    setShowTextOverlay(true);
+    setShowTextOverlay(false);
     setDesktopImageUrl("");
     setTabletImageUrl("");
     setMobileImageUrl("");
@@ -80,14 +81,14 @@ export function AdminBannerManager({
 
   const openEdit = (banner: Banner) => {
     setEditing(banner);
-    setTitle(banner.title);
-    setSubtitle(banner.subtitle);
+    setTitle(banner.title || "Promotional Banner");
+    setSubtitle(banner.subtitle ?? "");
     setBadgeText(banner.badgeText ?? "");
-    setCtaLabel(banner.ctaLabel ?? "Explore Offer");
+    setCtaLabel(banner.ctaLabel ?? "");
     setNavigationTarget(banner.navigationTarget || "#catalog");
     setDisplayOrder(banner.displayOrder);
     setIsActive(banner.isActive);
-    setShowTextOverlay(banner.showTextOverlay !== false);
+    setShowTextOverlay(false);
     setDesktopImageUrl(banner.desktopImageUrl ?? "");
     setTabletImageUrl(banner.tabletImageUrl ?? "");
     setMobileImageUrl(banner.mobileImageUrl ?? "");
@@ -107,14 +108,14 @@ export function AdminBannerManager({
     setError(null);
     try {
       const payload: Partial<Banner> = {
-        title: title.trim(),
+        title: title.trim() || `Banner Slide ${displayOrder}`,
         subtitle: subtitle.trim(),
         badgeText: badgeText.trim() || undefined,
-        ctaLabel: ctaLabel.trim() || "Explore Offer",
+        ctaLabel: ctaLabel.trim() || undefined,
         navigationTarget: navigationTarget.trim() || "#catalog",
         displayOrder: Number(displayOrder) || 1,
         isActive,
-        showTextOverlay,
+        showTextOverlay: false,
         desktopImageUrl: desktopImageUrl.trim() || undefined,
         tabletImageUrl: tabletImageUrl.trim() || undefined,
         mobileImageUrl: mobileImageUrl.trim() || undefined,
@@ -153,7 +154,24 @@ export function AdminBannerManager({
       viewport === "desktop" ? Monitor : viewport === "tablet" ? Tablet : Smartphone;
 
     return (
-      <div className="rounded-md border border-[#E2E5E8] bg-[#FAF9F6] p-3.5">
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragViewport(viewport);
+        }}
+        onDragLeave={() => setDragViewport(null)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragViewport(null);
+          const file = e.dataTransfer.files?.[0];
+          if (file) triggerCrop(viewport, file);
+        }}
+        className={`rounded-md border p-3.5 transition-colors ${
+          dragViewport === viewport
+            ? "border-[#5B1842] bg-[#F8ECE8]"
+            : "border-[#E2E5E8] bg-[#FAF9F6]"
+        }`}
+      >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#1D2938]">
             <Icon className="size-4 text-[#25364A]" />
@@ -173,7 +191,7 @@ export function AdminBannerManager({
           ) : (
             <div className="flex flex-col items-center gap-1 p-3 text-center text-[11px] text-[#58636D]">
               <ImageIcon className="size-5 text-[#C995A2]" />
-              <span>No {viewport} image</span>
+              <span>Drag &amp; drop or upload {viewport} image</span>
             </div>
           )}
         </div>
@@ -351,47 +369,6 @@ export function AdminBannerManager({
               {renderSlotUploader("mobile", mobileImageUrl, () => setMobileImageUrl(""))}
             </div>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="ban-title" className="block text-xs font-semibold text-[#1D2938]">
-                  Banner Headline *
-                </label>
-                <Input
-                  id="ban-title"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., Festive Photocover Chocolate Offers"
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <label htmlFor="ban-badge" className="block text-xs font-semibold text-[#1D2938]">
-                  Offer / Eyebrow Label
-                </label>
-                <Input
-                  id="ban-badge"
-                  value={badgeText}
-                  onChange={(e) => setBadgeText(e.target.value)}
-                  placeholder="e.g., Special Offer • Up to 15% Off Bulk"
-                  className="mt-1"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="ban-sub" className="block text-xs font-semibold text-[#1D2938]">
-                Banner Subtitle
-              </label>
-              <Input
-                id="ban-sub"
-                value={subtitle}
-                onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="Brief offer summary shown over fallback banner or accessibility description"
-                className="mt-1"
-              />
-            </div>
-
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
               <div>
                 <label htmlFor="ban-nav-preset" className="block text-xs font-semibold text-[#1D2938]">
@@ -431,12 +408,13 @@ export function AdminBannerManager({
 
               <div>
                 <label htmlFor="ban-cta" className="block text-xs font-semibold text-[#1D2938]">
-                  CTA Button Label
+                  CTA Button Label (Optional)
                 </label>
                 <Input
                   id="ban-cta"
                   value={ctaLabel}
                   onChange={(e) => setCtaLabel(e.target.value)}
+                  placeholder="e.g., Explore Gifts (blank to hide)"
                   className="mt-1"
                 />
               </div>
@@ -464,15 +442,6 @@ export function AdminBannerManager({
                   className="size-4 accent-[#5B1842]"
                 />
                 Active on Home Page
-              </label>
-              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#1D2938]">
-                <input
-                  type="checkbox"
-                  checked={showTextOverlay}
-                  onChange={(e) => setShowTextOverlay(e.target.checked)}
-                  className="size-4 accent-[#5B1842]"
-                />
-                Show Headline &amp; Subtitle Over Image
               </label>
             </div>
 

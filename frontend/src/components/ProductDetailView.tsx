@@ -22,6 +22,7 @@ interface ProductDetailViewProps {
   product: Product;
   similarProducts: Product[];
   wishlistIds: string[];
+  memberDiscountPercent?: number;
   onBack: () => void;
   onOpenProduct: (slug: string) => void;
   onAddToCart: (product: Product, qty: number, note?: string) => Promise<void>;
@@ -33,6 +34,7 @@ export function ProductDetailView({
   product,
   similarProducts,
   wishlistIds,
+  memberDiscountPercent = 5,
   onBack,
   onOpenProduct,
   onAddToCart,
@@ -67,7 +69,7 @@ export function ProductDetailView({
 
   const activeDisplayImage = galleryImages[activeImageIdx] ?? product.imageUrl;
 
-  const memberPrice = getMemberPrice(product.price, 5);
+  const memberPrice = getMemberPrice(product.price, memberDiscountPercent);
   const isWishlisted = wishlistIds.includes(product.id);
 
   const slabs =
@@ -200,7 +202,7 @@ export function ProductDetailView({
 
                 <div className="inline-flex items-center gap-1.5 rounded-md border border-[#D4A437]/50 bg-[#FEF3C7] px-3 py-1 text-xs font-bold text-[#78350F]">
                   <Tag className="size-3.5" />
-                  Member {formatINR(memberPrice)} (5% Off)
+                  Member {formatINR(memberPrice)} ({memberDiscountPercent}% Off)
                 </div>
               </div>
 
@@ -385,7 +387,7 @@ export function ProductDetailView({
                         {formatINR(item.price)} /pc
                       </span>
                       <span className="rounded bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#78350F]">
-                        Member {formatINR(getMemberPrice(item.price, 5))}
+                        Member {formatINR(getMemberPrice(item.price, memberDiscountPercent))}
                       </span>
                     </div>
                     <div className="flex gap-1.5">

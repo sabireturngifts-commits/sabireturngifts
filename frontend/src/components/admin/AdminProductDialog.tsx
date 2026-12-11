@@ -22,22 +22,21 @@ interface AdminProductDialogProps {
   onSaved: () => Promise<void>;
 }
 
-const VISUAL_TYPES: Array<{ value: Product["visualType"]; label: string }> = [
-  { value: "photocover-chocolate", label: "Photocover Chocolate" },
-  { value: "chocolate-box", label: "Chocolate Box" },
-  { value: "photo-frame", label: "Photo Frame" },
-  { value: "resin-frame", label: "Resin Frame" },
-  { value: "kids-kit", label: "Kids DIY Kit" },
-  { value: "stationery-set", label: "Stationery Set" },
-  { value: "potli-bag", label: "Potli Bag" },
-  { value: "steel-gift", label: "Steel Utility Gift" },
-  { value: "tamboolam-set", label: "Tamboolam Set" },
-  { value: "brass-diya", label: "Brass Diya" },
-  { value: "jewellery-box", label: "Jewellery Organiser" },
-  { value: "gift-hamper", label: "Gift Hamper" },
-  { value: "combo-set", label: "Combo Set" },
-  { value: "gift-packaging", label: "Gift Packaging" },
-];
+const CATEGORY_VISUAL_FALLBACK: Record<string, Product["visualType"]> = {
+  "chocolates-sweets": "photocover-chocolate",
+  "personalised-gifts": "photo-frame",
+  "kids-return-gifts": "kids-kit",
+  "stationery-gifts": "stationery-set",
+  "bags-and-pouches": "potli-bag",
+  "kitchen-and-household-gifts": "steel-gift",
+  "traditional-and-religious-gifts": "tamboolam-set",
+  "resin-and-handmade-gifts": "resin-frame",
+  "jewellery-and-accessories": "jewellery-box",
+  "premium-gift-hampers": "gift-hamper",
+  "combo-sets": "combo-set",
+  "gift-packaging": "gift-packaging",
+  "shop-by-occasion": "brass-diya",
+};
 
 export function AdminProductDialog({
   open,
@@ -71,6 +70,7 @@ export function AdminProductDialog({
   const [inStock, setInStock] = useState(true);
 
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [dragOverGallery, setDragOverGallery] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -262,8 +262,26 @@ export function AdminProductDialog({
         </DialogDescription>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {/* Multi-Image Gallery + Hover Selection + Mobile Auto-Cycle */}
-          <div className="rounded-lg border border-dashed border-[#5B1842]/35 bg-[#FDFBF7] p-4">
+          {/* Multi-Image Gallery + Drag & Drop + Hover Selection + Mobile Auto-Cycle */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOverGallery(true);
+            }}
+            onDragLeave={() => setDragOverGallery(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOverGallery(false);
+              if (e.dataTransfer.files?.length) {
+                void handleMultiFileUpload(e.dataTransfer.files);
+              }
+            }}
+            className={`rounded-lg border border-dashed p-4 transition-colors ${
+              dragOverGallery
+                ? "border-[#5B1842] bg-[#F8ECE8]"
+                : "border-[#5B1842]/35 bg-[#FDFBF7]"
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div>
                 <div className="text-xs font-bold text-[#461133]">
@@ -321,8 +339,8 @@ export function AdminProductDialog({
               <div className="mt-3 flex flex-col items-center justify-center rounded-md border border-[#E8DDD7] bg-white py-6 text-center">
                 <ImagePlus className="size-6 text-[#6B7280]" />
                 <p className="mt-1.5 text-xs text-[#6B7280]">
-                  Click <strong>+ Add Images</strong> or <strong>Crop &amp; Add</strong> to
-                  upload multiple product photos (JPG, PNG, etc. auto-convert to WebP).
+                  <strong>Drag &amp; drop product photos here</strong>, or click{" "}
+                  <strong>+ Add Images</strong> / <strong>Crop &amp; Add</strong> (4:3 auto-WebP).
                 </p>
               </div>
             ) : (
@@ -417,7 +435,7 @@ export function AdminProductDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
               <label htmlFor="adm-cat" className="block text-xs font-semibold text-[#1D2938]">
                 Main Category *
@@ -428,6 +446,9 @@ export function AdminProductDialog({
                 onChange={(e) => {
                   const nextCat = e.target.value;
                   setCategorySlug(nextCat);
+                  if (!editingProduct) {
+                    setVisualType(CATEGORY_VISUAL_FALLBACK[nextCat] ?? "combo-set");
+                  }
                   const found = categories.find((c) => c.slug === nextCat);
                   setSubcategorySlug(found?.subcategories[0]?.slug ?? "general");
                 }}
@@ -454,24 +475,6 @@ export function AdminProductDialog({
                 {(activeCat?.subcategories ?? []).map((sub) => (
                   <option key={sub.slug} value={sub.slug}>
                     {sub.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="adm-visual" className="block text-xs font-semibold text-[#1D2938]">
-                Fallback Vector Style
-              </label>
-              <select
-                id="adm-visual"
-                value={visualType}
-                onChange={(e) => setVisualType(e.target.value as Product["visualType"])}
-                className="mt-1 flex h-10 w-full rounded-md border border-[#E2E5E8] bg-white px-3 text-xs text-[#1D2938]"
-              >
-                {VISUAL_TYPES.map((vt) => (
-                  <option key={vt.value} value={vt.value}>
-                    {vt.label}
                   </option>
                 ))}
               </select>

@@ -159,7 +159,7 @@ export interface CustomerOrderItem {
 
 export interface CustomerOrderRecord {
   orderId: string;
-  source: "whatsapp-checkout" | "bulk-inquiry";
+  source: "whatsapp-checkout" | "bulk-inquiry" | "combo-builder";
   items: CustomerOrderItem[];
   subtotal: number;
   discountAmount: number;
@@ -206,6 +206,27 @@ export interface AdminCustomersSummary {
   totalPurchasedValue: number;
 }
 
+export interface ComboElementItem {
+  id: string;
+  name: string;
+  price: number;
+  imageUrl?: string;
+  description?: string;
+  isActive: boolean;
+}
+
+export interface ComboPreset {
+  id: string;
+  title: string;
+  subtitle?: string;
+  badgeText?: string;
+  minBoxQty: number;
+  displayOrder: number;
+  isActive: boolean;
+  elements: ComboElementItem[];
+  createdAt: string;
+}
+
 export interface HomePayload {
   storeInfo: StoreInfo;
   config: {
@@ -216,6 +237,7 @@ export interface HomePayload {
   banners: Banner[];
   announcements: AnnouncementItem[];
   videos: VideoReel[];
+  comboPresets?: ComboPreset[];
   metrics: {
     happyCustomers: number;
     mainCategoriesCount: number;

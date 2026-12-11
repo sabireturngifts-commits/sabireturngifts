@@ -382,21 +382,17 @@ export async function getAllBannersAdmin(): Promise<Banner[]> {
 }
 
 export async function createBanner(input: Partial<Banner>): Promise<Banner> {
-  if (!input.title?.trim()) {
-    throw new Error("Banner title is required.");
-  }
-
   const banner: Banner = {
     id: `ban-${crypto.randomBytes(4).toString("hex")}`,
-    title: input.title.trim(),
+    title: input.title?.trim() || "Promotional Banner",
     subtitle: input.subtitle?.trim() || "",
     badgeText: input.badgeText?.trim() || undefined,
-    ctaLabel: input.ctaLabel?.trim() || "Explore Offer",
+    ctaLabel: input.ctaLabel?.trim() || undefined,
     navigationTarget: input.navigationTarget?.trim() || "#catalog",
     desktopImageUrl: input.desktopImageUrl?.trim() || undefined,
     tabletImageUrl: input.tabletImageUrl?.trim() || undefined,
     mobileImageUrl: input.mobileImageUrl?.trim() || undefined,
-    showTextOverlay: input.showTextOverlay ?? true,
+    showTextOverlay: input.showTextOverlay ?? false,
     displayOrder: Number(input.displayOrder) || 1,
     isActive: input.isActive ?? true,
     createdAt: new Date().toISOString(),

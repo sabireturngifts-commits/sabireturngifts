@@ -7,6 +7,7 @@ import type {
   BulkInquiryPayload,
   BulkInquiryRecord,
   Cart,
+  ComboPreset,
   CustomerOrderRecord,
   CustomerUser,
   HomePayload,
@@ -146,6 +147,19 @@ export const api = {
     request<{ order: CustomerOrderRecord; customerId: string }>("/orders/checkout", {
       method: "POST",
       body: JSON.stringify(payload ?? {}),
+    }),
+
+  submitComboOrder: (payload: {
+    name: string;
+    phone: string;
+    comboTitle: string;
+    boxQuantity: number;
+    items: Array<{ productId: string; name: string; quantity: number; unitPrice: number }>;
+    notes?: string;
+  }) =>
+    request<{ order: CustomerOrderRecord; customerId: string }>("/orders/combo", {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 
   subscribeNewsletter: (email: string) =>
@@ -416,4 +430,30 @@ export const api = {
         body: JSON.stringify({ status }),
       }
     ),
+
+  getAdminSettings: () =>
+    request<{ settings: { memberDiscountPercent: number; updatedAt: string } }>("/admin/settings"),
+
+  updateAdminSettings: (payload: { memberDiscountPercent: number }) =>
+    request<{ settings: { memberDiscountPercent: number; updatedAt: string } }>("/admin/settings", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  getAdminCombos: () => request<{ combos: ComboPreset[] }>("/admin/combos"),
+
+  createAdminCombo: (payload: Partial<ComboPreset>) =>
+    request<{ combo: ComboPreset }>("/admin/combos", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateAdminCombo: (id: string, patch: Partial<ComboPreset>) =>
+    request<{ combo: ComboPreset }>(`/admin/combos/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }),
+
+  deleteAdminCombo: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/combos/${id}`, { method: "DELETE" }),
 };

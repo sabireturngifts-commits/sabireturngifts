@@ -8,6 +8,7 @@ import {
   defaultVideoReelsData,
 } from "../data/banners.js";
 import { categoriesData } from "../data/categories.js";
+import { defaultCombosData } from "../data/combos.js";
 import { productsData } from "../data/products.js";
 import type { StoredCustomer } from "../models/Customer.js";
 import type {
@@ -15,6 +16,7 @@ import type {
   Banner,
   BulkInquiryRecord,
   Cart,
+  ComboPreset,
   MainCategory,
   Product,
   Testimonial,
@@ -31,6 +33,8 @@ interface RuntimeDb {
   announcements: AnnouncementItem[];
   videos: VideoReel[];
   testimonials: Testimonial[];
+  combos: ComboPreset[];
+  storeSettings?: { memberDiscountPercent: number; updatedAt: string };
   customers: StoredCustomer[];
   carts: Record<string, Cart>;
   inquiries: BulkInquiryRecord[];
@@ -51,6 +55,7 @@ function ensureRuntimeFile(): void {
       announcements: [...defaultAnnouncementsData],
       videos: [...defaultVideoReelsData],
       testimonials: [...defaultTestimonialsData],
+      combos: [...defaultCombosData],
       customers: [],
       carts: {},
       inquiries: [],
@@ -90,6 +95,11 @@ export function readRuntimeDb(): RuntimeDb {
         parsed.testimonials && parsed.testimonials.length > 0
           ? parsed.testimonials
           : [...defaultTestimonialsData],
+      combos:
+        parsed.combos && parsed.combos.length > 0
+          ? parsed.combos
+          : [...defaultCombosData],
+      storeSettings: parsed.storeSettings,
       customers: parsed.customers ?? [],
       carts: parsed.carts ?? {},
       inquiries: parsed.inquiries ?? [],
@@ -103,6 +113,7 @@ export function readRuntimeDb(): RuntimeDb {
       announcements: [...defaultAnnouncementsData],
       videos: [...defaultVideoReelsData],
       testimonials: [...defaultTestimonialsData],
+      combos: [...defaultCombosData],
       customers: [],
       carts: {},
       inquiries: [],

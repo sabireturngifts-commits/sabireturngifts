@@ -8,6 +8,7 @@ interface ShopByBudgetAndGuidesProps {
   onSelectBudget: (rangeKey: string, min?: number, max?: number) => void;
   onOpenWhatsApp: (context?: string) => void;
   onOpenBulkQuote: (occasion?: string) => void;
+  onOpenComboBuilder?: () => void;
   onSelectCategory: (slug: string) => void;
 }
 
@@ -65,6 +66,7 @@ export function ShopByBudgetAndGuides({
   onSelectBudget,
   onOpenWhatsApp,
   onOpenBulkQuote,
+  onOpenComboBuilder,
   onSelectCategory,
 }: ShopByBudgetAndGuidesProps) {
   return (
@@ -132,7 +134,15 @@ export function ShopByBudgetAndGuides({
                 <MessageCircle className="size-4" />
                 Get Catalogue on WhatsApp
               </Button>
-              <Button onClick={() => onOpenBulkQuote("Custom Combo Set")}>
+              <Button
+                onClick={() => {
+                  if (onOpenComboBuilder) {
+                    onOpenComboBuilder();
+                  } else {
+                    onOpenBulkQuote("Custom Combo Set");
+                  }
+                }}
+              >
                 <Calculator className="size-4" />
                 Build a Custom Combo
               </Button>

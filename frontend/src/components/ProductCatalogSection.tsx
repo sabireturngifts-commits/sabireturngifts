@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   FilterX,
@@ -11,7 +11,10 @@ import type { MainCategory, Product } from "@/types/catalog";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import { cn, formatINR, getMemberPrice } from "@/lib/utils";
+
+const CATALOG_PAGE_SIZE = 30;
 
 interface ProductCatalogSectionProps {
   products: Product[];
@@ -22,6 +25,7 @@ interface ProductCatalogSectionProps {
   searchQuery: string;
   sortBy: string;
   wishlistIds: string[];
+  memberDiscountPercent?: number;
   onCategoryChange: (slug: string) => void;
   onSortChange: (sort: string) => void;
   onClearFilters: () => void;
@@ -41,6 +45,7 @@ export function ProductCatalogSection({
   searchQuery,
   sortBy,
   wishlistIds,
+  memberDiscountPercent = 5,
   onCategoryChange,
   onSortChange,
   onClearFilters,
@@ -51,6 +56,20 @@ export function ProductCatalogSection({
   onOpenWhatsApp,
 }: ProductCatalogSectionProps) {
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [activeCategorySlug, activeBudgetLabel, searchQuery, sortBy]);
+
+  const safePage = Math.min(
+    page,
+    Math.max(1, Math.ceil(products.length / CATALOG_PAGE_SIZE))
+  );
+  const paginatedProducts = products.slice(
+    (safePage - 1) * CATALOG_PAGE_SIZE,
+    safePage * CATALOG_PAGE_SIZE
+  );
 
   const hasFilters =
     activeCategorySlug !== "all" ||
@@ -177,9 +196,10 @@ export function ProductCatalogSection({
             </div>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {products.map((product) => {
-              const memberPrice = getMemberPrice(product.price, 5);
+          <>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              {paginatedProducts.map((product) => {
+                const memberPrice = getMemberPrice(product.price, memberDiscountPercent);
               const isWishlisted = wishlistIds.includes(product.id);
               const isAdded = addedId === product.id;
 
@@ -308,7 +328,18 @@ export function ProductCatalogSection({
                 </article>
               );
             })}
-          </div>
+            </div>
+            <PaginationBar
+              page={safePage}
+              pageSize={CATALOG_PAGE_SIZE}
+              totalItems={products.length}
+              onPageChange={(nextPage) => {
+                setPage(nextPage);
+                document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              itemLabel="products"
+            />
+          </>
         )}
       </div>
     </section>

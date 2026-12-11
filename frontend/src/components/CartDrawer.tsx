@@ -11,6 +11,7 @@ interface CartDrawerProps {
   onOpenChange: (open: boolean) => void;
   cart: Cart | null;
   customer: CustomerUser | null;
+  memberDiscountPercent?: number;
   onUpdateQuantity: (itemId: string, quantity: number) => Promise<void>;
   onRemoveItem: (itemId: string) => Promise<void>;
   onOpenSignIn: () => void;
@@ -22,6 +23,7 @@ export function CartDrawer({
   onOpenChange,
   cart,
   customer,
+  memberDiscountPercent = 5,
   onUpdateQuantity,
   onRemoveItem,
   onOpenSignIn,
@@ -29,7 +31,9 @@ export function CartDrawer({
 }: CartDrawerProps) {
   const items = cart?.items ?? [];
   const rawSubtotal = cart?.subtotal ?? 0;
-  const memberDiscount = customer ? Math.round(rawSubtotal * 0.05) : 0;
+  const memberDiscount = customer
+    ? Math.round(rawSubtotal * (memberDiscountPercent / 100))
+    : 0;
   const finalTotal = rawSubtotal - memberDiscount;
 
   const handleSendCartToWhatsApp = () => {
@@ -41,7 +45,9 @@ export function CartDrawer({
             i.customisationNote ? ` [${i.customisationNote}]` : ""
           }`
       ),
-      `Total: ${formatINR(finalTotal)}${customer ? " (Includes 5% Member Discount)" : ""}`,
+      `Total: ${formatINR(finalTotal)}${
+        customer ? ` (Includes ${memberDiscountPercent}% Member Discount)` : ""
+      }`,
     ];
     void api
       .recordCartCheckout({
@@ -66,7 +72,8 @@ export function CartDrawer({
             <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-[#D4A437]/40 bg-[#FEF3C7] px-3.5 py-2.5 text-xs text-[#78350F]">
               <span className="flex items-center gap-1.5 font-semibold">
                 <Tag className="size-3.5" />
-                Sign in to save 5% ({formatINR(Math.round(rawSubtotal * 0.05))})
+                Sign in to save {memberDiscountPercent}% (
+                {formatINR(Math.round(rawSubtotal * (memberDiscountPercent / 100)))})
               </span>
               <button
                 type="button"
@@ -174,7 +181,7 @@ export function CartDrawer({
               </div>
               {customer && (
                 <div className="flex items-center justify-between font-semibold text-[#178E46]">
-                  <span>5% Member Discount</span>
+                  <span>{memberDiscountPercent}% Member Discount</span>
                   <span>- {formatINR(memberDiscount)}</span>
                 </div>
               )}

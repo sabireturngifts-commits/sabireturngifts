@@ -18,6 +18,7 @@ interface CategoryFeaturedSectionsProps {
   categories: MainCategory[];
   allFeaturedProducts: Product[];
   wishlistIds: string[];
+  memberDiscountPercent?: number;
   onOpenCategoryPage: (categorySlug: string) => void;
   onOpenProduct: (productSlug: string) => void;
   onAddToCart: (product: Product, qty: number) => Promise<void>;
@@ -29,6 +30,7 @@ export function CategoryFeaturedSections({
   categories,
   allFeaturedProducts,
   wishlistIds,
+  memberDiscountPercent = 5,
   onOpenCategoryPage,
   onOpenProduct,
   onAddToCart,
@@ -41,7 +43,7 @@ export function CategoryFeaturedSections({
     (a, b) => a.displayOrder - b.displayOrder
   );
 
-  // Build only categories that have at least 1 featured product
+  // Build only the first 2 populated category sections to avoid excessive home page scrolling on all devices
   const populatedCategories = orderedCategories
     .map((cat) => {
       const items =
@@ -58,11 +60,7 @@ export function CategoryFeaturedSections({
 
   if (populatedCategories.length === 0) return null;
 
-  // Group into pairs of 2 categories per section row for Desktop & Tablet
-  const categoryPairs: Array<typeof populatedCategories> = [];
-  for (let i = 0; i < populatedCategories.length; i += 2) {
-    categoryPairs.push(populatedCategories.slice(i, i + 2));
-  }
+  const visibleTwoSections = populatedCategories.slice(0, 2);
 
   const handleQuickAdd = async (p: Product) => {
     await onAddToCart(p, p.minOrderQty);
@@ -71,7 +69,7 @@ export function CategoryFeaturedSections({
   };
 
   const renderProductCard = (keyPrefix: string, product: Product) => {
-    const memberPrice = getMemberPrice(product.price, 5);
+    const memberPrice = getMemberPrice(product.price, memberDiscountPercent);
     const isWishlisted = wishlistIds.includes(product.id);
     const isAdded = addedId === product.id;
 
@@ -203,56 +201,61 @@ export function CategoryFeaturedSections({
 
   return (
     <div className="border-b border-[#E8DDD7] bg-[#FDFBF7]">
-      {/* Desktop & Tablet: 2 Categories Side-by-Side Per Section */}
-      <div className="hidden divide-y divide-[#E8DDD7] md:block">
-        {categoryPairs.map((pair, pairIdx) => (
-          <section
-            key={`pair-${pairIdx}`}
-            className={cn(
-              "py-10",
-              pairIdx % 2 === 1 ? "bg-[#F8ECE8]/40" : "bg-[#FDFBF7]"
-            )}
-          >
-            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 md:grid-cols-2 lg:gap-10 lg:px-8">
-              {pair.map(({ category, items }) => (
-                <div
-                  key={category.slug}
-                  className="flex flex-col justify-between rounded-xl border border-[#E8DDD7] bg-white/75 p-5 shadow-[0_1px_4px_rgba(70,17,51,0.03)]"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3 border-b border-[#E8DDD7] pb-3">
-                      <div className="min-w-0">
-                        <h2 className="truncate font-heading text-xl font-bold text-[#461133]">
-                          {category.name}
-                        </h2>
-                        <p className="mt-0.5 truncate text-xs text-[#6B7280]">
-                          {category.tagline}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onOpenCategoryPage(category.slug)}
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E8DDD7] bg-white px-3 py-1 text-xs font-semibold text-[#5B1842] transition-colors hover:bg-[#F8ECE8]"
-                      >
-                        View all
-                        <ArrowRight className="size-3" />
-                      </button>
+      {/* Desktop & Tablet: Show Only 2 Featured Category Sections + View More Navigation */}
+      <div className="hidden md:block">
+        <section className="py-10">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 md:grid-cols-2 lg:gap-10 lg:px-8">
+            {visibleTwoSections.map(({ category, items }) => (
+              <div
+                key={category.slug}
+                className="flex flex-col justify-between rounded-xl border border-[#E8DDD7] bg-white/80 p-5 shadow-[0_1px_4px_rgba(70,17,51,0.03)]"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3 border-b border-[#E8DDD7] pb-3">
+                    <div className="min-w-0">
+                      <h2 className="truncate font-heading text-xl font-bold text-[#461133]">
+                        {category.name}
+                      </h2>
+                      <p className="mt-0.5 truncate text-xs text-[#6B7280]">
+                        {category.tagline}
+                      </p>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenCategoryPage(category.slug)}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E8DDD7] bg-white px-3 py-1 text-xs font-semibold text-[#5B1842] transition-colors hover:bg-[#F8ECE8]"
+                    >
+                      View all
+                      <ArrowRight className="size-3" />
+                    </button>
+                  </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-3.5">
-                      {items.map((product) => renderProductCard(category.slug, product))}
-                    </div>
+                  <div className="mt-4 grid grid-cols-2 gap-3.5">
+                    {items.map((product) => renderProductCard(category.slug, product))}
                   </div>
                 </div>
-              ))}
-            </div>
-          </section>
-        ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex justify-center px-6">
+            <Button
+              size="lg"
+              variant="outline"
+              className="rounded-full border-[#5B1842]/40 px-8 font-semibold text-[#461133] hover:bg-[#F8ECE8]"
+              onClick={() => onOpenCategoryPage("all")}
+            >
+              <LayoutGrid className="size-4" />
+              View All Categories &amp; Collections
+              <ArrowRight className="size-4" />
+            </Button>
+          </div>
+        </section>
       </div>
 
-      {/* Mobile View: Show Only First 3 Category Sections + "View All Categories" Navigation */}
+      {/* Mobile View: Show Only 2 Category Sections + "View All Categories" Navigation */}
       <div className="divide-y divide-[#E8DDD7] md:hidden">
-        {populatedCategories.slice(0, 3).map(({ category, items }, idx) => (
+        {visibleTwoSections.map(({ category, items }, idx) => (
           <section
             key={`mob-${category.slug}`}
             className={cn("py-7", idx % 2 === 1 ? "bg-[#F8ECE8]/40" : "bg-[#FDFBF7]")}

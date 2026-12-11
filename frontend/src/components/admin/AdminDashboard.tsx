@@ -12,6 +12,7 @@ import {
   FileSpreadsheet,
   Film,
   FolderTree,
+  Gift,
   Image as ImageIcon,
   LayoutDashboard,
   Lock,
@@ -21,6 +22,7 @@ import {
   MessageSquareQuote,
   Package,
   Pencil,
+  Percent,
   Plus,
   RefreshCw,
   Search,
@@ -34,6 +36,7 @@ import type {
   AnnouncementItem,
   Banner,
   BulkInquiryRecord,
+  ComboPreset,
   MainCategory,
   Product,
   Testimonial,
@@ -44,6 +47,7 @@ import { ProductVisual } from "@/components/ProductVisual";
 import { AdminAnnouncementManager } from "@/components/admin/AdminAnnouncementManager";
 import { AdminBannerManager } from "@/components/admin/AdminBannerManager";
 import { AdminBulkImport } from "@/components/admin/AdminBulkImport";
+import { AdminComboManager } from "@/components/admin/AdminComboManager";
 import { AdminCustomerManager } from "@/components/admin/AdminCustomerManager";
 import { AdminInventoryManager } from "@/components/admin/AdminInventoryManager";
 import {
@@ -57,6 +61,7 @@ import { ImageCropModal } from "@/components/admin/ImageCropModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
   getStorefrontBaseUrl,
   openOnLiveFrontend,
@@ -73,10 +78,13 @@ type AdminTab =
   | "inventory"
   | "bulk-import"
   | "categories"
+  | "combos"
   | "testimonials"
   | "customers"
   | "inquiries"
   | "newsletter";
+
+const ADMIN_PAGE_SIZE = 30;
 
 interface AdminDashboardProps {
   onBackToStorefront?: () => void;
@@ -99,6 +107,10 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [inquiries, setInquiries] = useState<BulkInquiryRecord[]>([]);
+  const [combos, setCombos] = useState<ComboPreset[]>([]);
+  const [offerPercent, setOfferPercent] = useState<number>(5);
+  const [savingOffer, setSavingOffer] = useState(false);
+  const [offerMsg, setOfferMsg] = useState<string | null>(null);
   const [customers, setCustomers] = useState<AdminCustomerRecord[]>([]);
   const [customersSummary, setCustomersSummary] =
     useState<AdminCustomersSummary | null>(null);
@@ -108,6 +120,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
 
   const [productSearch, setProductSearch] = useState("");
   const [productCategoryFilter, setProductCategoryFilter] = useState("all");
+  const [productSubcategoryFilter, setProductSubcategoryFilter] = useState("all");
+  const [productPage, setProductPage] = useState(1);
+  const [categoryPage, setCategoryPage] = useState(1);
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
@@ -147,6 +162,8 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         inqRes,
         custRes,
         newsRes,
+        combosRes,
+        settingsRes,
       ] = await Promise.all([
         api.getAdminOverview(),
         api.getProducts({}),
@@ -158,6 +175,8 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         api.getAdminInquiries(),
         api.getAdminCustomers(),
         api.getAdminNewsletter(),
+        api.getAdminCombos(),
+        api.getAdminSettings(),
       ]);
       setOverview(ovRes);
       setProducts(prodRes.products);
@@ -170,6 +189,8 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       setCustomers(custRes.customers);
       setCustomersSummary(custRes.summary);
       setSubscribers(newsRes.subscribers);
+      setCombos(combosRes.combos);
+      setOfferPercent(settingsRes.settings.memberDiscountPercent);
     } catch (err) {
       if (err instanceof Error && err.message.toLowerCase().includes("auth")) {
         setStoredAdminToken(null);
@@ -343,17 +364,58 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     );
   }
 
+  const selectedFilterCategory =
+    productCategoryFilter === "all"
+      ? null
+      : categories.find((c) => c.slug === productCategoryFilter) ?? null;
+
   const filteredProducts = products.filter((p) => {
     const matchesCat =
       productCategoryFilter === "all" || p.categorySlug === productCategoryFilter;
+    const matchesSub =
+      productSubcategoryFilter === "all" ||
+      p.subcategorySlug === productSubcategoryFilter;
     const q = productSearch.trim().toLowerCase();
     const matchesSearch =
       !q ||
       p.name.toLowerCase().includes(q) ||
       p.sku.toLowerCase().includes(q) ||
       p.subcategorySlug.toLowerCase().includes(q);
-    return matchesCat && matchesSearch;
+    return matchesCat && matchesSub && matchesSearch;
   });
+
+  const safeProductPage = Math.min(
+    productPage,
+    Math.max(1, Math.ceil(filteredProducts.length / ADMIN_PAGE_SIZE))
+  );
+  const paginatedProducts = filteredProducts.slice(
+    (safeProductPage - 1) * ADMIN_PAGE_SIZE,
+    safeProductPage * ADMIN_PAGE_SIZE
+  );
+
+  const safeCategoryPage = Math.min(
+    categoryPage,
+    Math.max(1, Math.ceil(categories.length / ADMIN_PAGE_SIZE))
+  );
+  const paginatedCategories = categories.slice(
+    (safeCategoryPage - 1) * ADMIN_PAGE_SIZE,
+    safeCategoryPage * ADMIN_PAGE_SIZE
+  );
+
+  const handleSaveOfferPercent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingOffer(true);
+    setOfferMsg(null);
+    try {
+      const res = await api.updateAdminSettings({
+        memberDiscountPercent: offerPercent,
+      });
+      setOfferPercent(res.settings.memberDiscountPercent);
+      setOfferMsg(`Saved ${res.settings.memberDiscountPercent}% Sign-In Member Offer.`);
+    } finally {
+      setSavingOffer(false);
+    }
+  };
 
   const navItems: Array<{
     id: AdminTab;
@@ -374,6 +436,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     { id: "inventory", label: "Inventory (SKU)", icon: Boxes, badge: products.length },
     { id: "bulk-import", label: "Bulk CSV / JSON", icon: FileSpreadsheet },
     { id: "categories", label: "Categories", icon: FolderTree, badge: categories.length },
+    { id: "combos", label: "Build a Combo", icon: Gift, badge: combos.length },
     { id: "testimonials", label: "Testimonials", icon: MessageSquareQuote, badge: testimonials.length },
     { id: "customers", label: "Customers & Orders", icon: Users, badge: customers.length },
     {
@@ -386,11 +449,11 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   ];
 
   return (
-    <div className="flex min-h-screen bg-[#FDFBF7] text-[#374151]">
-      {/* Left Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[#E8DDD7] bg-white lg:flex">
-        <div>
-          <div className="border-b border-[#E8DDD7] px-5 py-4">
+    <div className="flex h-screen overflow-hidden bg-[#FDFBF7] text-[#374151]">
+      {/* Fixed Left Sidebar */}
+      <aside className="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-[#E8DDD7] bg-white lg:flex">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="shrink-0 border-b border-[#E8DDD7] px-5 py-4">
             <div className="flex items-center gap-2">
               <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#0e0b09] p-0.5 shadow-xs">
                 <img
@@ -408,7 +471,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             </div>
           </div>
 
-          <nav className="space-y-1 p-3" aria-label="Admin navigation">
+          <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -466,10 +529,10 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         </div>
       </aside>
 
-      {/* Main Workspace */}
-      <div className="flex flex-1 flex-col">
+      {/* Main Fixed-Header + Scrollable Workspace */}
+      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E5E8] bg-white px-6 py-3.5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#E2E5E8] bg-white px-6 py-3.5">
           <div className="flex items-center gap-3">
             <h1 className="font-heading text-lg font-bold text-[#1D2938]">
               {navItems.find((n) => n.id === activeTab)?.label}
@@ -549,7 +612,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         )}
 
         {/* Mobile Tab Strip */}
-        <div className="flex gap-1.5 overflow-x-auto border-b border-[#E2E5E8] bg-[#FAF9F6] px-4 py-2 lg:hidden">
+        <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-[#E2E5E8] bg-[#FAF9F6] px-4 py-2 lg:hidden">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -567,7 +630,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           ))}
         </div>
 
-        <main className="flex-1 p-6">
+        <main className="flex-1 overflow-y-auto p-6">
           {/* OVERVIEW TAB */}
           {activeTab === "overview" && overview && (
             <div className="space-y-6">
@@ -621,6 +684,49 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                   </div>
                 </div>
               </div>
+
+              {/* Member Sign-In Offer Percentage Manager */}
+              <form
+                onSubmit={handleSaveOfferPercent}
+                className="flex flex-col justify-between gap-4 rounded-lg border border-[#D4A437]/40 bg-white p-5 sm:flex-row sm:items-center"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#78350F]">
+                    <Percent className="size-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-heading text-base font-bold text-[#1D2938]">
+                      Signed-In Member Offer Percentage
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#58636D]">
+                      Controls the automatic discount % shown on Header badges, Product Member
+                      Prices, Sign-In modal, and Cart Checkout across the storefront.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      type="number"
+                      min={0}
+                      max={50}
+                      step={0.5}
+                      value={offerPercent}
+                      onChange={(e) => setOfferPercent(Number(e.target.value) || 0)}
+                      aria-label="Member discount percentage"
+                      className="h-9 w-24 text-center font-bold"
+                    />
+                    <span className="text-xs font-bold text-[#461133]">% OFF</span>
+                  </div>
+                  <Button type="submit" size="sm" disabled={savingOffer}>
+                    {savingOffer ? "Saving..." : "Save Offer %"}
+                  </Button>
+                  {offerMsg && (
+                    <span className="text-xs font-semibold text-[#178E46]">{offerMsg}</span>
+                  )}
+                </div>
+              </form>
 
               {/* Quick Actions */}
               <div className="rounded-lg border border-[#E2E5E8] bg-white p-6">
@@ -710,15 +816,23 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                   <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#58636D]" />
                   <Input
                     value={productSearch}
-                    onChange={(e) => setProductSearch(e.target.value)}
+                    onChange={(e) => {
+                      setProductSearch(e.target.value);
+                      setProductPage(1);
+                    }}
                     placeholder="Search by product name or SKU..."
                     className="h-9 pl-9 text-xs"
                   />
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <select
                     value={productCategoryFilter}
-                    onChange={(e) => setProductCategoryFilter(e.target.value)}
+                    onChange={(e) => {
+                      setProductCategoryFilter(e.target.value);
+                      setProductSubcategoryFilter("all");
+                      setProductPage(1);
+                    }}
+                    aria-label="Filter by main category"
                     className="h-9 rounded-md border border-[#E2E5E8] bg-white px-3 text-xs font-medium text-[#1D2938]"
                   >
                     <option value="all">All Gift Categories</option>
@@ -728,6 +842,27 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                       </option>
                     ))}
                   </select>
+
+                  {selectedFilterCategory && (
+                    <select
+                      value={productSubcategoryFilter}
+                      onChange={(e) => {
+                        setProductSubcategoryFilter(e.target.value);
+                        setProductPage(1);
+                      }}
+                      aria-label="Filter by sub-category"
+                      className="h-9 rounded-md border border-[#5B1842]/35 bg-[#FDFBF7] px-3 text-xs font-medium text-[#461133]"
+                    >
+                      <option value="all">
+                        All Sub-Categories ({selectedFilterCategory.subcategories.length})
+                      </option>
+                      {selectedFilterCategory.subcategories.map((sub) => (
+                        <option key={sub.slug} value={sub.slug}>
+                          {sub.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               </div>
 
@@ -745,9 +880,12 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E5E8]">
-                    {filteredProducts.map((p) => {
+                    {paginatedProducts.map((p) => {
                       const fullIdx = products.findIndex((item) => item.id === p.id);
-                      const canReorder = !productSearch.trim() && productCategoryFilter === "all";
+                      const canReorder =
+                        !productSearch.trim() &&
+                        productCategoryFilter === "all" &&
+                        productSubcategoryFilter === "all";
                       return (
                       <tr key={p.id} className="hover:bg-[#FAF9F6]">
                         <td className="px-4 py-3">
@@ -857,6 +995,14 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                   </tbody>
                 </table>
               </div>
+
+              <PaginationBar
+                page={safeProductPage}
+                pageSize={ADMIN_PAGE_SIZE}
+                totalItems={filteredProducts.length}
+                onPageChange={setProductPage}
+                itemLabel="products"
+              />
             </div>
           )}
 
@@ -932,10 +1078,22 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               )}
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {categories.map((cat, catIdx) => (
+                {paginatedCategories.map((cat, idx) => {
+                  const catIdx = (safeCategoryPage - 1) * ADMIN_PAGE_SIZE + idx;
+                  return (
                   <div
                     key={cat.slug}
-                    className="rounded-lg border border-[#E8DDD7] bg-white p-5"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const file = e.dataTransfer.files?.[0];
+                      if (file) {
+                        setCatCropSlug(cat.slug);
+                        setCatCropFile(file);
+                        setCatCropOpen(true);
+                      }
+                    }}
+                    className="rounded-lg border border-[#E8DDD7] bg-white p-5 transition-colors hover:border-[#C995A2]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -1042,9 +1200,27 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                       )}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
+
+              <PaginationBar
+                page={safeCategoryPage}
+                pageSize={ADMIN_PAGE_SIZE}
+                totalItems={categories.length}
+                onPageChange={setCategoryPage}
+                itemLabel="categories"
+              />
             </div>
+          )}
+
+          {/* BUILD A COMBO TAB */}
+          {activeTab === "combos" && (
+            <AdminComboManager
+              combos={combos}
+              products={products}
+              onRefresh={loadDashboardData}
+            />
           )}
 
           {/* INQUIRIES TAB */}

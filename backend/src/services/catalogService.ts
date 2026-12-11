@@ -8,6 +8,8 @@ import { ProductModel } from "../models/Product.js";
 import { TestimonialModel } from "../models/Testimonial.js";
 import { VideoReelModel } from "../models/VideoReel.js";
 import { readRuntimeDb } from "../storage/runtimeStore.js";
+import { getActiveCombos } from "./comboService.js";
+import { getStoreSettings } from "./storeSettingsService.js";
 import type {
   AnnouncementItem,
   Banner,
@@ -270,6 +272,8 @@ export async function getHomePayload() {
     announcements,
     videos,
     testimonials,
+    comboPresets,
+    settings,
   ] = await Promise.all([
     getAllCategories(),
     getOccasionGroups(),
@@ -279,6 +283,8 @@ export async function getHomePayload() {
     getActiveAnnouncements(),
     getActiveVideos(),
     getActiveTestimonials(),
+    getActiveCombos(),
+    getStoreSettings(),
   ]);
 
   const signatureProduct =
@@ -292,12 +298,13 @@ export async function getHomePayload() {
     storeInfo,
     config: {
       whatsappNumber: env.whatsappNumber,
-      memberDiscountPercent: env.memberDiscountPercent,
+      memberDiscountPercent: settings.memberDiscountPercent,
       googleClientId: env.googleClientId,
     },
     banners,
     announcements,
     videos,
+    comboPresets,
     metrics: {
       happyCustomers: 10000,
       mainCategoriesCount: categories.length,

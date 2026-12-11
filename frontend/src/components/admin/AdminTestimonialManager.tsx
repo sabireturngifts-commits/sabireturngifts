@@ -261,7 +261,18 @@ export function AdminTestimonialManager({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-md border border-[#E8DDD7] bg-[#FDFBF7] p-3">
+            <div
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const file = e.dataTransfer.files?.[0];
+                if (file) {
+                  setCropFile(file);
+                  setCropOpen(true);
+                }
+              }}
+              className="flex items-center justify-between gap-3 rounded-md border border-dashed border-[#C995A2] bg-[#FDFBF7] p-3"
+            >
               <div className="flex items-center gap-2.5">
                 {avatarUrl && (
                   <img
@@ -272,9 +283,9 @@ export function AdminTestimonialManager({
                 )}
                 <div>
                   <div className="text-xs font-semibold text-[#461133]">
-                    Customer / Gift Photo (Optional)
+                    Customer / Gift Photo (Drag &amp; Drop or Upload)
                   </div>
-                  <div className="text-[11px] text-[#6B7280]">Square 600×600 px</div>
+                  <div className="text-[11px] text-[#6B7280]">4:3 Rectangle (Auto-WebP)</div>
                 </div>
               </div>
               <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#E8DDD7] bg-white px-3 py-1.5 text-xs font-semibold text-[#461133] hover:bg-[#F8ECE8]">

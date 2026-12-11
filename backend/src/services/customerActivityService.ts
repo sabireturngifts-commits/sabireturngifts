@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
 import { getDatabaseStatus } from "../config/database.js";
-import { env } from "../config/env.js";
 import { CustomerModel, type StoredCustomer } from "../models/Customer.js";
 import { InquiryModel } from "../models/Inquiry.js";
 import { readRuntimeDb, writeRuntimeDb } from "../storage/runtimeStore.js";
@@ -14,6 +13,7 @@ import type {
 } from "../types/catalog.js";
 import { verifyCustomerToken } from "./authService.js";
 import { getOrCreateCart } from "./cartService.js";
+import { getStoreSettings } from "./storeSettingsService.js";
 
 function emptyCartSnapshot(updatedAt = new Date().toISOString()): CustomerActiveCartSnapshot {
   return {
@@ -318,9 +318,10 @@ export async function recordCartCheckoutToCustomer(params: {
   const customerId = getAuthenticatedCustomerId(params.customerToken);
   const now = new Date().toISOString();
   const isMember = Boolean(customerId);
+  const settings = await getStoreSettings();
   const subtotal = Math.round(cart.subtotal * 100) / 100;
   const discountAmount = isMember
-    ? Math.round(subtotal * (env.memberDiscountPercent / 100))
+    ? Math.round(subtotal * (settings.memberDiscountPercent / 100))
     : 0;
   const totalAmount = Math.max(0, subtotal - discountAmount);
 
@@ -387,6 +388,101 @@ export async function recordCartCheckoutToCustomer(params: {
       orders,
       totalOrdersCount: orders.length,
       totalPurchasedValue,
+      lastActivityAt: now,
+    };
+  }
+
+  await saveCustomerRecord(customer);
+  return { order, customerId: customer.id };
+}
+
+export async function recordComboOrderToCustomer(params: {
+  customerToken?: string;
+  cartId?: string;
+  name: string;
+  phone: string;
+  comboTitle: string;
+  boxQuantity: number;
+  items: Array<{ productId: string; name: string; quantity: number; unitPrice: number }>;
+  notes?: string;
+}): Promise<{ order: CustomerOrderRecord; customerId: string }> {
+  const name = params.name.trim();
+  const phone = params.phone.trim();
+  if (!name || !phone) {
+    throw new Error("Customer name and mobile number are required.");
+  }
+  if (!Array.isArray(params.items) || params.items.length === 0) {
+    throw new Error("Select at least one gift item for your custom combo.");
+  }
+
+  const boxQuantity = Math.max(1, Number(params.boxQuantity) || 1);
+  const perBoxSubtotal = params.items.reduce(
+    (sum, it) => sum + Number(it.unitPrice) * Number(it.quantity),
+    0
+  );
+  const totalAmount = Math.round(perBoxSubtotal * boxQuantity * 100) / 100;
+  const now = new Date().toISOString();
+  const customerId = getAuthenticatedCustomerId(params.customerToken);
+
+  const orderItems: CustomerOrderItem[] = params.items.map((it) => ({
+    productId: it.productId,
+    name: `${it.name} (${it.quantity}/box × ${boxQuantity} boxes)`,
+    quantity: Number(it.quantity) * boxQuantity,
+    unitPrice: Number(it.unitPrice),
+    lineTotal: Math.round(Number(it.unitPrice) * Number(it.quantity) * boxQuantity * 100) / 100,
+    customisationNote: params.comboTitle,
+  }));
+
+  const order: CustomerOrderRecord = {
+    orderId: `CMB-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
+    source: "combo-builder",
+    items: orderItems,
+    subtotal: totalAmount,
+    discountAmount: 0,
+    totalAmount,
+    estimatedQuantity: boxQuantity,
+    occasion: params.comboTitle,
+    notes: params.notes?.trim() || `Custom Combo: ${params.comboTitle}`,
+    status: "received",
+    createdAt: now,
+  };
+
+  let customer = await findCustomerByLookup({
+    customerId,
+    phone,
+    cartId: params.cartId,
+  });
+
+  if (!customer) {
+    customer = {
+      id: `guest-${crypto.randomBytes(4).toString("hex")}`,
+      name,
+      email: buildGuestEmail(phone),
+      phone,
+      authProvider: "guest",
+      cartSessionIds: params.cartId ? [params.cartId] : [],
+      activeCart: emptyCartSnapshot(now),
+      orders: [order],
+      totalOrdersCount: 1,
+      totalPurchasedValue: totalAmount,
+      lastActivityAt: now,
+      createdAt: now,
+    };
+  } else {
+    const orders = [order, ...(customer.orders ?? [])];
+    customer = {
+      ...customer,
+      name: customer.authProvider === "guest" ? name : customer.name,
+      phone: customer.phone || phone,
+      cartSessionIds: params.cartId
+        ? Array.from(new Set([...(customer.cartSessionIds ?? []), params.cartId]))
+        : customer.cartSessionIds ?? [],
+      orders,
+      totalOrdersCount: orders.length,
+      totalPurchasedValue: orders.reduce(
+        (sum, o) => sum + (Number(o.totalAmount) || 0),
+        0
+      ),
       lastActivityAt: now,
     };
   }

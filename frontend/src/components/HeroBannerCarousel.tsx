@@ -8,6 +8,7 @@ import { cn, formatINR, getMemberPrice, resolveMediaUrl } from "@/lib/utils";
 interface HeroBannerCarouselProps {
   banners: Banner[];
   signatureProduct: Product;
+  memberDiscountPercent?: number;
   onNavigateTarget: (target: string) => void;
   onOpenSignIn: () => void;
 }
@@ -15,6 +16,7 @@ interface HeroBannerCarouselProps {
 export function HeroBannerCarousel({
   banners,
   signatureProduct,
+  memberDiscountPercent = 5,
   onNavigateTarget,
   onOpenSignIn,
 }: HeroBannerCarouselProps) {
@@ -146,7 +148,7 @@ export function HeroBannerCarousel({
                               <div className="hidden justify-center md:col-span-3 md:flex">
                                 <div className="flex size-28 flex-col items-center justify-center rounded-full border-4 border-[#FDE68A]/60 bg-gradient-to-br from-[#FDE68A] to-[#CA8A04] text-[#461133] shadow-xl lg:size-32">
                                   <span className="font-heading text-3xl font-extrabold leading-none lg:text-4xl">
-                                    5%
+                                    {memberDiscountPercent}%
                                   </span>
                                   <span className="mt-1 text-[10px] font-bold tracking-widest uppercase">
                                     Member Off
@@ -184,7 +186,9 @@ export function HeroBannerCarousel({
                           </h1>
                           <div className="mt-2.5 inline-flex items-center gap-2 rounded-full bg-[#FDE68A] px-3 py-1 text-[11px] font-bold text-[#461133] sm:text-xs">
                             <Sparkles className="size-3.5" aria-hidden="true" />
-                            <span>Extra 5% Member Savings on Every Order</span>
+                            <span>
+                              Extra {memberDiscountPercent}% Member Savings on Every Order
+                            </span>
                           </div>
                           <div className="mt-4 hidden flex-wrap items-center gap-4 text-xs text-[#F8ECE8] sm:flex">
                             <span className="inline-flex items-center gap-1.5">
@@ -203,7 +207,7 @@ export function HeroBannerCarousel({
                               <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#D4A437] text-[11px] font-bold text-[#461133]">
                                 3
                               </span>
-                              5% off automatically in cart
+                              {memberDiscountPercent}% off automatically in cart
                             </span>
                           </div>
                           <div className="mt-5 flex justify-center md:justify-start">
@@ -212,7 +216,7 @@ export function HeroBannerCarousel({
                               onClick={onOpenSignIn}
                               className="bg-white font-semibold text-[#461133] hover:bg-[#F8ECE8] sm:h-10 sm:px-6"
                             >
-                              {banner.ctaLabel || "Sign in & Save 5%"}
+                              {banner.ctaLabel || `Sign in & Save ${memberDiscountPercent}%`}
                               <ArrowRight className="size-4" />
                             </Button>
                           </div>
@@ -221,7 +225,7 @@ export function HeroBannerCarousel({
                         <div className="hidden justify-center md:col-span-3 md:flex">
                           <div className="flex size-32 flex-col items-center justify-center rounded-full border-4 border-[#FDE68A]/50 bg-gradient-to-br from-[#FDE68A] to-[#CA8A04] text-[#461133] shadow-xl">
                             <span className="font-heading text-4xl font-extrabold leading-none">
-                              5%
+                              {memberDiscountPercent}%
                             </span>
                             <span className="mt-1 text-[10px] font-bold tracking-widest uppercase">
                               Member Off
@@ -263,7 +267,9 @@ export function HeroBannerCarousel({
                             </Button>
                             <span className="rounded-md border border-[#D4A437]/40 bg-[#FEF3C7] px-2.5 py-1 text-[11px] font-semibold text-[#78350F]">
                               Member Price from{" "}
-                              {formatINR(getMemberPrice(signatureProduct.price, 5))}
+                              {formatINR(
+                                getMemberPrice(signatureProduct.price, memberDiscountPercent)
+                              )}
                             </span>
                           </div>
                         </div>

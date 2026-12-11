@@ -31,6 +31,7 @@ interface HeaderProps {
   cartItemCount: number;
   wishlistCount: number;
   customer: CustomerUser | null;
+  memberDiscountPercent?: number;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onGoHome: () => void;
@@ -42,6 +43,7 @@ interface HeaderProps {
   onSignOutCustomer: () => void;
   onOpenWhatsApp: (productTitle?: string) => void;
   onOpenBulkQuote: (prefillOccasion?: string) => void;
+  onOpenComboBuilder?: () => void;
 }
 
 export function Header({
@@ -50,6 +52,7 @@ export function Header({
   cartItemCount,
   wishlistCount,
   customer,
+  memberDiscountPercent = 5,
   searchQuery,
   onSearchChange,
   onGoHome,
@@ -61,6 +64,7 @@ export function Header({
   onSignOutCustomer,
   onOpenWhatsApp,
   onOpenBulkQuote,
+  onOpenComboBuilder,
 }: HeaderProps) {
   const [megaOpen, setMegaOpen] = useState(false);
   const [hoveredCatSlug, setHoveredCatSlug] = useState<string>(
@@ -152,10 +156,14 @@ export function Header({
                       className="w-full"
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        onOpenBulkQuote();
+                        if (onOpenComboBuilder) {
+                          onOpenComboBuilder();
+                        } else {
+                          onOpenBulkQuote();
+                        }
                       }}
                     >
-                      Build a Combo / Quote
+                      Build a Combo
                     </Button>
                   </div>
                 </div>
@@ -212,8 +220,10 @@ export function Header({
             {customer ? (
               <div className="flex items-center gap-1 rounded-md border border-[#D4A437]/50 bg-[#FEF3C7] px-1.5 py-1 text-[10px] font-semibold text-[#78350F] sm:px-2.5 sm:text-xs">
                 <User className="size-3 sm:size-3.5" />
-                <span className="hidden sm:inline">{customer.name.split(" ")[0]} • 5% Off</span>
-                <span className="sm:hidden">5%</span>
+                <span className="hidden sm:inline">
+                  {customer.name.split(" ")[0]} • {memberDiscountPercent}% Off
+                </span>
+                <span className="sm:hidden">{memberDiscountPercent}%</span>
                 <button
                   type="button"
                   onClick={onSignOutCustomer}
@@ -232,7 +242,7 @@ export function Header({
               >
                 <span>Sign In</span>
                 <span className="hidden rounded-sm bg-[#5B1842] px-1.5 py-0.5 text-[10px] font-bold text-white sm:inline">
-                  5% OFF
+                  {memberDiscountPercent}% OFF
                 </span>
               </Button>
             )}
@@ -439,7 +449,13 @@ export function Header({
 
           <button
             type="button"
-            onClick={() => handleCategoryClick("combo-sets")}
+            onClick={() => {
+              if (onOpenComboBuilder) {
+                onOpenComboBuilder();
+              } else {
+                handleCategoryClick("combo-sets");
+              }
+            }}
             className="cursor-pointer py-2 text-white/95 transition-colors hover:text-[#F8ECE8]"
           >
             Build a Combo
@@ -464,11 +480,11 @@ export function Header({
           <button
             type="button"
             onClick={onOpenSignIn}
-            aria-label="5% Member Offer"
+            aria-label={`${memberDiscountPercent}% Member Offer`}
             className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#FEF3C7] transition-colors hover:bg-white/25"
           >
             <Tag className="size-3" />
-            <span>5% Member Offer</span>
+            <span>{memberDiscountPercent}% Member Offer</span>
           </button>
         </div>
       </nav>

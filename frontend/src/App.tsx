@@ -9,6 +9,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { CategoryDirectory } from "@/components/CategoryDirectory";
 import { CategoryFeaturedSections } from "@/components/CategoryFeaturedSections";
 import { CategoryPageView } from "@/components/CategoryPageView";
+import { ComboBuilderModal } from "@/components/ComboBuilderModal";
 import { CustomerAuthModal } from "@/components/CustomerAuthModal";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -90,6 +91,7 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [comboModalOpen, setComboModalOpen] = useState(false);
   const [quoteOccasionPrefill, setQuoteOccasionPrefill] = useState<string>("");
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [whatsappContext, setWhatsappContext] = useState<string | undefined>(undefined);
@@ -417,6 +419,7 @@ export function App() {
         cartItemCount={cart?.totalItems ?? 0}
         wishlistCount={wishlistIds.length}
         customer={customer}
+        memberDiscountPercent={homeData.config.memberDiscountPercent}
         searchQuery={searchQuery}
         onSearchChange={(q) => {
           setSearchQuery(q);
@@ -448,6 +451,7 @@ export function App() {
         }}
         onOpenWhatsApp={handleOpenWhatsApp}
         onOpenBulkQuote={handleOpenBulkQuote}
+        onOpenComboBuilder={() => setComboModalOpen(true)}
       />
 
       <main className="flex-1">
@@ -459,6 +463,7 @@ export function App() {
             activeSubcategorySlug={activeSubcategorySlug}
             sortBy={sortBy}
             wishlistIds={wishlistIds}
+            memberDiscountPercent={homeData.config.memberDiscountPercent}
             onBackHome={handleGoHome}
             onSelectCategory={handleOpenCategoryPage}
             onSortChange={setSortBy}
@@ -472,6 +477,7 @@ export function App() {
             product={activeProductObj}
             similarProducts={sameCategorySimilarProducts}
             wishlistIds={wishlistIds}
+            memberDiscountPercent={homeData.config.memberDiscountPercent}
             onBack={() =>
               handleOpenCategoryPage(activeProductObj.categorySlug)
             }
@@ -485,6 +491,7 @@ export function App() {
             <HeroBannerCarousel
               banners={homeData.banners}
               signatureProduct={homeData.signatureProduct}
+              memberDiscountPercent={homeData.config.memberDiscountPercent}
               onNavigateTarget={handleNavigateTarget}
               onOpenSignIn={() => setAuthModalOpen(true)}
             />
@@ -499,6 +506,7 @@ export function App() {
               categories={homeData.categories}
               allFeaturedProducts={homeData.featuredProducts}
               wishlistIds={wishlistIds}
+              memberDiscountPercent={homeData.config.memberDiscountPercent}
               onOpenCategoryPage={handleOpenCategoryPage}
               onOpenProduct={handleOpenProductPage}
               onAddToCart={handleAddToCart}
@@ -511,6 +519,7 @@ export function App() {
               onSelectBudget={handleSelectBudget}
               onOpenWhatsApp={handleOpenWhatsApp}
               onOpenBulkQuote={handleOpenBulkQuote}
+              onOpenComboBuilder={() => setComboModalOpen(true)}
               onSelectCategory={handleOpenCategoryPage}
             />
 
@@ -531,6 +540,7 @@ export function App() {
               searchQuery={searchQuery}
               sortBy={sortBy}
               wishlistIds={wishlistIds}
+              memberDiscountPercent={homeData.config.memberDiscountPercent}
               onCategoryChange={(slug) => handleSelectCategoryInline(slug)}
               onSortChange={setSortBy}
               onClearFilters={handleClearFilters}
@@ -584,6 +594,7 @@ export function App() {
         onOpenChange={setCartOpen}
         cart={cart}
         customer={customer}
+        memberDiscountPercent={homeData.config.memberDiscountPercent}
         onUpdateQuantity={handleUpdateCartQuantity}
         onRemoveItem={handleRemoveCartItem}
         onOpenSignIn={() => setAuthModalOpen(true)}
@@ -594,7 +605,15 @@ export function App() {
         open={authModalOpen}
         onOpenChange={setAuthModalOpen}
         googleClientId={homeData.config?.googleClientId}
+        memberDiscountPercent={homeData.config.memberDiscountPercent}
         onSuccess={(user) => setCustomer(user)}
+      />
+
+      <ComboBuilderModal
+        open={comboModalOpen}
+        onOpenChange={setComboModalOpen}
+        comboPresets={homeData.comboPresets ?? []}
+        customer={customer}
       />
 
       <WhatsAppModal

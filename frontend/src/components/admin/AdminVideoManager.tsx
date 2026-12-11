@@ -250,9 +250,20 @@ export function AdminVideoManager({
                 </div>
               </div>
 
-              <div className="rounded-md border border-[#E8DDD7] bg-[#FDFBF7] p-3.5">
+              <div
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const file = e.dataTransfer.files?.[0];
+                  if (file) {
+                    setCropFile(file);
+                    setCropOpen(true);
+                  }
+                }}
+                className="rounded-md border border-dashed border-[#C995A2] bg-[#FDFBF7] p-3.5"
+              >
                 <div className="text-xs font-bold text-[#461133]">
-                  2. Cover Thumbnail (720×1280 px)
+                  2. Cover Thumbnail (Drag &amp; Drop or Crop 720×1280 px)
                 </div>
                 <p className="mt-0.5 text-[11px] text-[#6B7280]">
                   Shown before playback &amp; in story rings
