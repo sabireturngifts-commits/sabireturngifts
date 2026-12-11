@@ -37,23 +37,27 @@ export function CartDrawer({
   const finalTotal = rawSubtotal - memberDiscount;
 
   const handleSendCartToWhatsApp = () => {
+    if (!customer) {
+      onOpenChange(false);
+      onOpenSignIn();
+      return;
+    }
     const lines = [
       "Hello Sabi Return Gifts, here is my shortlisted gift order:",
+      `Customer: ${customer.name} (${customer.email})${customer.phone ? ` • ${customer.phone}` : ""}`,
       ...items.map(
         (i) =>
           `• ${i.name} x ${i.quantity} pcs (${formatINR(i.unitPrice * i.quantity)})${
             i.customisationNote ? ` [${i.customisationNote}]` : ""
           }`
       ),
-      `Total: ${formatINR(finalTotal)}${
-        customer ? ` (Includes ${memberDiscountPercent}% Member Discount)` : ""
-      }`,
+      `Total: ${formatINR(finalTotal)} (Includes ${memberDiscountPercent}% Member Discount)`,
     ];
     void api
       .recordCartCheckout({
-        name: customer?.name,
-        email: customer?.email,
-        phone: customer?.phone,
+        name: customer.name,
+        email: customer.email,
+        phone: customer.phone,
         notes: "WhatsApp Cart Checkout",
       })
       .catch(() => {});
@@ -194,20 +198,34 @@ export function CartDrawer({
             </div>
 
             <div className="grid grid-cols-1 gap-2">
-              <Button variant="whatsapp" className="w-full" onClick={handleSendCartToWhatsApp}>
-                <MessageCircle className="size-4" />
-                Send Order on WhatsApp (9363438753)
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  onOpenChange(false);
-                  onProceedToBulkQuote();
-                }}
-              >
-                Request Custom Proof &amp; Invoice
-              </Button>
+              {!customer ? (
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onOpenSignIn();
+                  }}
+                >
+                  Sign In to Send Order &amp; Save {memberDiscountPercent}%
+                </Button>
+              ) : (
+                <>
+                  <Button variant="whatsapp" className="w-full" onClick={handleSendCartToWhatsApp}>
+                    <MessageCircle className="size-4" />
+                    Send Order on WhatsApp (9363438753)
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      onOpenChange(false);
+                      onProceedToBulkQuote();
+                    }}
+                  >
+                    Request Custom Proof &amp; Invoice
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         )}

@@ -32,9 +32,10 @@ interface CategoryPageViewProps {
   onSelectCategory: (slug: string, subSlug?: string) => void;
   onSortChange: (sort: string) => void;
   onOpenProduct: (slug: string) => void;
-  onAddToCart: (product: Product, qty: number) => Promise<void>;
+  onAddToCart: (product: Product, qty: number) => Promise<boolean | void>;
   onToggleWishlist: (productId: string) => void;
   onOpenWhatsApp: (context?: string) => void;
+  onRequireAuth?: (reason: string, pendingAction: () => void) => boolean;
 }
 
 export function CategoryPageView({
@@ -54,6 +55,7 @@ export function CategoryPageView({
   onAddToCart,
   onToggleWishlist,
   onOpenWhatsApp,
+  onRequireAuth,
 }: CategoryPageViewProps) {
   const [maxPriceFilter, setMaxPriceFilter] = useState<string>("all");
   const [addedId, setAddedId] = useState<string | null>(null);
@@ -80,7 +82,8 @@ export function CategoryPageView({
   );
 
   const handleAdd = async (p: Product) => {
-    await onAddToCart(p, p.minOrderQty);
+    const added = await onAddToCart(p, p.minOrderQty);
+    if (added === false) return;
     setAddedId(p.id);
     setTimeout(() => setAddedId(null), 1500);
   };
@@ -250,6 +253,7 @@ export function CategoryPageView({
               comboPresets={comboPresets}
               customer={customer}
               active
+              onRequireAuth={onRequireAuth}
             />
           </div>
         )}

@@ -12,7 +12,8 @@ import type {
   CustomerOrderRecord,
 } from "../types/catalog.js";
 import { verifyCustomerToken } from "./authService.js";
-import { getOrCreateCart } from "./cartService.js";
+import { getOrCreateCart, replaceCartItems } from "./cartService.js";
+import { sendOrderNotificationEmail } from "./emailService.js";
 import { getStoreSettings } from "./storeSettingsService.js";
 
 function emptyCartSnapshot(updatedAt = new Date().toISOString()): CustomerActiveCartSnapshot {
@@ -174,15 +175,28 @@ export async function linkCartSessionToCustomer(
   sessionSet.add(cleanCartId);
 
   let mergedOrders = [...(target.orders ?? [])];
-  let mergedCart: CustomerActiveCartSnapshot =
-    cart.items.length > 0
-      ? {
-          items: cart.items,
-          totalItems: cart.totalItems,
-          subtotal: cart.subtotal,
-          updatedAt: cart.updatedAt,
-        }
-      : target.activeCart ?? emptyCartSnapshot();
+  const savedItems = target.activeCart?.items ?? [];
+  const mergeItems = (
+    primary: Cart["items"],
+    secondary: Cart["items"]
+  ): Cart["items"] => {
+    const out = primary.map((i) => ({ ...i }));
+    for (const item of secondary) {
+      const match = out.find(
+        (existing) =>
+          existing.productId === item.productId &&
+          (existing.customisationNote || undefined) === (item.customisationNote || undefined)
+      );
+      if (match) {
+        match.quantity += item.quantity;
+      } else {
+        out.push({ ...item });
+      }
+    }
+    return out;
+  };
+
+  let combinedItems = mergeItems(savedItems, cart.items);
 
   // Merge and remove any temporary guest row tied to this browser session
   if (getDatabaseStatus().connected) {
@@ -200,8 +214,8 @@ export async function linkCartSessionToCustomer(
           mergedOrders.unshift(o);
         }
       }
-      if (mergedCart.items.length === 0 && guest.activeCart?.items?.length) {
-        mergedCart = guest.activeCart;
+      if (guest.activeCart?.items?.length) {
+        combinedItems = mergeItems(combinedItems, guest.activeCart.items);
       }
       await CustomerModel.deleteOne({ id: guest.id });
     }
@@ -221,8 +235,8 @@ export async function linkCartSessionToCustomer(
           mergedOrders.unshift(o);
         }
       }
-      if (mergedCart.items.length === 0 && guest.activeCart?.items?.length) {
-        mergedCart = guest.activeCart;
+      if (guest.activeCart?.items?.length) {
+        combinedItems = mergeItems(combinedItems, guest.activeCart.items);
       }
     }
     db.customers = db.customers.filter(
@@ -235,6 +249,18 @@ export async function linkCartSessionToCustomer(
     );
     writeRuntimeDb(db);
   }
+
+  const syncedCart =
+    combinedItems.length > 0
+      ? await replaceCartItems(cleanCartId, combinedItems)
+      : cart;
+
+  const mergedCart: CustomerActiveCartSnapshot = {
+    items: syncedCart.items,
+    totalItems: syncedCart.totalItems,
+    subtotal: syncedCart.subtotal,
+    updatedAt: syncedCart.updatedAt,
+  };
 
   const now = new Date().toISOString();
   const totalOrdersCount = mergedOrders.length;
@@ -252,6 +278,32 @@ export async function linkCartSessionToCustomer(
     totalPurchasedValue,
     lastActivityAt: now,
   });
+}
+
+export async function restoreCartForAuthenticatedCustomer(
+  cartId: string,
+  customerToken?: string
+): Promise<Cart> {
+  const cart = await getOrCreateCart(cartId);
+  const customerId = getAuthenticatedCustomerId(customerToken);
+  if (!customerId) return cart;
+
+  const customer = await findCustomerByLookup({ customerId });
+  if (!customer) return cart;
+
+  if (cart.items.length === 0 && customer.activeCart?.items?.length) {
+    const restored = await replaceCartItems(cart.cartId, customer.activeCart.items);
+    const sessions = Array.from(new Set([...(customer.cartSessionIds ?? []), cart.cartId]));
+    await saveCustomerRecord({
+      ...customer,
+      cartSessionIds: sessions,
+      lastActivityAt: new Date().toISOString(),
+    });
+    return restored;
+  }
+
+  await syncCartToCustomer({ customerToken, cart });
+  return cart;
 }
 
 export async function syncCartToCustomer(params: {
@@ -309,7 +361,7 @@ export async function recordCartCheckoutToCustomer(params: {
   email?: string;
   phone?: string;
   notes?: string;
-}): Promise<{ order: CustomerOrderRecord; customerId: string }> {
+}): Promise<{ order: CustomerOrderRecord; customerId: string; emailSent: boolean }> {
   const cart = await getOrCreateCart(params.cartId);
   if (cart.items.length === 0) {
     throw new Error("Your cart is empty.");
@@ -393,19 +445,26 @@ export async function recordCartCheckoutToCustomer(params: {
   }
 
   await saveCustomerRecord(customer);
-  return { order, customerId: customer.id };
+  const emailRes = await sendOrderNotificationEmail({
+    customerName: customer.name,
+    customerEmail: customer.email,
+    customerPhone: customer.phone,
+    order,
+  });
+  return { order, customerId: customer.id, emailSent: emailRes.sent };
 }
 
 export async function recordComboOrderToCustomer(params: {
   customerToken?: string;
   cartId?: string;
   name: string;
+  email?: string;
   phone: string;
   comboTitle: string;
   boxQuantity: number;
   items: Array<{ productId: string; name: string; quantity: number; unitPrice: number }>;
   notes?: string;
-}): Promise<{ order: CustomerOrderRecord; customerId: string }> {
+}): Promise<{ order: CustomerOrderRecord; customerId: string; emailSent: boolean }> {
   const name = params.name.trim();
   const phone = params.phone.trim();
   if (!name || !phone) {
@@ -449,6 +508,7 @@ export async function recordComboOrderToCustomer(params: {
 
   let customer = await findCustomerByLookup({
     customerId,
+    email: params.email,
     phone,
     cartId: params.cartId,
   });
@@ -457,7 +517,7 @@ export async function recordComboOrderToCustomer(params: {
     customer = {
       id: `guest-${crypto.randomBytes(4).toString("hex")}`,
       name,
-      email: buildGuestEmail(phone),
+      email: params.email?.trim().toLowerCase() || buildGuestEmail(phone),
       phone,
       authProvider: "guest",
       cartSessionIds: params.cartId ? [params.cartId] : [],
@@ -488,7 +548,98 @@ export async function recordComboOrderToCustomer(params: {
   }
 
   await saveCustomerRecord(customer);
-  return { order, customerId: customer.id };
+  const emailRes = await sendOrderNotificationEmail({
+    customerName: customer.name,
+    customerEmail: customer.email,
+    customerPhone: customer.phone,
+    order,
+  });
+  return { order, customerId: customer.id, emailSent: emailRes.sent };
+}
+
+export async function recordWhatsAppInquiryToCustomer(params: {
+  customerToken?: string;
+  cartId?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  occasion: string;
+  quantityText: string;
+  city: string;
+  eventDate?: string;
+  contextLabel?: string;
+  notes?: string;
+}): Promise<{ order: CustomerOrderRecord; customerId: string; emailSent: boolean }> {
+  const customerId = getAuthenticatedCustomerId(params.customerToken);
+  let customer = await findCustomerByLookup({
+    customerId,
+    email: params.email,
+    phone: params.phone,
+    cartId: params.cartId,
+  });
+
+  const now = new Date().toISOString();
+  const numericQtyMatch = params.quantityText.match(/\d+/);
+  const estimatedQty = numericQtyMatch ? Number(numericQtyMatch[0]) : 50;
+  const order: CustomerOrderRecord = {
+    orderId: `WAQ-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
+    source: "whatsapp-inquiry",
+    items: [],
+    subtotal: 0,
+    discountAmount: 0,
+    totalAmount: 0,
+    estimatedQuantity: estimatedQty,
+    occasion: params.occasion,
+    eventDate: params.eventDate?.trim() || undefined,
+    notes: [
+      params.contextLabel ? `Item: ${params.contextLabel}` : null,
+      `Qty: ${params.quantityText}`,
+      params.city ? `City/Pin: ${params.city}` : null,
+      params.notes?.trim() ? `Note: ${params.notes.trim()}` : null,
+    ]
+      .filter(Boolean)
+      .join(" | "),
+    status: "received",
+    createdAt: now,
+  };
+
+  if (!customer) {
+    customer = {
+      id: `guest-${crypto.randomBytes(4).toString("hex")}`,
+      name: params.name?.trim() || "WhatsApp Customer",
+      email: params.email?.trim().toLowerCase() || buildGuestEmail(params.phone || params.city || now),
+      phone: params.phone?.trim() || undefined,
+      authProvider: "guest",
+      cartSessionIds: params.cartId ? [params.cartId] : [],
+      activeCart: emptyCartSnapshot(now),
+      orders: [order],
+      totalOrdersCount: 1,
+      totalPurchasedValue: 0,
+      lastActivityAt: now,
+      createdAt: now,
+    };
+  } else {
+    const orders = [order, ...(customer.orders ?? [])];
+    customer = {
+      ...customer,
+      phone: customer.phone || params.phone?.trim() || undefined,
+      cartSessionIds: params.cartId
+        ? Array.from(new Set([...(customer.cartSessionIds ?? []), params.cartId]))
+        : customer.cartSessionIds ?? [],
+      orders,
+      totalOrdersCount: orders.length,
+      lastActivityAt: now,
+    };
+  }
+
+  await saveCustomerRecord(customer);
+  const emailRes = await sendOrderNotificationEmail({
+    customerName: customer.name,
+    customerEmail: customer.email,
+    customerPhone: customer.phone,
+    order,
+  });
+  return { order, customerId: customer.id, emailSent: emailRes.sent };
 }
 
 export async function recordInquiryOrderToCustomer(params: {
@@ -572,6 +723,12 @@ export async function recordInquiryOrderToCustomer(params: {
   }
 
   await saveCustomerRecord(customer);
+  await sendOrderNotificationEmail({
+    customerName: customer.name,
+    customerEmail: customer.email,
+    customerPhone: customer.phone,
+    order,
+  });
 }
 
 export async function syncOrderStatusInCustomers(

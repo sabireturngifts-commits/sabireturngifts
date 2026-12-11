@@ -189,7 +189,7 @@ export interface CustomerOrderItem {
 
 export interface CustomerOrderRecord {
   orderId: string;
-  source: "whatsapp-checkout" | "bulk-inquiry" | "combo-builder";
+  source: "whatsapp-checkout" | "whatsapp-inquiry" | "bulk-inquiry" | "combo-builder";
   items: CustomerOrderItem[];
   subtotal: number;
   discountAmount: number;

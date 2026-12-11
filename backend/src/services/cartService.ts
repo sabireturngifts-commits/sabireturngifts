@@ -168,3 +168,28 @@ export async function removeCartItem(cartId: string, itemId: string): Promise<Ca
   writeRuntimeDb(db);
   return updated;
 }
+
+export async function replaceCartItems(cartId: string, items: CartItem[]): Promise<Cart> {
+  const id = cartId && cartId.trim().length > 0 ? cartId.trim() : "default-session";
+  const updated = recalculateCart({
+    cartId: id,
+    items: items.map((item) => ({ ...item })),
+    subtotal: 0,
+    totalItems: 0,
+    updatedAt: new Date().toISOString(),
+  });
+
+  if (getDatabaseStatus().connected) {
+    await CartModel.findOneAndUpdate(
+      { cartId: updated.cartId },
+      { $set: updated },
+      { upsert: true, returnDocument: "after" }
+    );
+    return updated;
+  }
+
+  const db = readRuntimeDb();
+  db.carts[updated.cartId] = updated;
+  writeRuntimeDb(db);
+  return updated;
+}

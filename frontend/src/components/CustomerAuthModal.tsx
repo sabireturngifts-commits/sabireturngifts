@@ -18,7 +18,8 @@ interface CustomerAuthModalProps {
   onOpenChange: (open: boolean) => void;
   googleClientId?: string;
   memberDiscountPercent?: number;
-  onSuccess: (user: CustomerUser) => void;
+  reason?: string | null;
+  onSuccess: (user: CustomerUser) => void | Promise<void>;
 }
 
 declare global {
@@ -45,6 +46,7 @@ export function CustomerAuthModal({
   onOpenChange,
   googleClientId,
   memberDiscountPercent = 5,
+  reason,
   onSuccess,
 }: CustomerAuthModalProps) {
   const [mode, setMode] = useState<"signin" | "register">("signin");
@@ -80,7 +82,7 @@ export function CustomerAuthModal({
           setError(null);
           try {
             const res = await api.customerGoogleLogin(resp.credential);
-            onSuccess(res.user);
+            await Promise.resolve(onSuccess(res.user));
             onOpenChange(false);
           } catch (err) {
             setError(
@@ -100,9 +102,19 @@ export function CustomerAuthModal({
       });
     };
 
-    if (window.google?.accounts?.id) {
+    let cancelled = false;
+    const renderBtn = () => {
+      if (cancelled) return;
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return;
       initGoogle();
-      return;
+    };
+
+    if (window.google?.accounts?.id) {
+      const timer = setTimeout(renderBtn, 40);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
     }
 
     const scriptId = "google-gsi-client";
@@ -112,9 +124,18 @@ export function CustomerAuthModal({
       s.src = "https://accounts.google.com/gsi/client";
       s.async = true;
       s.defer = true;
-      s.onload = initGoogle;
+      s.onload = () => setTimeout(renderBtn, 40);
       document.head.appendChild(s);
+    } else {
+      const timer = setTimeout(renderBtn, 150);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
     }
+    return () => {
+      cancelled = true;
+    };
   }, [open, effectiveClientId, onSuccess, onOpenChange]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -126,7 +147,7 @@ export function CustomerAuthModal({
         mode === "signin"
           ? await api.customerLogin({ email, password })
           : await api.customerRegister({ name, email, phone, password });
-      onSuccess(res.user);
+      await Promise.resolve(onSuccess(res.user));
       onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed.");
@@ -151,9 +172,15 @@ export function CustomerAuthModal({
             : "Create Member Account"}
         </DialogTitle>
         <DialogDescription className="mt-1 text-xs">
-          Enjoy an automatic {memberDiscountPercent}% member discount on every return gift
-          order across all devices.
+          Save your cart across devices, track custom orders &amp; WhatsApp inquiries by email,
+          and unlock automatic {memberDiscountPercent}% member savings.
         </DialogDescription>
+
+        {reason && (
+          <div className="mt-3 rounded-md border border-[#D4A437]/60 bg-[#FEF3C7]/70 px-3 py-2 text-xs font-medium text-[#78350F]">
+            {reason}
+          </div>
+        )}
 
         {/* Google Sign-In Section */}
         <div className="mt-4">
@@ -315,6 +342,16 @@ export function CustomerAuthModal({
                 : `Create Account & Unlock ${memberDiscountPercent}% Off`}
           </Button>
         </form>
+
+        <div className="mt-3 text-center">
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="cursor-pointer text-[11px] font-medium text-[#6B7280] underline-offset-2 hover:text-[#461133] hover:underline"
+          >
+            Browse products first (Close)
+          </button>
+        </div>
       </DialogContent>
     </Dialog>
   );

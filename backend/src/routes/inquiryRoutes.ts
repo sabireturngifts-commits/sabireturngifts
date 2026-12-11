@@ -3,6 +3,7 @@ import {
   recordCartCheckoutToCustomer,
   recordComboOrderToCustomer,
   recordInquiryOrderToCustomer,
+  recordWhatsAppInquiryToCustomer,
 } from "../services/customerActivityService.js";
 import { createBulkInquiry, subscribeNewsletter } from "../services/inquiryService.js";
 
@@ -57,6 +58,7 @@ inquiryRoutes.post("/orders/combo", async (req, res) => {
       customerToken: readHeader(req.headers["x-customer-token"]),
       cartId: readHeader(req.headers["x-cart-id"]),
       name: String(req.body?.name ?? ""),
+      email: typeof req.body?.email === "string" ? req.body.email : undefined,
       phone: String(req.body?.phone ?? ""),
       comboTitle: String(req.body?.comboTitle ?? "Custom Return Gift Combo"),
       boxQuantity: Number(req.body?.boxQuantity ?? 25),
@@ -67,6 +69,30 @@ inquiryRoutes.post("/orders/combo", async (req, res) => {
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : "Failed to record custom combo order",
+    });
+  }
+});
+
+inquiryRoutes.post("/orders/whatsapp", async (req, res) => {
+  try {
+    const result = await recordWhatsAppInquiryToCustomer({
+      customerToken: readHeader(req.headers["x-customer-token"]),
+      cartId: readHeader(req.headers["x-cart-id"]),
+      name: typeof req.body?.name === "string" ? req.body.name : undefined,
+      email: typeof req.body?.email === "string" ? req.body.email : undefined,
+      phone: typeof req.body?.phone === "string" ? req.body.phone : undefined,
+      occasion: String(req.body?.occasion ?? "Return Gift Inquiry"),
+      quantityText: String(req.body?.quantityText ?? "50+"),
+      city: String(req.body?.city ?? ""),
+      eventDate: typeof req.body?.eventDate === "string" ? req.body.eventDate : undefined,
+      contextLabel:
+        typeof req.body?.contextLabel === "string" ? req.body.contextLabel : undefined,
+      notes: typeof req.body?.notes === "string" ? req.body.notes : undefined,
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to record WhatsApp inquiry",
     });
   }
 });

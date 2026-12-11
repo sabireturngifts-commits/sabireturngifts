@@ -31,7 +31,7 @@ interface ProductCatalogSectionProps {
   onClearFilters: () => void;
   onOpenProduct: (slug: string) => void;
   onOpenCategoryPage: (slug: string) => void;
-  onAddToCart: (product: Product, quantity: number) => Promise<void>;
+  onAddToCart: (product: Product, quantity: number) => Promise<boolean | void>;
   onToggleWishlist: (productId: string) => void;
   onOpenWhatsApp: (context?: string) => void;
 }
@@ -77,7 +77,8 @@ export function ProductCatalogSection({
     searchQuery.trim().length > 0;
 
   const handleQuickAdd = async (product: Product) => {
-    await onAddToCart(product, product.minOrderQty);
+    const added = await onAddToCart(product, product.minOrderQty);
+    if (added === false) return;
     setAddedId(product.id);
     setTimeout(() => setAddedId(null), 1500);
   };

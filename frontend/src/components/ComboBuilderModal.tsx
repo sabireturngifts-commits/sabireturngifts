@@ -7,6 +7,7 @@ interface ComboBuilderModalProps {
   onOpenChange: (open: boolean) => void;
   comboPresets: ComboPreset[];
   customer: CustomerUser | null;
+  onRequireAuth?: (reason: string, pendingAction: () => void) => boolean;
 }
 
 export function ComboBuilderModal({
@@ -14,6 +15,7 @@ export function ComboBuilderModal({
   onOpenChange,
   comboPresets,
   customer,
+  onRequireAuth,
 }: ComboBuilderModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -23,6 +25,17 @@ export function ComboBuilderModal({
           customer={customer}
           active={open}
           isDialog
+          onRequireAuth={
+            onRequireAuth
+              ? (reason, afterLogin) => {
+                  onOpenChange(false);
+                  return onRequireAuth(reason, () => {
+                    onOpenChange(true);
+                    afterLogin();
+                  });
+                }
+              : undefined
+          }
           onSubmitted={() => onOpenChange(false)}
         />
       </DialogContent>

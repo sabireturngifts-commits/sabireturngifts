@@ -290,7 +290,11 @@ export function AdminCustomerManager({
                                   <span className="ml-1.5 text-[10px] text-[#58636D]">
                                     {order.source === "whatsapp-checkout"
                                       ? "WhatsApp Order"
-                                      : "Bulk Inquiry"}
+                                      : order.source === "combo-builder"
+                                        ? "Custom Combo"
+                                        : order.source === "whatsapp-inquiry"
+                                          ? "WhatsApp Quote"
+                                          : "Bulk Inquiry"}
                                   </span>
                                 </div>
                                 <select

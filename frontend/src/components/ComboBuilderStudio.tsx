@@ -24,6 +24,7 @@ interface ComboBuilderStudioProps {
   active?: boolean;
   isDialog?: boolean;
   onSubmitted?: () => void;
+  onRequireAuth?: (reason: string, pendingAction: () => void) => boolean;
 }
 
 interface SelectedComboItem {
@@ -37,6 +38,7 @@ export function ComboBuilderStudio({
   active = true,
   isDialog = false,
   onSubmitted,
+  onRequireAuth,
 }: ComboBuilderStudioProps) {
   const [selectedComboId, setSelectedComboId] = useState<string>(
     comboPresets[0]?.id ?? ""
@@ -115,6 +117,13 @@ export function ComboBuilderStudio({
 
   const handleSendComboToWhatsApp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!customer && onRequireAuth) {
+      onRequireAuth(
+        "Sign in or create an account to save your custom gift combo and send it via WhatsApp.",
+        () => setStep("contact")
+      );
+      return;
+    }
     if (!buyerName.trim() || !buyerPhone.trim()) {
       setError("Please enter your Name and Mobile Number to send this combo.");
       return;
@@ -131,6 +140,7 @@ export function ComboBuilderStudio({
     const lines = [
       `Hello Sabi Return Gifts! I built a custom combo on your website:`,
       `Customer Name: ${buyerName.trim()}`,
+      ...(customer?.email ? [`Customer Email: ${customer.email}`] : []),
       `Mobile Number: ${buyerPhone.trim()}`,
       `Combo Box Category: ${comboTitle}`,
       `Number of Boxes: ${boxQuantity} boxes`,
@@ -151,6 +161,7 @@ export function ComboBuilderStudio({
     try {
       await api.submitComboOrder({
         name: buyerName.trim(),
+        email: customer?.email,
         phone: buyerPhone.trim(),
         comboTitle,
         boxQuantity,
@@ -483,6 +494,13 @@ export function ComboBuilderStudio({
                         disabled={boxItems.length === 0}
                         onClick={() => {
                           setError(null);
+                          if (!customer && onRequireAuth) {
+                            onRequireAuth(
+                              "Sign in or create an account to save & send your custom combo box on WhatsApp.",
+                              () => setStep("contact")
+                            );
+                            return;
+                          }
                           setStep("contact");
                         }}
                       >

@@ -152,13 +152,30 @@ export const api = {
 
   submitComboOrder: (payload: {
     name: string;
+    email?: string;
     phone: string;
     comboTitle: string;
     boxQuantity: number;
     items: Array<{ productId: string; name: string; quantity: number; unitPrice: number }>;
     notes?: string;
   }) =>
-    request<{ order: CustomerOrderRecord; customerId: string }>("/orders/combo", {
+    request<{ order: CustomerOrderRecord; customerId: string; emailSent?: boolean }>("/orders/combo", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  submitWhatsAppInquiry: (payload: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    occasion: string;
+    quantityText: string;
+    city: string;
+    eventDate?: string;
+    contextLabel?: string;
+    notes?: string;
+  }) =>
+    request<{ order: CustomerOrderRecord; customerId: string; emailSent?: boolean }>("/orders/whatsapp", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

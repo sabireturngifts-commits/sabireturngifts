@@ -25,7 +25,7 @@ interface ProductDetailViewProps {
   memberDiscountPercent?: number;
   onBack: () => void;
   onOpenProduct: (slug: string) => void;
-  onAddToCart: (product: Product, qty: number, note?: string) => Promise<void>;
+  onAddToCart: (product: Product, qty: number, note?: string) => Promise<boolean | void>;
   onToggleWishlist: (productId: string) => void;
   onOpenWhatsApp: (context?: string) => void;
 }
@@ -88,7 +88,8 @@ export function ProductDetailView({
         ];
 
   const handleAdd = async () => {
-    await onAddToCart(product, quantity, customNote);
+    const ok = await onAddToCart(product, quantity, customNote);
+    if (ok === false) return;
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   };

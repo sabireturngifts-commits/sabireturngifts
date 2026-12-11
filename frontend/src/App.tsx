@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, MessageCircle } from "lucide-react";
 import type { Cart, CustomerUser, HomePayload, Product } from "@/types/catalog";
 import { api, setStoredCustomerToken } from "@/lib/api";
@@ -91,6 +91,8 @@ export function App() {
 
   const [cartOpen, setCartOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authReason, setAuthReason] = useState<string | null>(null);
+  const pendingAuthActionRef = useRef<(() => void | Promise<void>) | null>(null);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [comboModalOpen, setComboModalOpen] = useState(false);
   const [quoteOccasionPrefill, setQuoteOccasionPrefill] = useState<string>("");
@@ -126,6 +128,26 @@ export function App() {
     }
     void loadInitialData();
   }, [loadInitialData]);
+
+  // Show welcome Sign In / Sign Up popup (with Close button) once per browser session on store entry
+  useEffect(() => {
+    if (initialLoading || !homeData || customer || APP_MODE === "admin" || route.view === "admin") {
+      return;
+    }
+    try {
+      if (sessionStorage.getItem("sabi_welcome_auth_seen")) return;
+      sessionStorage.setItem("sabi_welcome_auth_seen", "1");
+    } catch {
+      // Ignore storage errors
+    }
+    const timer = setTimeout(() => {
+      setAuthReason(
+        "Sign in or create an account to save your cart, place orders, and send WhatsApp inquiries — or close this popup to browse products first."
+      );
+      setAuthModalOpen(true);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [initialLoading, homeData, customer, route.view]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -255,33 +277,85 @@ export function App() {
     });
   };
 
+  const requireCustomerAuth = useCallback(
+    (reason: string, action: () => void | Promise<void>): boolean => {
+      if (customer) {
+        void action();
+        return true;
+      }
+      pendingAuthActionRef.current = action;
+      setAuthReason(reason);
+      setAuthModalOpen(true);
+      return false;
+    },
+    [customer]
+  );
+
   const handleAddToCart = async (
     product: Product,
     quantity: number,
     customisationNote?: string
-  ) => {
-    const res = await api.addToCart(product.id, quantity, customisationNote);
-    setCart(res.cart);
+  ): Promise<boolean> => {
+    const addAction = async () => {
+      const res = await api.addToCart(product.id, quantity, customisationNote);
+      setCart(res.cart);
+    };
+    if (!customer) {
+      requireCustomerAuth(
+        `Please sign in or sign up to add "${product.name}" to your cart and save your order details.`,
+        async () => {
+          await addAction();
+          setCartOpen(true);
+        }
+      );
+      return false;
+    }
+    await addAction();
+    return true;
   };
 
   const handleUpdateCartQuantity = async (itemId: string, quantity: number) => {
+    if (!customer) {
+      requireCustomerAuth("Please sign in to update items in your saved cart.", async () => {
+        const res = await api.updateCartItem(itemId, quantity);
+        setCart(res.cart);
+      });
+      return;
+    }
     const res = await api.updateCartItem(itemId, quantity);
     setCart(res.cart);
   };
 
   const handleRemoveCartItem = async (itemId: string) => {
+    if (!customer) {
+      requireCustomerAuth("Please sign in to manage your saved cart.", async () => {
+        const res = await api.removeCartItem(itemId);
+        setCart(res.cart);
+      });
+      return;
+    }
     const res = await api.removeCartItem(itemId);
     setCart(res.cart);
   };
 
   const handleOpenWhatsApp = (context?: string) => {
-    setWhatsappContext(context);
-    setWhatsappOpen(true);
+    requireCustomerAuth(
+      "Please sign in or sign up before sending a WhatsApp message so we can save your gift inquiry under your account.",
+      () => {
+        setWhatsappContext(context);
+        setWhatsappOpen(true);
+      }
+    );
   };
 
   const handleOpenBulkQuote = (prefillOccasion?: string) => {
-    setQuoteOccasionPrefill(prefillOccasion ?? "");
-    setQuoteModalOpen(true);
+    requireCustomerAuth(
+      "Please sign in or sign up to submit a bulk gift order quote & receive order updates by email.",
+      () => {
+        setQuoteOccasionPrefill(prefillOccasion ?? "");
+        setQuoteModalOpen(true);
+      }
+    );
   };
 
   const handleNavigateTarget = (target: string) => {
@@ -474,6 +548,7 @@ export function App() {
             onAddToCart={handleAddToCart}
             onToggleWishlist={handleToggleWishlist}
             onOpenWhatsApp={handleOpenWhatsApp}
+            onRequireAuth={requireCustomerAuth}
           />
         ) : route.view === "product" && activeProductObj ? (
           <ProductDetailView
@@ -606,10 +681,31 @@ export function App() {
 
       <CustomerAuthModal
         open={authModalOpen}
-        onOpenChange={setAuthModalOpen}
+        onOpenChange={(open) => {
+          setAuthModalOpen(open);
+          if (!open) {
+            pendingAuthActionRef.current = null;
+            setAuthReason(null);
+          }
+        }}
         googleClientId={homeData.config?.googleClientId}
         memberDiscountPercent={homeData.config.memberDiscountPercent}
-        onSuccess={(user) => setCustomer(user)}
+        reason={authReason}
+        onSuccess={async (user) => {
+          const action = pendingAuthActionRef.current;
+          pendingAuthActionRef.current = null;
+          setAuthReason(null);
+          setCustomer(user);
+          try {
+            const refreshedCart = await api.getCart();
+            setCart(refreshedCart.cart);
+          } catch {
+            // Keep existing cart state if reload fails
+          }
+          if (action) {
+            await action();
+          }
+        }}
       />
 
       <ComboBuilderModal
@@ -617,12 +713,15 @@ export function App() {
         onOpenChange={setComboModalOpen}
         comboPresets={homeData.comboPresets ?? []}
         customer={customer}
+        onRequireAuth={requireCustomerAuth}
       />
 
       <WhatsAppModal
         open={whatsappOpen}
         onOpenChange={setWhatsappOpen}
         contextLabel={whatsappContext}
+        customer={customer}
+        onRequireAuth={requireCustomerAuth}
       />
 
       <BulkInquiryModal
@@ -630,6 +729,7 @@ export function App() {
         onOpenChange={setQuoteModalOpen}
         categories={homeData.categories}
         prefillOccasion={quoteOccasionPrefill}
+        customer={customer}
       />
     </div>
   );

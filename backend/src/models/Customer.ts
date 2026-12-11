@@ -54,7 +54,7 @@ const CustomerOrderSchema = new Schema<CustomerOrderRecord>(
     orderId: { type: String, required: true },
     source: {
       type: String,
-      enum: ["whatsapp-checkout", "bulk-inquiry", "combo-builder"],
+      enum: ["whatsapp-checkout", "whatsapp-inquiry", "bulk-inquiry", "combo-builder"],
       required: true,
     },
     items: { type: [CustomerOrderItemSchema], default: [] },

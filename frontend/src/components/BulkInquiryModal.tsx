@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import type { MainCategory } from "@/types/catalog";
+import type { CustomerUser, MainCategory } from "@/types/catalog";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ interface BulkInquiryModalProps {
   onOpenChange: (open: boolean) => void;
   categories: MainCategory[];
   prefillOccasion?: string;
+  customer?: CustomerUser | null;
 }
 
 export function BulkInquiryModal({
@@ -23,10 +24,11 @@ export function BulkInquiryModal({
   onOpenChange,
   categories,
   prefillOccasion = "",
+  customer,
 }: BulkInquiryModalProps) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(customer?.name ?? "");
+  const [phone, setPhone] = useState(customer?.phone ?? "");
+  const [email, setEmail] = useState(customer?.email ?? "");
   const [occasion, setOccasion] = useState(prefillOccasion || "Birthday Celebration");
   const [categoryInterest, setCategoryInterest] = useState("Chocolates & Sweets");
   const [estimatedQuantity, setEstimatedQuantity] = useState(50);
@@ -42,6 +44,14 @@ export function BulkInquiryModal({
       setOccasion(prefillOccasion);
     }
   }, [prefillOccasion]);
+
+  useEffect(() => {
+    if (open && customer) {
+      setName((prev) => prev || customer.name);
+      setEmail((prev) => prev || customer.email);
+      setPhone((prev) => prev || customer.phone || "");
+    }
+  }, [open, customer]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

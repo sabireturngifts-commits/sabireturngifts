@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, MessageCircle } from "lucide-react";
+import type { CustomerUser } from "@/types/catalog";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,6 +16,8 @@ interface WhatsAppModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   contextLabel?: string;
+  customer?: CustomerUser | null;
+  onRequireAuth?: (reason: string, pendingAction: () => void) => void;
 }
 
 const OCCASION_OPTIONS = [
@@ -38,6 +42,8 @@ export function WhatsAppModal({
   open,
   onOpenChange,
   contextLabel,
+  customer,
+  onRequireAuth,
 }: WhatsAppModalProps) {
   const [occasion, setOccasion] = useState("Wedding");
   const [quantity, setQuantity] = useState("50 to 100");
@@ -48,6 +54,9 @@ export function WhatsAppModal({
 
   const builtMessage = [
     "Hello Sabi Return Gifts,",
+    customer
+      ? `Customer: ${customer.name} (${customer.email})${customer.phone ? ` • ${customer.phone}` : ""}`
+      : null,
     contextLabel ? `I am looking at: ${contextLabel}` : "I would like a return gift quote.",
     `Occasion: ${occasion}`,
     `Quantity: ${quantity} pcs`,
@@ -58,11 +67,36 @@ export function WhatsAppModal({
     .filter(Boolean)
     .join("\n");
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
+  const dispatchWhatsAppInquiry = () => {
+    void api
+      .submitWhatsAppInquiry({
+        name: customer?.name,
+        email: customer?.email,
+        phone: customer?.phone,
+        occasion,
+        quantityText: quantity,
+        city: city.trim(),
+        eventDate: eventDate || undefined,
+        contextLabel,
+        notes: extraNote.trim() || undefined,
+      })
+      .catch(() => {});
     const url = buildWhatsAppUrl(builtMessage);
     window.open(url, "_blank", "noopener,noreferrer");
     onOpenChange(false);
+  };
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customer && onRequireAuth) {
+      onOpenChange(false);
+      onRequireAuth(
+        "Sign in or create an account to send your WhatsApp gift inquiry and save it to your profile.",
+        dispatchWhatsAppInquiry
+      );
+      return;
+    }
+    dispatchWhatsAppInquiry();
   };
 
   return (

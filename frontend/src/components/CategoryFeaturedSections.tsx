@@ -21,7 +21,7 @@ interface CategoryFeaturedSectionsProps {
   memberDiscountPercent?: number;
   onOpenCategoryPage: (categorySlug: string) => void;
   onOpenProduct: (productSlug: string) => void;
-  onAddToCart: (product: Product, qty: number) => Promise<void>;
+  onAddToCart: (product: Product, qty: number) => Promise<boolean | void>;
   onToggleWishlist: (productId: string) => void;
   onOpenWhatsApp: (context?: string) => void;
 }
@@ -63,7 +63,8 @@ export function CategoryFeaturedSections({
   const visibleTwoSections = populatedCategories.slice(0, 2);
 
   const handleQuickAdd = async (p: Product) => {
-    await onAddToCart(p, p.minOrderQty);
+    const added = await onAddToCart(p, p.minOrderQty);
+    if (added === false) return;
     setAddedId(p.id);
     setTimeout(() => setAddedId(null), 1500);
   };

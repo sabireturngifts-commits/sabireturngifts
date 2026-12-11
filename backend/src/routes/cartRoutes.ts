@@ -1,11 +1,13 @@
 import { Router } from "express";
 import {
   addItemToCart,
-  getOrCreateCart,
   removeCartItem,
   updateCartItemQuantity,
 } from "../services/cartService.js";
-import { syncCartToCustomer } from "../services/customerActivityService.js";
+import {
+  restoreCartForAuthenticatedCustomer,
+  syncCartToCustomer,
+} from "../services/customerActivityService.js";
 
 export const cartRoutes = Router();
 
@@ -28,8 +30,10 @@ function resolveCustomerToken(req: {
 
 cartRoutes.get("/cart", async (req, res) => {
   const cartId = resolveCartId(req);
-  const cart = await getOrCreateCart(cartId);
-  await syncCartToCustomer({ customerToken: resolveCustomerToken(req), cart }).catch(() => {});
+  const cart = await restoreCartForAuthenticatedCustomer(
+    cartId,
+    resolveCustomerToken(req)
+  );
   res.json({ cart });
 });
 
