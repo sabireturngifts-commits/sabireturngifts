@@ -348,11 +348,11 @@ export function App() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#FDFBF7] px-4">
         <div className="flex items-center gap-3">
-          <div className="size-11 overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#171311]">
+          <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#0e0b09] p-0.5 shadow-xs">
             <img
               src="/images/logo-sr-gold.jpg"
               alt="SR Gold Monogram"
-              className="h-full w-full scale-110 object-cover"
+              className="h-full w-full rounded-full object-contain object-center"
             />
           </div>
           <span className="font-heading text-2xl font-bold text-[#461133]">

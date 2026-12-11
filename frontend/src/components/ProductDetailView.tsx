@@ -112,7 +112,7 @@ export function ProductDetailView({
                 visualType={product.visualType}
                 imageUrl={activeDisplayImage}
                 alt={product.name}
-                className="aspect-square"
+                className="aspect-[4/3]"
               />
               {galleryImages.length > 1 && (
                 <div className="mt-3 flex flex-wrap gap-2.5">

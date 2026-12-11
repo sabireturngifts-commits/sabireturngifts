@@ -5,6 +5,13 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
+const rawGoogleClientId = (process.env.GOOGLE_CLIENT_ID ?? "").trim();
+if (rawGoogleClientId.startsWith("GOCSPX-")) {
+  console.warn(
+    "[Config] Ignoring GOOGLE_CLIENT_ID because it starts with 'GOCSPX-' (that is a Google Client Secret). Use the Client ID ending in '.apps.googleusercontent.com'."
+  );
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: Number(process.env.PORT ?? 4000),
@@ -20,5 +27,5 @@ export const env = {
   adminPassword: process.env.ADMIN_PASSWORD ?? "SabiAdmin@2026",
   customerAuthSecret:
     process.env.CUSTOMER_AUTH_SECRET ?? "sabi-return-gifts-member-secret-2026",
-  googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
+  googleClientId: rawGoogleClientId.startsWith("GOCSPX-") ? "" : rawGoogleClientId,
 };

@@ -73,12 +73,12 @@ export function HeroBannerCarousel({
                   key={banner.id}
                   className={cn(
                     "w-full shrink-0",
-                    !isCurrent && "max-h-[460px] overflow-hidden"
+                    !isCurrent && "overflow-hidden"
                   )}
                 >
                   {hasAnyImage ? (
                     <div className="relative w-full overflow-hidden bg-[#2A0D20]">
-                      {/* Responsive Uploaded Background Images */}
+                      {/* Responsive Uploaded Background Images matching exact crop aspect ratios */}
                       <img
                         src={resolveMediaUrl(
                           banner.desktopImageUrl ||
@@ -86,7 +86,7 @@ export function HeroBannerCarousel({
                             banner.mobileImageUrl
                         )}
                         alt={banner.title}
-                        className="hidden aspect-[3/1] max-h-[440px] w-full object-cover lg:block"
+                        className="hidden aspect-[3/1] w-full object-cover lg:block"
                       />
                       <img
                         src={resolveMediaUrl(
@@ -95,7 +95,7 @@ export function HeroBannerCarousel({
                             banner.mobileImageUrl
                         )}
                         alt={banner.title}
-                        className="hidden aspect-[1024/440] min-h-[300px] w-full object-cover md:block lg:hidden"
+                        className="hidden aspect-[1024/440] w-full object-cover md:block lg:hidden"
                       />
                       <img
                         src={resolveMediaUrl(
@@ -104,7 +104,7 @@ export function HeroBannerCarousel({
                             banner.desktopImageUrl
                         )}
                         alt={banner.title}
-                        className="block aspect-[5/4] min-h-[260px] w-full object-cover md:hidden"
+                        className="block aspect-[5/4] w-full object-cover md:hidden"
                       />
 
                       {showText ? (

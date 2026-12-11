@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Crop, Loader2, Move, ZoomIn, ZoomOut } from "lucide-react";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,15 +42,15 @@ export const BANNER_PRESETS: Record<
   },
   product: {
     label: "Product Image",
-    width: 800,
-    height: 800,
-    description: "Best product photo size (800 × 800 px, 1:1 square)",
+    width: 960,
+    height: 720,
+    description: "Storefront product card rectangle (960 × 720 px, 4:3 ratio)",
   },
   category: {
     label: "Category Thumbnail",
-    width: 600,
+    width: 800,
     height: 600,
-    description: "Best category card size (600 × 600 px, 1:1 square)",
+    description: "Storefront category card rectangle (800 × 600 px, 4:3 ratio)",
   },
   reel: {
     label: "Video Reel Cover",
@@ -101,7 +102,10 @@ export function ImageCropModal({
 
     const img = new Image();
     img.onload = () => {
-      setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
+      const w = img.naturalWidth || 1;
+      const h = img.naturalHeight || 1;
+      setNaturalSize({ w, h });
+      // Auto-compute cover vs contain ratio; start at cover (1.0x) with instant Fit option
     };
     img.src = objectUrl;
 
@@ -152,7 +156,7 @@ export function ImageCropModal({
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Canvas unavailable");
 
-      ctx.fillStyle = "#F5E9EC";
+      ctx.fillStyle = viewportType === "product" || viewportType === "category" ? "#FDFBF7" : "#F5E9EC";
       ctx.fillRect(0, 0, preset.width, preset.height);
 
       const boxRect = containerRef.current.getBoundingClientRect();
@@ -201,6 +205,22 @@ export function ImageCropModal({
   const imgAspect = naturalSize.w / Math.max(1, naturalSize.h);
   const coverByHeight = imgAspect > targetAspect;
 
+  // Exact scale needed to fit the entire source image inside the target rectangle without cropping
+  const containZoom = Math.min(
+    1,
+    Number(
+      Math.min(
+        coverByHeight ? targetAspect / imgAspect : imgAspect / targetAspect,
+        1
+      ).toFixed(2)
+    )
+  );
+
+  const handleFitFull = () => {
+    setZoom(Math.max(0.35, containZoom));
+    setOffset({ x: 0, y: 0 });
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
@@ -209,10 +229,10 @@ export function ImageCropModal({
           Crop {preset.label}
         </DialogTitle>
         <DialogDescription className="mt-1">
-          {preset.description}. Drag the image to position and adjust zoom before uploading.
+          {preset.description}. What appears inside this rectangle is exactly what customers see on the storefront — drag or use the sliders below to frame it.
         </DialogDescription>
 
-        <div className="mt-4 space-y-4">
+        <div className="mt-4 space-y-3.5">
           <div
             ref={containerRef}
             onPointerDown={handlePointerDown}
@@ -220,7 +240,12 @@ export function ImageCropModal({
             onPointerUp={handlePointerUp}
             onPointerLeave={handlePointerUp}
             style={{ aspectRatio: `${preset.width} / ${preset.height}` }}
-            className="relative w-full cursor-grab overflow-hidden rounded-md border-2 border-[#25364A] bg-[#F5E9EC] select-none active:cursor-grabbing"
+            className={cn(
+              "relative mx-auto w-full max-h-[360px] cursor-grab overflow-hidden rounded-md border-2 border-[#25364A] select-none active:cursor-grabbing",
+              viewportType === "product" || viewportType === "category"
+                ? "bg-[#FDFBF7]"
+                : "bg-[#F5E9EC]"
+            )}
           >
             {imageSrc && (
               <img
@@ -242,45 +267,87 @@ export function ImageCropModal({
             {/* Rule of thirds guide overlay */}
             <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
               {Array.from({ length: 9 }).map((_, idx) => (
-                <div key={idx} className="border border-white/25" />
+                <div key={idx} className="border border-white/30" />
               ))}
             </div>
 
-            <div className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-[#1D2938]/75 px-2 py-1 text-[10px] font-medium text-white">
+            <div className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-[#1D2938]/80 px-2 py-1 text-[10px] font-medium text-white">
               <Move className="size-3" />
-              Drag to position
+              Drag or use sliders to choose exact area
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-[#E2E5E8] bg-[#FAF9F6] px-4 py-3">
-            <div className="flex flex-1 items-center gap-3">
-              <ZoomOut className="size-4 text-[#58636D]" />
-              <input
-                type="range"
-                min={1}
-                max={2.6}
-                step={0.05}
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                aria-label="Zoom image"
-                className="w-full accent-[#25364A]"
-              />
-              <ZoomIn className="size-4 text-[#58636D]" />
-              <span className="min-w-12 text-right text-xs font-semibold text-[#1D2938]">
-                {zoom.toFixed(2)}x
-              </span>
+          <div className="space-y-3 rounded-md border border-[#E2E5E8] bg-[#FAF9F6] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-[200px] flex-1 items-center gap-2.5">
+                <ZoomOut className="size-4 shrink-0 text-[#58636D]" />
+                <input
+                  type="range"
+                  min={0.35}
+                  max={2.6}
+                  step={0.02}
+                  value={zoom}
+                  onChange={(e) => setZoom(Number(e.target.value))}
+                  aria-label="Zoom image"
+                  className="w-full accent-[#5B1842]"
+                />
+                <ZoomIn className="size-4 shrink-0 text-[#58636D]" />
+                <span className="min-w-11 text-right text-xs font-semibold text-[#1D2938]">
+                  {Math.round(zoom * 100)}%
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={handleFitFull}>
+                  Fit Full Image
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setZoom(1);
+                    setOffset({ x: 0, y: 0 });
+                  }}
+                >
+                  Reset
+                </Button>
+              </div>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setZoom(1);
-                setOffset({ x: 0, y: 0 });
-              }}
-            >
-              Reset
-            </Button>
+
+            {/* Position Sliders to pick exact rectangular crop slice */}
+            <div className="grid grid-cols-1 gap-3 border-t border-[#E2E5E8] pt-2.5 sm:grid-cols-2">
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#58636D]">
+                <span className="w-16 shrink-0">Horizontal</span>
+                <input
+                  type="range"
+                  min={-300}
+                  max={300}
+                  step={2}
+                  value={Math.round(offset.x)}
+                  onChange={(e) =>
+                    setOffset((prev) => ({ ...prev, x: Number(e.target.value) }))
+                  }
+                  aria-label="Horizontal crop position"
+                  className="w-full accent-[#25364A]"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#58636D]">
+                <span className="w-14 shrink-0">Vertical</span>
+                <input
+                  type="range"
+                  min={-300}
+                  max={300}
+                  step={2}
+                  value={Math.round(offset.y)}
+                  onChange={(e) =>
+                    setOffset((prev) => ({ ...prev, y: Number(e.target.value) }))
+                  }
+                  aria-label="Vertical crop position"
+                  className="w-full accent-[#25364A]"
+                />
+              </label>
+            </div>
           </div>
 
           {error && (
