@@ -8,7 +8,8 @@ import {
   ShoppingCart,
   SlidersHorizontal,
 } from "lucide-react";
-import type { MainCategory, Product } from "@/types/catalog";
+import type { ComboPreset, CustomerUser, MainCategory, Product } from "@/types/catalog";
+import { ComboBuilderStudio } from "@/components/ComboBuilderStudio";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,8 @@ interface CategoryPageViewProps {
   category: MainCategory | null;
   categories: MainCategory[];
   products: Product[];
+  comboPresets?: ComboPreset[];
+  customer?: CustomerUser | null;
   activeSubcategorySlug?: string;
   sortBy: string;
   wishlistIds: string[];
@@ -38,6 +41,8 @@ export function CategoryPageView({
   category,
   categories,
   products,
+  comboPresets = [],
+  customer = null,
   activeSubcategorySlug,
   sortBy,
   wishlistIds,
@@ -150,7 +155,7 @@ export function CategoryPageView({
             </select>
           </div>
 
-          {category && category.subcategories.length > 0 && (
+          {category && category.slug !== "combo-sets" && category.subcategories.length > 0 && (
             <div>
               <label htmlFor="mob-sub-select" className="block text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">
                 Sub-Category
@@ -205,8 +210,8 @@ export function CategoryPageView({
           ))}
         </div>
 
-        {/* Desktop Sub-category Pills */}
-        {category && category.subcategories.length > 0 && (
+        {/* Desktop Sub-category Pills (hidden on combo-sets since Custom Combo Studio shows Admin Combo tabs) */}
+        {category && category.slug !== "combo-sets" && category.subcategories.length > 0 && (
           <div className="mt-3 hidden flex-wrap items-center gap-1.5 md:flex">
             <button
               type="button"
@@ -238,71 +243,86 @@ export function CategoryPageView({
           </div>
         )}
 
-        {/* Count & Filter Bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-[#6B7280]">
-            Showing{" "}
-            <strong className="font-semibold text-[#461133]">
-              {displayedProducts.length}
-            </strong>{" "}
-            {category?.name.toLowerCase() ?? "return gifts"}
-          </p>
+        {/* Custom Gift Box Studio shown on Combo Sets page — identical to Build a Combo */}
+        {category?.slug === "combo-sets" && (
+          <div className="mt-6 rounded-xl border border-[#E8DDD7] bg-white p-4 shadow-xs sm:p-6">
+            <ComboBuilderStudio
+              comboPresets={comboPresets}
+              customer={customer}
+              active
+            />
+          </div>
+        )}
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-1.5 rounded-md border border-[#E8DDD7] bg-white px-3 py-1.5 text-xs">
-              <SlidersHorizontal className="size-3.5 text-[#5B1842]" />
-              <select
-                aria-label="Filter by price"
-                value={maxPriceFilter}
-                onChange={(e) => setMaxPriceFilter(e.target.value)}
-                className="bg-transparent font-medium text-[#461133] focus:outline-none"
-              >
-                <option value="all">Price Filter: All</option>
-                <option value="under-100">Under Rs. 100</option>
-                <option value="100-250">Rs. 100 – Rs. 250</option>
-                <option value="above-250">Above Rs. 250</option>
-              </select>
-            </div>
+        {/* Count & Filter Bar (hidden on combo-sets if no extra ready-made SKU products exist) */}
+        {(category?.slug !== "combo-sets" || displayedProducts.length > 0) && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-[#6B7280]">
+              {category?.slug === "combo-sets" ? "Ready-made combos: " : "Showing "}
+              <strong className="font-semibold text-[#461133]">
+                {displayedProducts.length}
+              </strong>{" "}
+              {category?.name.toLowerCase() ?? "return gifts"}
+            </p>
 
-            <div className="rounded-md border border-[#E8DDD7] bg-white px-3 py-1.5 text-xs">
-              <select
-                aria-label="Sort products"
-                value={sortBy}
-                onChange={(e) => onSortChange(e.target.value)}
-                className="bg-transparent font-medium text-[#461133] focus:outline-none"
-              >
-                <option value="featured">Latest &amp; Bestsellers</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Highest Rated</option>
-              </select>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-1.5 rounded-md border border-[#E8DDD7] bg-white px-3 py-1.5 text-xs">
+                <SlidersHorizontal className="size-3.5 text-[#5B1842]" />
+                <select
+                  aria-label="Filter by price"
+                  value={maxPriceFilter}
+                  onChange={(e) => setMaxPriceFilter(e.target.value)}
+                  className="bg-transparent font-medium text-[#461133] focus:outline-none"
+                >
+                  <option value="all">Price Filter: All</option>
+                  <option value="under-100">Under Rs. 100</option>
+                  <option value="100-250">Rs. 100 – Rs. 250</option>
+                  <option value="above-250">Above Rs. 250</option>
+                </select>
+              </div>
+
+              <div className="rounded-md border border-[#E8DDD7] bg-white px-3 py-1.5 text-xs">
+                <select
+                  aria-label="Sort products"
+                  value={sortBy}
+                  onChange={(e) => onSortChange(e.target.value)}
+                  className="bg-transparent font-medium text-[#461133] focus:outline-none"
+                >
+                  <option value="featured">Latest &amp; Bestsellers</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="rating">Highest Rated</option>
+                </select>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* 4-Column Product Grid */}
         {displayedProducts.length === 0 ? (
-          <div className="mt-8 rounded-lg border border-[#E8DDD7] bg-white p-10 text-center">
-            <h2 className="font-heading text-xl font-bold text-[#461133]">
-              Custom Batch Available for This Sub-Category
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-xs text-[#6B7280]">
-              Upload products into this category from the Admin Dashboard or ask on WhatsApp for
-              our latest catalogue sheet.
-            </p>
-            <div className="mt-4 flex justify-center gap-3">
-              <Button
-                variant="whatsapp"
-                onClick={() => onOpenWhatsApp(activeSubcategorySlug || category?.name)}
-              >
-                <MessageCircle className="size-4" />
-                Ask on WhatsApp
-              </Button>
-              <Button variant="outline" onClick={() => onSelectCategory("all")}>
-                View All Products
-              </Button>
+          category?.slug === "combo-sets" ? null : (
+            <div className="mt-8 rounded-lg border border-[#E8DDD7] bg-white p-10 text-center">
+              <h2 className="font-heading text-xl font-bold text-[#461133]">
+                Custom Batch Available for This Sub-Category
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-xs text-[#6B7280]">
+                Upload products into this category from the Admin Dashboard or ask on WhatsApp for
+                our latest catalogue sheet.
+              </p>
+              <div className="mt-4 flex justify-center gap-3">
+                <Button
+                  variant="whatsapp"
+                  onClick={() => onOpenWhatsApp(activeSubcategorySlug || category?.name)}
+                >
+                  <MessageCircle className="size-4" />
+                  Ask on WhatsApp
+                </Button>
+                <Button variant="outline" onClick={() => onSelectCategory("all")}>
+                  View All Products
+                </Button>
+              </div>
             </div>
-          </div>
+          )
         ) : (
           <>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">

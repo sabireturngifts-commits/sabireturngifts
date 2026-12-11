@@ -253,9 +253,12 @@ export function ImageCropModal({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerLeave={handlePointerUp}
-            style={{ aspectRatio: `${preset.width} / ${preset.height}` }}
+            style={{
+              aspectRatio: `${preset.width} / ${preset.height}`,
+              width: `min(100%, ${Math.round((340 * preset.width) / preset.height)}px)`,
+            }}
             className={cn(
-              "relative mx-auto w-full max-h-[360px] cursor-grab overflow-hidden rounded-md border-2 border-[#25364A] select-none active:cursor-grabbing",
+              "relative mx-auto cursor-grab overflow-hidden rounded-md border-2 border-[#25364A] select-none active:cursor-grabbing",
               viewportType === "product" || viewportType === "category"
                 ? "bg-[#FDFBF7]"
                 : "bg-[#F5E9EC]"
@@ -274,6 +277,7 @@ export function ImageCropModal({
                   width: coverByHeight ? "auto" : `${100 * zoom}%`,
                   height: coverByHeight ? `${100 * zoom}%` : "auto",
                   maxWidth: "none",
+                  maxHeight: "none",
                   transform: `translate(calc(-50% + ${offset.x}px), calc(-50% + ${offset.y}px))`,
                 }}
               />

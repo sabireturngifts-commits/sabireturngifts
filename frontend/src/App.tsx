@@ -461,6 +461,8 @@ export function App() {
             category={activeCategoryObj}
             categories={homeData.categories}
             products={products}
+            comboPresets={homeData.comboPresets}
+            customer={customer}
             activeSubcategorySlug={activeSubcategorySlug}
             sortBy={sortBy}
             wishlistIds={wishlistIds}
