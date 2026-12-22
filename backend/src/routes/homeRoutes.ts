@@ -6,6 +6,7 @@ import {
   getActiveVideos,
   getHomePayload,
 } from "../services/catalogService.js";
+import { getPhotocoverPublicPayload } from "../services/photocoverService.js";
 
 export const homeRoutes = Router();
 
@@ -32,4 +33,8 @@ homeRoutes.get("/announcements", async (_req, res) => {
 
 homeRoutes.get("/videos", async (_req, res) => {
   res.json({ videos: await getActiveVideos() });
+});
+
+homeRoutes.get("/photocover", async (_req, res) => {
+  res.json(await getPhotocoverPublicPayload());
 });

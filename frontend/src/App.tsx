@@ -15,6 +15,7 @@ import { CustomerAuthModal } from "@/components/CustomerAuthModal";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HeroBannerCarousel } from "@/components/HeroBannerCarousel";
+import { PhotocoverSpotlightSection } from "@/components/PhotocoverSpotlightSection";
 import { ProductCatalogSection } from "@/components/ProductCatalogSection";
 import { ProductDetailView } from "@/components/ProductDetailView";
 import { ShopByBudgetAndGuides } from "@/components/ShopByBudgetAndGuides";
@@ -423,22 +424,48 @@ export function App() {
 
   if (initialLoading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FDFBF7] px-4">
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#0e0b09] p-0.5 shadow-xs">
-            <img
-              src="/images/logo-sr-gold.jpg"
-              alt="SR Gold Monogram"
-              className="h-full w-full rounded-full object-contain object-center"
-            />
+      <div className="flex min-h-screen flex-col bg-[#FDFBF7]">
+        {/* Instant Storefront Header Shell (no blocking splash screen) */}
+        <header className="sticky top-0 z-30 border-b border-[#E8DDD7] bg-white">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2">
+              <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#0e0b09] p-0.5">
+                <img
+                  src="/images/logo-sr-gold.jpg"
+                  alt="SR Gold Monogram"
+                  className="h-full w-full rounded-full object-contain object-center"
+                />
+              </div>
+              <span className="font-heading text-lg font-bold tracking-tight text-[#461133] sm:text-xl">
+                Sabi Return Gifts
+              </span>
+            </div>
+            <div className="hidden h-9 max-w-md flex-1 rounded-full bg-[#F8ECE8]/80 md:block" />
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-20 rounded-md bg-[#F8ECE8]" />
+              <div className="size-8 rounded-full bg-[#F8ECE8]" />
+            </div>
           </div>
-          <span className="font-heading text-2xl font-bold text-[#461133]">
-            Sabi Return Gifts
-          </span>
+          <div className="h-10 bg-[#5B1842]" />
+        </header>
+
+        <div className="h-[260px] w-full animate-pulse bg-[#F8ECE8]/70 sm:h-[340px]" />
+
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="mx-auto h-7 w-48 animate-pulse rounded bg-[#F8ECE8]" />
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="rounded-xl border border-[#E8DDD7] bg-white p-3"
+              >
+                <div className="aspect-[4/3] w-full animate-pulse rounded-lg bg-[#F8ECE8]/70" />
+                <div className="mx-auto mt-3 h-4 w-28 animate-pulse rounded bg-[#F8ECE8]" />
+                <div className="mx-auto mt-1.5 h-3 w-16 animate-pulse rounded bg-[#F8ECE8]/70" />
+              </div>
+            ))}
+          </div>
         </div>
-        <p className="mt-4 text-xs font-medium text-[#6B7280]">
-          Loading curated return gift collections...
-        </p>
       </div>
     );
   }
@@ -578,6 +605,12 @@ export function App() {
               categories={homeData.categories}
               activeCategorySlug={activeCategorySlug}
               onOpenCategoryPage={handleOpenCategoryPage}
+            />
+
+            <PhotocoverSpotlightSection
+              photocover={homeData.photocover}
+              memberDiscountPercent={homeData.config.memberDiscountPercent}
+              onOpenWhatsApp={handleOpenWhatsApp}
             />
 
             <CategoryFeaturedSections

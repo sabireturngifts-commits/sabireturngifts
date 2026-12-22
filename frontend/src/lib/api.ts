@@ -12,6 +12,9 @@ import type {
   CustomerUser,
   HomePayload,
   MainCategory,
+  PhotocoverCategory,
+  PhotocoverPayload,
+  PhotocoverProduct,
   Product,
   Testimonial,
   VideoReel,
@@ -74,6 +77,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const isFormData = options?.body instanceof FormData;
 
   const res = await fetch(`${API_BASE}${path}`, {
+    cache: "no-store",
     ...options,
     headers: {
       ...(isFormData ? {} : { "Content-Type": "application/json" }),
@@ -239,11 +243,39 @@ export const api = {
       body: JSON.stringify({ products }),
     }),
 
+  createCategory: (payload: Partial<MainCategory>) =>
+    request<{ category: MainCategory }>("/admin/categories", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteCategory: (slug: string) =>
+    request<{ deleted: boolean }>(`/admin/categories/${encodeURIComponent(slug)}`, {
+      method: "DELETE",
+    }),
+
   addSubcategory: (categorySlug: string, name: string, parentSubSlug?: string) =>
-    request<{ category: MainCategory }>(`/admin/categories/${categorySlug}/subcategories`, {
+    request<{ category: MainCategory }>(`/admin/categories/${encodeURIComponent(categorySlug)}/subcategories`, {
       method: "POST",
       body: JSON.stringify({ name, parentSubSlug }),
     }),
+
+  updateSubcategory: (categorySlug: string, subSlug: string, name: string) =>
+    request<{ category: MainCategory }>(
+      `/admin/categories/${encodeURIComponent(categorySlug)}/subcategories/${encodeURIComponent(subSlug)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ name }),
+      }
+    ),
+
+  deleteSubcategory: (categorySlug: string, subSlug: string) =>
+    request<{ category: MainCategory }>(
+      `/admin/categories/${encodeURIComponent(categorySlug)}/subcategories/${encodeURIComponent(subSlug)}`,
+      {
+        method: "DELETE",
+      }
+    ),
 
   getAdminInquiries: () => request<{ inquiries: BulkInquiryRecord[] }>("/admin/inquiries"),
 
@@ -474,4 +506,63 @@ export const api = {
 
   deleteAdminCombo: (id: string) =>
     request<{ deleted: boolean }>(`/admin/combos/${id}`, { method: "DELETE" }),
+
+  // Choco Photocover Flagship API
+  getPhotocover: () => request<PhotocoverPayload>("/photocover"),
+
+  getAdminPhotocover: () => request<PhotocoverPayload>("/admin/photocover"),
+
+  createPhotocoverCategory: (payload: Partial<PhotocoverCategory>) =>
+    request<{ category: PhotocoverCategory }>("/admin/photocover/categories", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updatePhotocoverCategory: (id: string, patch: Partial<PhotocoverCategory>) =>
+    request<{ category: PhotocoverCategory }>(
+      `/admin/photocover/categories/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }
+    ),
+
+  deletePhotocoverCategory: (id: string) =>
+    request<{ deleted: boolean }>(
+      `/admin/photocover/categories/${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    ),
+
+  reorderPhotocoverCategories: (orderedIds: string[]) =>
+    request<{ categories: PhotocoverCategory[] }>("/admin/photocover/categories/reorder", {
+      method: "POST",
+      body: JSON.stringify({ orderedIds }),
+    }),
+
+  createPhotocoverProduct: (payload: Partial<PhotocoverProduct>) =>
+    request<{ product: PhotocoverProduct }>("/admin/photocover/products", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updatePhotocoverProduct: (id: string, patch: Partial<PhotocoverProduct>) =>
+    request<{ product: PhotocoverProduct }>(
+      `/admin/photocover/products/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }
+    ),
+
+  deletePhotocoverProduct: (id: string) =>
+    request<{ deleted: boolean }>(
+      `/admin/photocover/products/${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    ),
+
+  reorderPhotocoverProducts: (orderedIds: string[]) =>
+    request<{ products: PhotocoverProduct[] }>("/admin/photocover/products/reorder", {
+      method: "POST",
+      body: JSON.stringify({ orderedIds }),
+    }),
 };

@@ -108,6 +108,13 @@ export function createApp() {
     timestamp: new Date().toISOString(),
   });
 
+  app.use(env.apiPrefix, (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    next();
+  });
+
   app.get(env.apiPrefix, (_req, res) => {
     res.json(statusPayload());
   });

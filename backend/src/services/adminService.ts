@@ -13,6 +13,7 @@ import { TestimonialModel } from "../models/Testimonial.js";
 import { VideoReelModel } from "../models/VideoReel.js";
 import { getAllCategories, queryProducts } from "./catalogService.js";
 import { syncOrderStatusInCustomers } from "./customerActivityService.js";
+import { getAllPhotocoverAdmin } from "./photocoverService.js";
 import { readRuntimeDb, writeRuntimeDb } from "../storage/runtimeStore.js";
 import type {
   AnnouncementItem,
@@ -42,22 +43,33 @@ function slugify(value: string): string {
 }
 
 export async function getAdminOverview() {
-  const [categories, products, inquiries, subscribers, banners, announcements, videos, customersCount, dbMediaCount] =
-    await Promise.all([
-      getAllCategories(),
-      queryProducts({}),
-      getAllInquiries(),
-      getAllNewsletterSubscribers(),
-      getAllBannersAdmin(),
-      getAllAnnouncementsAdmin(),
-      getAllVideosAdmin(),
-      getDatabaseStatus().connected
-        ? CustomerModel.countDocuments()
-        : Promise.resolve(readRuntimeDb().customers.length),
-      getDatabaseStatus().connected
-        ? MediaAssetModel.countDocuments()
-        : Promise.resolve(0),
-    ]);
+  const [
+    categories,
+    products,
+    inquiries,
+    subscribers,
+    banners,
+    announcements,
+    videos,
+    photocoverData,
+    customersCount,
+    dbMediaCount,
+  ] = await Promise.all([
+    getAllCategories(),
+    queryProducts({}),
+    getAllInquiries(),
+    getAllNewsletterSubscribers(),
+    getAllBannersAdmin(),
+    getAllAnnouncementsAdmin(),
+    getAllVideosAdmin(),
+    getAllPhotocoverAdmin(),
+    getDatabaseStatus().connected
+      ? CustomerModel.countDocuments()
+      : Promise.resolve(readRuntimeDb().customers.length),
+    getDatabaseStatus().connected
+      ? MediaAssetModel.countDocuments()
+      : Promise.resolve(0),
+  ]);
 
   ensureUploadsDir();
   const uploadedFiles = fs.existsSync(uploadsDir) ? fs.readdirSync(uploadsDir) : [];
@@ -79,6 +91,8 @@ export async function getAdminOverview() {
       activeBannersCount: banners.filter((b) => b.isActive).length,
       activeAnnouncementsCount: announcements.filter((a) => a.isActive).length,
       activeVideosCount: videos.filter((v) => v.isActive).length,
+      photocoverCategoriesCount: photocoverData.categories.length,
+      photocoverProductsCount: photocoverData.products.length,
       customersCount,
     },
     recentInquiries: inquiries.slice(0, 5),
@@ -515,6 +529,157 @@ export async function deleteAnnouncement(id: string): Promise<void> {
   db.announcements = db.announcements.filter((a) => a.id !== id);
   if (db.announcements.length === before) throw new Error("Announcement not found.");
   writeRuntimeDb(db);
+}
+
+// --- Main Category & Sub-Category CRUD ---
+
+export async function createMainCategory(
+  input: Partial<MainCategory>
+): Promise<MainCategory> {
+  const name = input.name?.trim();
+  if (!name) throw new Error("Main category name is required.");
+
+  const categories = await getAllCategories();
+  const baseSlug = input.slug?.trim() ? slugify(input.slug) : slugify(name);
+  if (!baseSlug) throw new Error("Valid category name/slug is required.");
+  const slug = categories.some((c) => c.slug === baseSlug)
+    ? `${baseSlug}-${crypto.randomBytes(2).toString("hex")}`
+    : baseSlug;
+
+  const newCategory: MainCategory = {
+    slug,
+    name,
+    tagline: input.tagline?.trim() || "Curated return gift collection",
+    description:
+      input.description?.trim() ||
+      `Explore customised ${name.toLowerCase()} with bulk pricing and pan-India delivery.`,
+    imageUrl: input.imageUrl?.trim() || undefined,
+    iconKey: input.iconKey?.trim() || "gift",
+    featured: input.featured ?? true,
+    displayOrder: Number(input.displayOrder) || categories.length + 1,
+    subcategories: Array.isArray(input.subcategories) ? input.subcategories : [],
+  };
+
+  if (getDatabaseStatus().connected) {
+    await CategoryModel.create(newCategory);
+    return newCategory;
+  }
+
+  const db = readRuntimeDb();
+  db.categories.push(newCategory);
+  writeRuntimeDb(db);
+  return newCategory;
+}
+
+export async function deleteMainCategory(slug: string): Promise<void> {
+  if (getDatabaseStatus().connected) {
+    const res = await CategoryModel.deleteOne({ slug });
+    if (res.deletedCount === 0) throw new Error("Category not found.");
+    return;
+  }
+
+  const db = readRuntimeDb();
+  const before = db.categories.length;
+  db.categories = db.categories.filter((c) => c.slug !== slug);
+  if (db.categories.length === before) throw new Error("Category not found.");
+  writeRuntimeDb(db);
+}
+
+export async function updateSubcategoryInCategory(
+  categorySlug: string,
+  subSlug: string,
+  newName: string
+): Promise<MainCategory> {
+  const trimmed = newName.trim();
+  if (!trimmed) throw new Error("Sub-category name is required.");
+  const nextSlug = slugify(trimmed) || subSlug;
+
+  const renameNode = (nodes: MainCategory["subcategories"]): { list: MainCategory["subcategories"]; found: boolean } => {
+    let found = false;
+    const list = nodes.map((node) => {
+      if (node.slug === subSlug) {
+        found = true;
+        return { ...node, name: trimmed, slug: nextSlug };
+      }
+      if (node.children?.length) {
+        const nested = renameNode(node.children);
+        if (nested.found) {
+          found = true;
+          return { ...node, children: nested.list };
+        }
+      }
+      return node;
+    });
+    return { list, found };
+  };
+
+  if (getDatabaseStatus().connected) {
+    const cat = await CategoryModel.findOne({ slug: categorySlug }).lean<MainCategory | null>();
+    if (!cat) throw new Error("Category not found.");
+    const res = renameNode(cat.subcategories);
+    if (!res.found) throw new Error("Sub-category not found.");
+    const updated = await CategoryModel.findOneAndUpdate(
+      { slug: categorySlug },
+      { $set: { subcategories: res.list } },
+      { returnDocument: "after" }
+    ).lean<MainCategory>();
+    return updated!;
+  }
+
+  const db = readRuntimeDb();
+  const cat = db.categories.find((c) => c.slug === categorySlug);
+  if (!cat) throw new Error("Category not found.");
+  const res = renameNode(cat.subcategories);
+  if (!res.found) throw new Error("Sub-category not found.");
+  cat.subcategories = res.list;
+  writeRuntimeDb(db);
+  return cat;
+}
+
+export async function deleteSubcategoryFromCategory(
+  categorySlug: string,
+  subSlug: string
+): Promise<MainCategory> {
+  const removeNode = (nodes: MainCategory["subcategories"]): { list: MainCategory["subcategories"]; found: boolean } => {
+    let found = false;
+    const list: MainCategory["subcategories"] = [];
+    for (const node of nodes) {
+      if (node.slug === subSlug) {
+        found = true;
+        continue;
+      }
+      if (node.children?.length) {
+        const nested = removeNode(node.children);
+        if (nested.found) found = true;
+        list.push({ ...node, children: nested.list });
+      } else {
+        list.push(node);
+      }
+    }
+    return { list, found };
+  };
+
+  if (getDatabaseStatus().connected) {
+    const cat = await CategoryModel.findOne({ slug: categorySlug }).lean<MainCategory | null>();
+    if (!cat) throw new Error("Category not found.");
+    const res = removeNode(cat.subcategories);
+    if (!res.found) throw new Error("Sub-category not found.");
+    const updated = await CategoryModel.findOneAndUpdate(
+      { slug: categorySlug },
+      { $set: { subcategories: res.list } },
+      { returnDocument: "after" }
+    ).lean<MainCategory>();
+    return updated!;
+  }
+
+  const db = readRuntimeDb();
+  const cat = db.categories.find((c) => c.slug === categorySlug);
+  if (!cat) throw new Error("Category not found.");
+  const res = removeNode(cat.subcategories);
+  if (!res.found) throw new Error("Sub-category not found.");
+  cat.subcategories = res.list;
+  writeRuntimeDb(db);
+  return cat;
 }
 
 // --- Category Thumbnail Image Management ---

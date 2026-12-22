@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { MainCategory, Product } from "@/types/catalog";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
@@ -27,47 +26,22 @@ const VISUAL_MAP: Record<string, Product["visualType"]> = {
   "shop-by-occasion": "brass-diya",
 };
 
-function useTwoRowLimit(): number {
-  const getLimit = () => {
-    if (typeof window === "undefined") return 10;
-    const w = window.innerWidth;
-    if (w >= 1280) return 10; // xl: 5 cols * 2 rows = 10
-    if (w >= 1024) return 8; // lg: 4 cols * 2 rows = 8
-    return 4; // mobile/tablet: 2 cols * 2 rows = 4
-  };
-
-  const [limit, setLimit] = useState<number>(getLimit);
-
-  useEffect(() => {
-    const onResize = () => setLimit(getLimit());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  return limit;
-}
-
 export function CategoryDirectory({
   categories,
   activeCategorySlug,
   onOpenCategoryPage,
 }: CategoryDirectoryProps) {
-  const [showAllCategories, setShowAllCategories] = useState(false);
-  const twoRowLimit = useTwoRowLimit();
-
   const orderedCategories = [...categories].sort(
     (a, b) => a.displayOrder - b.displayOrder
   );
 
-  const visibleCategories = showAllCategories
-    ? orderedCategories
-    : orderedCategories.slice(0, twoRowLimit);
-  const hiddenCount = Math.max(0, orderedCategories.length - twoRowLimit);
+  // Show a single crisp row of 4 categories on the Home page to keep scrolling compact
+  const visibleCategories = orderedCategories.slice(0, 4);
 
   return (
     <section
       id="categories"
-      className="border-b border-[#E8DDD7] bg-[#FDFBF7] py-12 sm:py-14"
+      className="border-b border-[#E8DDD7] bg-[#FDFBF7] py-10 sm:py-12"
       aria-labelledby="categories-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -79,12 +53,11 @@ export function CategoryDirectory({
             Shop by Category
           </h2>
           <p className="mt-1 text-xs text-[#6B7280] sm:text-sm">
-            Tap a category to open its complete collection across all gift departments
+            Tap a category to open its collection across all gift departments
           </p>
         </div>
 
-        {/* 2 Rows Initially in Exact 13-Category Order */}
-        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {visibleCategories.map((cat) => {
             const isActive = activeCategorySlug === cat.slug;
             return (
@@ -116,25 +89,17 @@ export function CategoryDirectory({
           })}
         </div>
 
-        {hiddenCount > 0 && (
-          <div className="mt-7 flex justify-center">
+        {orderedCategories.length > 4 && (
+          <div className="mt-6 flex justify-center">
             <Button
+              type="button"
               variant="outline"
               size="sm"
-              onClick={() => setShowAllCategories((prev) => !prev)}
-              className="rounded-full border-[#5B1842]/30 px-6 font-semibold text-[#461133] hover:bg-[#F8ECE8]"
+              onClick={() => onOpenCategoryPage("all")}
+              className="rounded-full border-[#5B1842]/30 px-6 text-xs font-semibold text-[#461133] hover:border-[#5B1842] hover:bg-[#F8ECE8]"
             >
-              {showAllCategories ? (
-                <>
-                  Show Fewer Categories
-                  <ChevronUp className="size-4" />
-                </>
-              ) : (
-                <>
-                  Show More Categories (+{hiddenCount})
-                  <ChevronDown className="size-4" />
-                </>
-              )}
+              View More Categories
+              <ArrowRight className="size-3.5" />
             </Button>
           </div>
         )}

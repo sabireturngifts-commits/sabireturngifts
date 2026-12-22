@@ -9,6 +9,7 @@ import { TestimonialModel } from "../models/Testimonial.js";
 import { VideoReelModel } from "../models/VideoReel.js";
 import { readRuntimeDb } from "../storage/runtimeStore.js";
 import { getActiveCombos } from "./comboService.js";
+import { getPhotocoverPublicPayload } from "./photocoverService.js";
 import { getStoreSettings } from "./storeSettingsService.js";
 import type {
   AnnouncementItem,
@@ -54,18 +55,16 @@ export interface ProductQueryParams {
 
 async function fetchCategoriesRaw(): Promise<MainCategory[]> {
   if (getDatabaseStatus().connected) {
-    const docs = await CategoryModel.find({}).sort({ displayOrder: 1 }).lean<MainCategory[]>();
-    if (docs.length > 0) return docs;
+    return CategoryModel.find({}).sort({ displayOrder: 1 }).lean<MainCategory[]>();
   }
   return [...readRuntimeDb().categories].sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
 async function fetchProductsRaw(): Promise<Product[]> {
   if (getDatabaseStatus().connected) {
-    const docs = await ProductModel.find({}).lean<Product[]>();
-    if (docs.length > 0) return docs;
+    return ProductModel.find({}).sort({ displayOrder: 1 }).lean<Product[]>();
   }
-  return [...readRuntimeDb().products];
+  return [...readRuntimeDb().products].sort((a, b) => (a.displayOrder ?? 100) - (b.displayOrder ?? 100));
 }
 
 export async function getAllCategories(): Promise<
@@ -273,6 +272,7 @@ export async function getHomePayload() {
     videos,
     testimonials,
     comboPresets,
+    photocover,
     settings,
   ] = await Promise.all([
     getAllCategories(),
@@ -284,6 +284,7 @@ export async function getHomePayload() {
     getActiveVideos(),
     getActiveTestimonials(),
     getActiveCombos(),
+    getPhotocoverPublicPayload(),
     getStoreSettings(),
   ]);
 
@@ -305,6 +306,7 @@ export async function getHomePayload() {
     announcements,
     videos,
     comboPresets,
+    photocover,
     metrics: {
       happyCustomers: 10000,
       mainCategoriesCount: categories.length,

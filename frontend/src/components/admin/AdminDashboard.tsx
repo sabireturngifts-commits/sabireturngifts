@@ -5,7 +5,6 @@ import {
   ArrowUp,
   Boxes,
   ClipboardList,
-  Crop,
   Database,
   ExternalLink,
   Eye,
@@ -26,6 +25,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Trash2,
   Users,
 } from "lucide-react";
@@ -38,6 +38,8 @@ import type {
   BulkInquiryRecord,
   ComboPreset,
   MainCategory,
+  PhotocoverCategory,
+  PhotocoverProduct,
   Product,
   Testimonial,
   VideoReel,
@@ -47,9 +49,11 @@ import { ProductVisual } from "@/components/ProductVisual";
 import { AdminAnnouncementManager } from "@/components/admin/AdminAnnouncementManager";
 import { AdminBannerManager } from "@/components/admin/AdminBannerManager";
 import { AdminBulkImport } from "@/components/admin/AdminBulkImport";
+import { AdminCategoryManager } from "@/components/admin/AdminCategoryManager";
 import { AdminComboManager } from "@/components/admin/AdminComboManager";
 import { AdminCustomerManager } from "@/components/admin/AdminCustomerManager";
 import { AdminInventoryManager } from "@/components/admin/AdminInventoryManager";
+import { AdminPhotocoverManager } from "@/components/admin/AdminPhotocoverManager";
 import {
   AdminPreviewModal,
   type AdminPreviewTarget,
@@ -57,7 +61,6 @@ import {
 import { AdminProductDialog } from "@/components/admin/AdminProductDialog";
 import { AdminTestimonialManager } from "@/components/admin/AdminTestimonialManager";
 import { AdminVideoManager } from "@/components/admin/AdminVideoManager";
-import { ImageCropModal } from "@/components/admin/ImageCropModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,7 +70,7 @@ import {
   openOnLiveFrontend,
   setStorefrontBaseUrl,
 } from "@/lib/storefrontUrl";
-import { cn, formatINR, resolveMediaUrl } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 
 type AdminTab =
   | "overview"
@@ -75,6 +78,7 @@ type AdminTab =
   | "videos"
   | "announcements"
   | "products"
+  | "photocover"
   | "inventory"
   | "bulk-import"
   | "categories"
@@ -108,6 +112,11 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [inquiries, setInquiries] = useState<BulkInquiryRecord[]>([]);
   const [combos, setCombos] = useState<ComboPreset[]>([]);
+  const [photocoverCategories, setPhotocoverCategories] = useState<
+    Array<PhotocoverCategory & { productCount?: number }>
+  >([]);
+  const [photocoverProducts, setPhotocoverProducts] = useState<PhotocoverProduct[]>([]);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [offerPercent, setOfferPercent] = useState<number>(5);
   const [savingOffer, setSavingOffer] = useState(false);
   const [offerMsg, setOfferMsg] = useState<string | null>(null);
@@ -122,16 +131,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [productCategoryFilter, setProductCategoryFilter] = useState("all");
   const [productSubcategoryFilter, setProductSubcategoryFilter] = useState("all");
   const [productPage, setProductPage] = useState(1);
-  const [categoryPage, setCategoryPage] = useState(1);
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
-  const [newSubCategoryName, setNewSubCategoryName] = useState("");
-  const [targetCategorySlug, setTargetCategorySlug] = useState("chocolates-sweets");
-  const [categoryMsg, setCategoryMsg] = useState<string | null>(null);
-  const [catCropOpen, setCatCropOpen] = useState(false);
-  const [catCropFile, setCatCropFile] = useState<File | null>(null);
-  const [catCropSlug, setCatCropSlug] = useState<string>("");
   const [previewTarget, setPreviewTarget] = useState<AdminPreviewTarget | null>(null);
   const [storefrontUrlInput, setStorefrontUrlInput] = useState<string>(() =>
     getStorefrontBaseUrl()
@@ -154,6 +156,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const loadDashboardData = useCallback(async () => {
     if (!token) return;
     setLoading(true);
+    setDashboardError(null);
     try {
       const [
         ovRes,
@@ -167,6 +170,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         custRes,
         newsRes,
         combosRes,
+        photocoverRes,
         settingsRes,
       ] = await Promise.all([
         api.getAdminOverview(),
@@ -180,6 +184,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         api.getAdminCustomers(),
         api.getAdminNewsletter(),
         api.getAdminCombos(),
+        api.getAdminPhotocover(),
         api.getAdminSettings(),
       ]);
       setOverview(ovRes);
@@ -194,11 +199,17 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       setCustomersSummary(custRes.summary);
       setSubscribers(newsRes.subscribers);
       setCombos(combosRes.combos);
+      setPhotocoverCategories(photocoverRes.categories);
+      setPhotocoverProducts(photocoverRes.products);
       setOfferPercent(settingsRes.settings.memberDiscountPercent);
     } catch (err) {
       if (err instanceof Error && err.message.toLowerCase().includes("auth")) {
         setStoredAdminToken(null);
         setToken(null);
+      } else {
+        setDashboardError(
+          err instanceof Error ? err.message : "Failed to load data from backend API."
+        );
       }
     } finally {
       setLoading(false);
@@ -230,18 +241,17 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   };
 
   const handleDeleteProduct = async (product: Product) => {
-    await api.deleteProduct(product.id);
-    await loadDashboardData();
-  };
-
-  const handleAddSubcategory = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newSubCategoryName.trim()) return;
-    setCategoryMsg(null);
-    await api.addSubcategory(targetCategorySlug, newSubCategoryName.trim());
-    setNewSubCategoryName("");
-    setCategoryMsg("Sub-category added successfully.");
-    await loadDashboardData();
+    if (!window.confirm(`Delete "${product.name}" permanently?`)) return;
+    setDashboardError(null);
+    try {
+      await api.deleteProduct(product.id);
+      setProducts((prev) => prev.filter((p) => p.id !== product.id));
+      await loadDashboardData();
+    } catch (err) {
+      setDashboardError(
+        err instanceof Error ? err.message : `Failed to delete "${product.name}".`
+      );
+    }
   };
 
   const handleInquiryStatusChange = async (
@@ -260,17 +270,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     next.splice(targetIdx, 0, moved);
     setProducts(next);
     await api.reorderProducts(next.map((p) => p.id));
-    await loadDashboardData();
-  };
-
-  const handleMoveCategory = async (index: number, direction: -1 | 1) => {
-    const targetIdx = index + direction;
-    if (targetIdx < 0 || targetIdx >= categories.length) return;
-    const next = [...categories];
-    const [moved] = next.splice(index, 1);
-    next.splice(targetIdx, 0, moved);
-    setCategories(next);
-    await api.reorderCategories(next.map((c) => c.slug));
     await loadDashboardData();
   };
 
@@ -397,15 +396,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     safeProductPage * ADMIN_PAGE_SIZE
   );
 
-  const safeCategoryPage = Math.min(
-    categoryPage,
-    Math.max(1, Math.ceil(categories.length / ADMIN_PAGE_SIZE))
-  );
-  const paginatedCategories = categories.slice(
-    (safeCategoryPage - 1) * ADMIN_PAGE_SIZE,
-    safeCategoryPage * ADMIN_PAGE_SIZE
-  );
-
   const handleSaveOfferPercent = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingOffer(true);
@@ -437,6 +427,12 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       badge: announcements.length,
     },
     { id: "products", label: "Products & Uploads", icon: Package, badge: products.length },
+    {
+      id: "photocover",
+      label: "Choco Photocover",
+      icon: Sparkles,
+      badge: photocoverProducts.length,
+    },
     { id: "inventory", label: "Inventory (SKU)", icon: Boxes, badge: products.length },
     { id: "bulk-import", label: "Bulk CSV / JSON", icon: FileSpreadsheet },
     { id: "categories", label: "Categories", icon: FolderTree, badge: categories.length },
@@ -635,6 +631,18 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         </div>
 
         <main className="flex-1 overflow-y-auto p-6">
+          {dashboardError && (
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+              <span>{dashboardError}</span>
+              <button
+                type="button"
+                onClick={() => setDashboardError(null)}
+                className="cursor-pointer font-bold underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {/* OVERVIEW TAB */}
           {activeTab === "overview" && overview && (
             <div className="space-y-6">
@@ -1031,191 +1039,31 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             <AdminBulkImport onImported={loadDashboardData} />
           )}
 
-          {/* CATEGORIES TAB */}
+          {/* CHOCO PHOTOCOVER TAB (Dedicated Flagship CRUD) */}
+          {activeTab === "photocover" && (
+            <AdminPhotocoverManager
+              categories={photocoverCategories}
+              products={photocoverProducts}
+              onRefresh={loadDashboardData}
+            />
+          )}
+
+          {/* CATEGORIES TAB (Full Main & Sub-Category CRUD) */}
           {activeTab === "categories" && (
-            <div className="space-y-6">
-              <form
-                onSubmit={handleAddSubcategory}
-                className="flex flex-col gap-3 rounded-lg border border-[#E2E5E8] bg-white p-5 sm:flex-row sm:items-end"
-              >
-                <div className="flex-1">
-                  <label htmlFor="cat-target" className="block text-xs font-semibold text-[#1D2938]">
-                    Target Main Category
-                  </label>
-                  <select
-                    id="cat-target"
-                    value={targetCategorySlug}
-                    onChange={(e) => setTargetCategorySlug(e.target.value)}
-                    className="mt-1 flex h-10 w-full rounded-md border border-[#E2E5E8] bg-white px-3 text-xs text-[#1D2938]"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.slug} value={c.slug}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex-1">
-                  <label htmlFor="sub-new" className="block text-xs font-semibold text-[#1D2938]">
-                    New Sub-Category Name
-                  </label>
-                  <Input
-                    id="sub-new"
-                    value={newSubCategoryName}
-                    onChange={(e) => setNewSubCategoryName(e.target.value)}
-                    placeholder="e.g., Engraved Brass Plates"
-                    className="mt-1"
-                  />
-                </div>
-
-                <Button type="submit">
-                  <Plus className="size-4" />
-                  Add Sub-Category
-                </Button>
-              </form>
-
-              {categoryMsg && (
-                <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800">
-                  {categoryMsg}
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {paginatedCategories.map((cat, idx) => {
-                  const catIdx = (safeCategoryPage - 1) * ADMIN_PAGE_SIZE + idx;
-                  return (
-                  <div
-                    key={cat.slug}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const file = e.dataTransfer.files?.[0];
-                      if (file) {
-                        setCatCropSlug(cat.slug);
-                        setCatCropFile(file);
-                        setCatCropOpen(true);
-                      }
-                    }}
-                    className="rounded-lg border border-[#E8DDD7] bg-white p-5 transition-colors hover:border-[#C995A2]"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <button
-                            type="button"
-                            disabled={catIdx === 0}
-                            onClick={() => void handleMoveCategory(catIdx, -1)}
-                            aria-label={`Move ${cat.name} up`}
-                            className="rounded border border-[#E8DDD7] p-1 text-[#461133] hover:bg-[#F8ECE8] disabled:opacity-30"
-                          >
-                            <ArrowUp className="size-3" />
-                          </button>
-                          <span className="font-mono text-[10px] font-bold text-[#5B1842]">
-                            #{catIdx + 1}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={catIdx === categories.length - 1}
-                            onClick={() => void handleMoveCategory(catIdx, 1)}
-                            aria-label={`Move ${cat.name} down`}
-                            className="rounded border border-[#E8DDD7] p-1 text-[#461133] hover:bg-[#F8ECE8] disabled:opacity-30"
-                          >
-                            <ArrowDown className="size-3" />
-                          </button>
-                        </div>
-                        <div className="size-14 shrink-0 overflow-hidden rounded-md border border-[#E8DDD7] bg-[#F8ECE8]">
-                          {cat.imageUrl ? (
-                            <img
-                              src={resolveMediaUrl(cat.imageUrl)}
-                              alt={cat.name}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center text-[10px] font-semibold text-[#5B1842]">
-                              600×600
-                            </div>
-                          )}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-heading text-base font-bold text-[#461133]">
-                              {cat.name}
-                            </h3>
-                            <Badge variant="secondary">
-                              {cat.subcategoryCount} styles
-                            </Badge>
-                          </div>
-                          <p className="mt-0.5 text-xs text-[#6B7280]">{cat.tagline}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            setPreviewTarget({
-                              mode: "category",
-                              category: cat,
-                              categoryProducts: products
-                                .filter((p) => p.categorySlug === cat.slug)
-                                .sort((a, b) => (a.displayOrder ?? 1) - (b.displayOrder ?? 1)),
-                            })
-                          }
-                        >
-                          <Eye className="size-3.5" />
-                          Preview
-                        </Button>
-                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#E8DDD7] bg-[#FDFBF7] px-2.5 py-1.5 text-[11px] font-semibold text-[#461133] hover:bg-[#F8ECE8]">
-                          <Crop className="size-3.5" />
-                          Photo
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="sr-only"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) {
-                                setCatCropSlug(cat.slug);
-                                setCatCropFile(file);
-                                setCatCropOpen(true);
-                              }
-                              e.target.value = "";
-                            }}
-                          />
-                        </label>
-                      </div>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {cat.subcategories.slice(0, 10).map((sub) => (
-                        <span
-                          key={sub.slug}
-                          className="rounded-sm border border-[#E8DDD7] bg-[#FDFBF7] px-2 py-0.5 text-[11px] text-[#374151]"
-                        >
-                          {sub.name}
-                        </span>
-                      ))}
-                      {cat.subcategories.length > 10 && (
-                        <span className="px-1.5 py-0.5 text-[11px] font-semibold text-[#5B1842]">
-                          +{cat.subcategories.length - 10} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  );
-                })}
-              </div>
-
-              <PaginationBar
-                page={safeCategoryPage}
-                pageSize={ADMIN_PAGE_SIZE}
-                totalItems={categories.length}
-                onPageChange={setCategoryPage}
-                itemLabel="categories"
-              />
-            </div>
+            <AdminCategoryManager
+              categories={categories}
+              products={products}
+              onRefresh={loadDashboardData}
+              onPreviewCategory={(cat) =>
+                setPreviewTarget({
+                  mode: "category",
+                  category: cat,
+                  categoryProducts: products
+                    .filter((p) => p.categorySlug === cat.slug)
+                    .sort((a, b) => (a.displayOrder ?? 1) - (b.displayOrder ?? 1)),
+                })
+              }
+            />
           )}
 
           {/* BUILD A COMBO TAB */}
@@ -1347,19 +1195,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         onEditProduct={(product) => {
           setEditingProduct(product);
           setProductDialogOpen(true);
-        }}
-      />
-
-      <ImageCropModal
-        open={catCropOpen}
-        onOpenChange={setCatCropOpen}
-        file={catCropFile}
-        viewportType="category"
-        onCroppedUploaded={async (url) => {
-          if (catCropSlug) {
-            await api.updateCategoryDetails(catCropSlug, { imageUrl: url });
-            await loadDashboardData();
-          }
         }}
       />
     </div>

@@ -227,6 +227,47 @@ export interface ComboPreset {
   createdAt: string;
 }
 
+export interface PhotocoverCategory {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  imageUrl?: string;
+  displayOrder: number;
+  isActive: boolean;
+  productCount?: number;
+  createdAt: string;
+}
+
+export interface PhotocoverProduct {
+  id: string;
+  slug: string;
+  name: string;
+  sku: string;
+  subcategorySlug: string;
+  shortDescription: string;
+  description: string;
+  price: number;
+  compareAtPrice?: number;
+  unitLabel: string;
+  minOrderQty: number;
+  badgeText?: string;
+  imageUrl?: string;
+  secondaryImageUrl?: string;
+  images: string[];
+  stockQty: number;
+  inStock: boolean;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface PhotocoverPayload {
+  categories: Array<PhotocoverCategory & { productCount: number }>;
+  products: PhotocoverProduct[];
+}
+
 export interface HomePayload {
   storeInfo: StoreInfo;
   config: {
@@ -238,6 +279,7 @@ export interface HomePayload {
   announcements: AnnouncementItem[];
   videos: VideoReel[];
   comboPresets?: ComboPreset[];
+  photocover?: PhotocoverPayload;
   metrics: {
     happyCustomers: number;
     mainCategoriesCount: number;

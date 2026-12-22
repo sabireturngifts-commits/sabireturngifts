@@ -9,6 +9,10 @@ import {
 } from "../data/banners.js";
 import { categoriesData } from "../data/categories.js";
 import { defaultCombosData } from "../data/combos.js";
+import {
+  defaultPhotocoverCategories,
+  defaultPhotocoverProducts,
+} from "../data/photocover.js";
 import { productsData } from "../data/products.js";
 import type { StoredCustomer } from "../models/Customer.js";
 import type {
@@ -18,6 +22,8 @@ import type {
   Cart,
   ComboPreset,
   MainCategory,
+  PhotocoverCategory,
+  PhotocoverProduct,
   Product,
   Testimonial,
   VideoReel,
@@ -34,6 +40,8 @@ interface RuntimeDb {
   videos: VideoReel[];
   testimonials: Testimonial[];
   combos: ComboPreset[];
+  photocoverCategories: PhotocoverCategory[];
+  photocoverProducts: PhotocoverProduct[];
   storeSettings?: { memberDiscountPercent: number; updatedAt: string };
   customers: StoredCustomer[];
   carts: Record<string, Cart>;
@@ -43,25 +51,30 @@ interface RuntimeDb {
 
 const dbFilePath = path.join(runtimeDir, "store.json");
 
+function createInitialDb(): RuntimeDb {
+  return {
+    categories: [...categoriesData],
+    products: [...productsData],
+    banners: [...defaultBannersData],
+    announcements: [...defaultAnnouncementsData],
+    videos: [...defaultVideoReelsData],
+    testimonials: [...defaultTestimonialsData],
+    combos: [...defaultCombosData],
+    photocoverCategories: [...defaultPhotocoverCategories],
+    photocoverProducts: [...defaultPhotocoverProducts],
+    customers: [],
+    carts: {},
+    inquiries: [],
+    newsletterEmails: [],
+  };
+}
+
 function ensureRuntimeFile(): void {
   if (!fs.existsSync(runtimeDir)) {
     fs.mkdirSync(runtimeDir, { recursive: true });
   }
   if (!fs.existsSync(dbFilePath)) {
-    const initial: RuntimeDb = {
-      categories: [...categoriesData],
-      products: [...productsData],
-      banners: [...defaultBannersData],
-      announcements: [...defaultAnnouncementsData],
-      videos: [...defaultVideoReelsData],
-      testimonials: [...defaultTestimonialsData],
-      combos: [...defaultCombosData],
-      customers: [],
-      carts: {},
-      inquiries: [],
-      newsletterEmails: [],
-    };
-    fs.writeFileSync(dbFilePath, JSON.stringify(initial, null, 2), "utf8");
+    fs.writeFileSync(dbFilePath, JSON.stringify(createInitialDb(), null, 2), "utf8");
   }
 }
 
@@ -70,55 +83,45 @@ export function readRuntimeDb(): RuntimeDb {
   try {
     const raw = fs.readFileSync(dbFilePath, "utf8");
     const parsed = JSON.parse(raw) as Partial<RuntimeDb>;
+    // Respect empty arrays so deleted items stay deleted instead of being re-seeded
     return {
-      categories:
-        parsed.categories && parsed.categories.length > 0
-          ? parsed.categories
-          : [...categoriesData],
-      products:
-        parsed.products && parsed.products.length > 0
-          ? parsed.products
-          : [...productsData],
-      banners:
-        parsed.banners && parsed.banners.length > 0
-          ? parsed.banners
-          : [...defaultBannersData],
-      announcements:
-        parsed.announcements && parsed.announcements.length > 0
-          ? parsed.announcements
-          : [...defaultAnnouncementsData],
-      videos:
-        parsed.videos && parsed.videos.length > 0
-          ? parsed.videos
-          : [...defaultVideoReelsData],
-      testimonials:
-        parsed.testimonials && parsed.testimonials.length > 0
-          ? parsed.testimonials
-          : [...defaultTestimonialsData],
-      combos:
-        parsed.combos && parsed.combos.length > 0
-          ? parsed.combos
-          : [...defaultCombosData],
+      categories: Array.isArray(parsed.categories)
+        ? parsed.categories
+        : [...categoriesData],
+      products: Array.isArray(parsed.products)
+        ? parsed.products
+        : [...productsData],
+      banners: Array.isArray(parsed.banners)
+        ? parsed.banners
+        : [...defaultBannersData],
+      announcements: Array.isArray(parsed.announcements)
+        ? parsed.announcements
+        : [...defaultAnnouncementsData],
+      videos: Array.isArray(parsed.videos)
+        ? parsed.videos
+        : [...defaultVideoReelsData],
+      testimonials: Array.isArray(parsed.testimonials)
+        ? parsed.testimonials
+        : [...defaultTestimonialsData],
+      combos: Array.isArray(parsed.combos)
+        ? parsed.combos
+        : [...defaultCombosData],
+      photocoverCategories: Array.isArray(parsed.photocoverCategories)
+        ? parsed.photocoverCategories
+        : [...defaultPhotocoverCategories],
+      photocoverProducts: Array.isArray(parsed.photocoverProducts)
+        ? parsed.photocoverProducts
+        : [...defaultPhotocoverProducts],
       storeSettings: parsed.storeSettings,
-      customers: parsed.customers ?? [],
+      customers: Array.isArray(parsed.customers) ? parsed.customers : [],
       carts: parsed.carts ?? {},
-      inquiries: parsed.inquiries ?? [],
-      newsletterEmails: parsed.newsletterEmails ?? [],
+      inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
+      newsletterEmails: Array.isArray(parsed.newsletterEmails)
+        ? parsed.newsletterEmails
+        : [],
     };
   } catch {
-    return {
-      categories: [...categoriesData],
-      products: [...productsData],
-      banners: [...defaultBannersData],
-      announcements: [...defaultAnnouncementsData],
-      videos: [...defaultVideoReelsData],
-      testimonials: [...defaultTestimonialsData],
-      combos: [...defaultCombosData],
-      customers: [],
-      carts: {},
-      inquiries: [],
-      newsletterEmails: [],
-    };
+    return createInitialDb();
   }
 }
 
