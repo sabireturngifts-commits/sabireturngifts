@@ -9,10 +9,6 @@ import {
 } from "../data/banners.js";
 import { categoriesData } from "../data/categories.js";
 import { defaultCombosData } from "../data/combos.js";
-import {
-  defaultPhotocoverCategories,
-  defaultPhotocoverProducts,
-} from "../data/photocover.js";
 import { productsData } from "../data/products.js";
 import type { StoredCustomer } from "../models/Customer.js";
 import type {
@@ -22,8 +18,6 @@ import type {
   Cart,
   ComboPreset,
   MainCategory,
-  PhotocoverCategory,
-  PhotocoverProduct,
   Product,
   Testimonial,
   VideoReel,
@@ -40,8 +34,6 @@ interface RuntimeDb {
   videos: VideoReel[];
   testimonials: Testimonial[];
   combos: ComboPreset[];
-  photocoverCategories: PhotocoverCategory[];
-  photocoverProducts: PhotocoverProduct[];
   storeSettings?: { memberDiscountPercent: number; updatedAt: string };
   customers: StoredCustomer[];
   carts: Record<string, Cart>;
@@ -60,8 +52,6 @@ function createInitialDb(): RuntimeDb {
     videos: [...defaultVideoReelsData],
     testimonials: [...defaultTestimonialsData],
     combos: [...defaultCombosData],
-    photocoverCategories: [...defaultPhotocoverCategories],
-    photocoverProducts: [...defaultPhotocoverProducts],
     customers: [],
     carts: {},
     inquiries: [],
@@ -106,12 +96,6 @@ export function readRuntimeDb(): RuntimeDb {
       combos: Array.isArray(parsed.combos)
         ? parsed.combos
         : [...defaultCombosData],
-      photocoverCategories: Array.isArray(parsed.photocoverCategories)
-        ? parsed.photocoverCategories
-        : [...defaultPhotocoverCategories],
-      photocoverProducts: Array.isArray(parsed.photocoverProducts)
-        ? parsed.photocoverProducts
-        : [...defaultPhotocoverProducts],
       storeSettings: parsed.storeSettings,
       customers: Array.isArray(parsed.customers) ? parsed.customers : [],
       carts: parsed.carts ?? {},

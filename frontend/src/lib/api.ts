@@ -12,9 +12,6 @@ import type {
   CustomerUser,
   HomePayload,
   MainCategory,
-  PhotocoverCategory,
-  PhotocoverPayload,
-  PhotocoverProduct,
   Product,
   Testimonial,
   VideoReel,
@@ -506,63 +503,4 @@ export const api = {
 
   deleteAdminCombo: (id: string) =>
     request<{ deleted: boolean }>(`/admin/combos/${id}`, { method: "DELETE" }),
-
-  // Choco Photocover Flagship API
-  getPhotocover: () => request<PhotocoverPayload>("/photocover"),
-
-  getAdminPhotocover: () => request<PhotocoverPayload>("/admin/photocover"),
-
-  createPhotocoverCategory: (payload: Partial<PhotocoverCategory>) =>
-    request<{ category: PhotocoverCategory }>("/admin/photocover/categories", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  updatePhotocoverCategory: (id: string, patch: Partial<PhotocoverCategory>) =>
-    request<{ category: PhotocoverCategory }>(
-      `/admin/photocover/categories/${encodeURIComponent(id)}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(patch),
-      }
-    ),
-
-  deletePhotocoverCategory: (id: string) =>
-    request<{ deleted: boolean }>(
-      `/admin/photocover/categories/${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    ),
-
-  reorderPhotocoverCategories: (orderedIds: string[]) =>
-    request<{ categories: PhotocoverCategory[] }>("/admin/photocover/categories/reorder", {
-      method: "POST",
-      body: JSON.stringify({ orderedIds }),
-    }),
-
-  createPhotocoverProduct: (payload: Partial<PhotocoverProduct>) =>
-    request<{ product: PhotocoverProduct }>("/admin/photocover/products", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  updatePhotocoverProduct: (id: string, patch: Partial<PhotocoverProduct>) =>
-    request<{ product: PhotocoverProduct }>(
-      `/admin/photocover/products/${encodeURIComponent(id)}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(patch),
-      }
-    ),
-
-  deletePhotocoverProduct: (id: string) =>
-    request<{ deleted: boolean }>(
-      `/admin/photocover/products/${encodeURIComponent(id)}`,
-      { method: "DELETE" }
-    ),
-
-  reorderPhotocoverProducts: (orderedIds: string[]) =>
-    request<{ products: PhotocoverProduct[] }>("/admin/photocover/products/reorder", {
-      method: "POST",
-      body: JSON.stringify({ orderedIds }),
-    }),
 };

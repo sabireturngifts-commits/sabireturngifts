@@ -9,7 +9,6 @@ import { TestimonialModel } from "../models/Testimonial.js";
 import { VideoReelModel } from "../models/VideoReel.js";
 import { readRuntimeDb } from "../storage/runtimeStore.js";
 import { getActiveCombos } from "./comboService.js";
-import { getPhotocoverPublicPayload } from "./photocoverService.js";
 import { getStoreSettings } from "./storeSettingsService.js";
 import type {
   AnnouncementItem,
@@ -272,7 +271,6 @@ export async function getHomePayload() {
     videos,
     testimonials,
     comboPresets,
-    photocover,
     settings,
   ] = await Promise.all([
     getAllCategories(),
@@ -284,7 +282,6 @@ export async function getHomePayload() {
     getActiveVideos(),
     getActiveTestimonials(),
     getActiveCombos(),
-    getPhotocoverPublicPayload(),
     getStoreSettings(),
   ]);
 
@@ -306,7 +303,6 @@ export async function getHomePayload() {
     announcements,
     videos,
     comboPresets,
-    photocover,
     metrics: {
       happyCustomers: 10000,
       mainCategoriesCount: categories.length,

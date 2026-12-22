@@ -13,7 +13,6 @@ import { TestimonialModel } from "../models/Testimonial.js";
 import { VideoReelModel } from "../models/VideoReel.js";
 import { getAllCategories, queryProducts } from "./catalogService.js";
 import { syncOrderStatusInCustomers } from "./customerActivityService.js";
-import { getAllPhotocoverAdmin } from "./photocoverService.js";
 import { readRuntimeDb, writeRuntimeDb } from "../storage/runtimeStore.js";
 import type {
   AnnouncementItem,
@@ -51,7 +50,6 @@ export async function getAdminOverview() {
     banners,
     announcements,
     videos,
-    photocoverData,
     customersCount,
     dbMediaCount,
   ] = await Promise.all([
@@ -62,7 +60,6 @@ export async function getAdminOverview() {
     getAllBannersAdmin(),
     getAllAnnouncementsAdmin(),
     getAllVideosAdmin(),
-    getAllPhotocoverAdmin(),
     getDatabaseStatus().connected
       ? CustomerModel.countDocuments()
       : Promise.resolve(readRuntimeDb().customers.length),
@@ -91,8 +88,6 @@ export async function getAdminOverview() {
       activeBannersCount: banners.filter((b) => b.isActive).length,
       activeAnnouncementsCount: announcements.filter((a) => a.isActive).length,
       activeVideosCount: videos.filter((v) => v.isActive).length,
-      photocoverCategoriesCount: photocoverData.categories.length,
-      photocoverProductsCount: photocoverData.products.length,
       customersCount,
     },
     recentInquiries: inquiries.slice(0, 5),

@@ -15,17 +15,6 @@ import {
 } from "../services/customerActivityService.js";
 import { saveUploadedImageAsWebp } from "../services/mediaService.js";
 import {
-  createPhotocoverCategory,
-  createPhotocoverProduct,
-  deletePhotocoverCategory,
-  deletePhotocoverProduct,
-  getAllPhotocoverAdmin,
-  reorderPhotocoverCategories,
-  reorderPhotocoverProducts,
-  updatePhotocoverCategory,
-  updatePhotocoverProduct,
-} from "../services/photocoverService.js";
-import {
   getStoreSettings,
   updateStoreSettings,
 } from "../services/storeSettingsService.js";
@@ -587,107 +576,6 @@ adminRoutes.delete("/admin/combos/:id", async (req, res) => {
   } catch (err) {
     res.status(404).json({
       error: err instanceof Error ? err.message : "Combo set not found",
-    });
-  }
-});
-
-// --- Choco Photocover Flagship CRUD Routes ---
-
-adminRoutes.get("/admin/photocover", async (_req, res) => {
-  const data = await getAllPhotocoverAdmin();
-  res.json(data);
-});
-
-adminRoutes.post("/admin/photocover/categories", async (req, res) => {
-  try {
-    const category = await createPhotocoverCategory(req.body ?? {});
-    res.status(201).json({ category });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to create photocover sub-category",
-    });
-  }
-});
-
-adminRoutes.patch("/admin/photocover/categories/:id", async (req, res) => {
-  try {
-    const category = await updatePhotocoverCategory(req.params.id, req.body ?? {});
-    res.json({ category });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to update photocover sub-category",
-    });
-  }
-});
-
-adminRoutes.delete("/admin/photocover/categories/:id", async (req, res) => {
-  try {
-    await deletePhotocoverCategory(req.params.id);
-    res.json({ deleted: true });
-  } catch (err) {
-    res.status(404).json({
-      error: err instanceof Error ? err.message : "Photocover sub-category not found",
-    });
-  }
-});
-
-adminRoutes.post("/admin/photocover/categories/reorder", async (req, res) => {
-  try {
-    const orderedIds = Array.isArray(req.body?.orderedIds)
-      ? req.body.orderedIds.map(String)
-      : [];
-    const categories = await reorderPhotocoverCategories(orderedIds);
-    res.json({ categories });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to reorder photocover sub-categories",
-    });
-  }
-});
-
-adminRoutes.post("/admin/photocover/products", async (req, res) => {
-  try {
-    const product = await createPhotocoverProduct(req.body ?? {});
-    res.status(201).json({ product });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to create photocover product",
-    });
-  }
-});
-
-adminRoutes.patch("/admin/photocover/products/:id", async (req, res) => {
-  try {
-    const product = await updatePhotocoverProduct(req.params.id, req.body ?? {});
-    res.json({ product });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to update photocover product",
-    });
-  }
-});
-
-adminRoutes.delete("/admin/photocover/products/:id", async (req, res) => {
-  try {
-    await deletePhotocoverProduct(req.params.id);
-    res.json({ deleted: true });
-  } catch (err) {
-    res.status(404).json({
-      error: err instanceof Error ? err.message : "Photocover product not found",
-    });
-  }
-});
-
-adminRoutes.post("/admin/photocover/products/reorder", async (req, res) => {
-  try {
-    const orderedIds = Array.isArray(req.body?.orderedIds)
-      ? req.body.orderedIds.map(String)
-      : [];
-    const products = await reorderPhotocoverProducts(orderedIds);
-    res.json({ products });
-  } catch (err) {
-    res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to reorder photocover products",
     });
   }
 });
