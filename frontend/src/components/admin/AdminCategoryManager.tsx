@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -43,6 +43,17 @@ export function AdminCategoryManager({
   const [targetCategorySlug, setTargetCategorySlug] = useState(
     categories[0]?.slug ?? ""
   );
+
+  // Always keep targetCategorySlug pointing to an existing category (fixes stale slug after delete/create)
+  const resolvedTargetSlug = categories.some((c) => c.slug === targetCategorySlug)
+    ? targetCategorySlug
+    : categories[0]?.slug ?? "";
+
+  useEffect(() => {
+    if (resolvedTargetSlug !== targetCategorySlug) {
+      setTargetCategorySlug(resolvedTargetSlug);
+    }
+  }, [resolvedTargetSlug, targetCategorySlug]);
   const [newSubName, setNewSubName] = useState("");
   const [statusMsg, setStatusMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
@@ -119,7 +130,7 @@ export function AdminCategoryManager({
         });
         setStatusMsg({ type: "ok", text: `Updated category "${catName.trim()}".` });
       } else {
-        await api.createCategory({
+        const res = await api.createCategory({
           name: catName.trim(),
           slug: catSlug.trim() || undefined,
           tagline: catTagline.trim(),
@@ -127,6 +138,7 @@ export function AdminCategoryManager({
           displayOrder: Number(catOrder) || categories.length + 1,
           imageUrl: catImageUrl.trim() || undefined,
         });
+        setTargetCategorySlug(res.category.slug);
         setStatusMsg({ type: "ok", text: `Created main category "${catName.trim()}".` });
       }
       setCatDialogOpen(false);
@@ -183,11 +195,10 @@ export function AdminCategoryManager({
 
   const handleAddSubcategory = async (e: React.FormEvent) => {
     e.preventDefault();
-    const activeSlug = targetCategorySlug || categories[0]?.slug;
-    if (!activeSlug || !newSubName.trim()) return;
+    if (!resolvedTargetSlug || !newSubName.trim()) return;
     setStatusMsg(null);
     try {
-      await api.addSubcategory(activeSlug, newSubName.trim());
+      await api.addSubcategory(resolvedTargetSlug, newSubName.trim());
       setNewSubName("");
       setStatusMsg({ type: "ok", text: "Sub-category added successfully." });
       await onRefresh();
@@ -264,7 +275,7 @@ export function AdminCategoryManager({
           </label>
           <select
             id="cat-target"
-            value={targetCategorySlug || categories[0]?.slug || ""}
+            value={resolvedTargetSlug}
             onChange={(e) => setTargetCategorySlug(e.target.value)}
             className="mt-1 flex h-10 w-full rounded-md border border-[#E2E5E8] bg-white px-3 text-xs text-[#1D2938]"
           >
