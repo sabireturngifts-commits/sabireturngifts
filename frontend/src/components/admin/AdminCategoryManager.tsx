@@ -83,6 +83,8 @@ export function AdminCategoryManager({
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [cropTargetSlug, setCropTargetSlug] = useState<string | null>(null);
   const [cropModalOnlyField, setCropModalOnlyField] = useState(false);
+  const [dragOverSlug, setDragOverSlug] = useState<string | null>(null);
+  const [dragOverModalImg, setDragOverModalImg] = useState(false);
 
   const safePage = Math.min(page, Math.max(1, Math.ceil(categories.length / PAGE_SIZE)));
   const paginatedCategories = categories.slice(
@@ -325,18 +327,27 @@ export function AdminCategoryManager({
           return (
             <div
               key={cat.slug}
-              onDragOver={(e) => e.preventDefault()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOverSlug(cat.slug);
+              }}
+              onDragLeave={() => setDragOverSlug((prev) => (prev === cat.slug ? null : prev))}
               onDrop={(e) => {
                 e.preventDefault();
+                setDragOverSlug(null);
                 const file = e.dataTransfer.files?.[0];
-                if (file) {
+                if (file && file.type.startsWith("image/")) {
                   setCropModalOnlyField(false);
                   setCropTargetSlug(cat.slug);
                   setCropFile(file);
                   setCropOpen(true);
                 }
               }}
-              className="rounded-lg border border-[#E8DDD7] bg-white p-4 transition-colors hover:border-[#C995A2]"
+              className={`rounded-lg border p-4 transition-colors ${
+                dragOverSlug === cat.slug
+                  ? "border-2 border-dashed border-[#5B1842] bg-[#F8ECE8]"
+                  : "border-[#E8DDD7] bg-white hover:border-[#C995A2]"
+              }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -577,8 +588,29 @@ export function AdminCategoryManager({
               />
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="h-14 w-20 shrink-0 overflow-hidden rounded border border-[#E8DDD7] bg-[#FDFBF7]">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOverModalImg(true);
+              }}
+              onDragLeave={() => setDragOverModalImg(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOverModalImg(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file && file.type.startsWith("image/")) {
+                  setCropModalOnlyField(true);
+                  setCropFile(file);
+                  setCropOpen(true);
+                }
+              }}
+              className={`flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3 transition-colors ${
+                dragOverModalImg
+                  ? "border-[#5B1842] bg-[#F8ECE8]"
+                  : "border-[#C995A2] bg-[#FDFBF7]"
+              }`}
+            >
+              <div className="h-14 w-20 shrink-0 overflow-hidden rounded border border-[#E8DDD7] bg-white">
                 {catImageUrl ? (
                   <img
                     src={resolveMediaUrl(catImageUrl)}
@@ -587,28 +619,33 @@ export function AdminCategoryManager({
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-[10px] text-[#6B7280]">
-                    No photo
+                    4:3 photo
                   </div>
                 )}
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E8DDD7] bg-[#FDFBF7] px-3 py-2 text-xs font-semibold text-[#461133] hover:bg-[#F8ECE8]">
-                <Crop className="size-3.5" />
-                Upload &amp; Crop Thumbnail (4:3)
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      setCropModalOnlyField(true);
-                      setCropFile(file);
-                      setCropOpen(true);
-                    }
-                    e.target.value = "";
-                  }}
-                />
-              </label>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-medium text-[#461133]">
+                  Drag &amp; drop thumbnail image here (auto-WebP)
+                </p>
+                <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E8DDD7] bg-white px-3 py-1.5 text-xs font-semibold text-[#461133] hover:bg-[#F8ECE8]">
+                  <Crop className="size-3.5" />
+                  Upload &amp; Crop Thumbnail (4:3)
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setCropModalOnlyField(true);
+                        setCropFile(file);
+                        setCropOpen(true);
+                      }
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">

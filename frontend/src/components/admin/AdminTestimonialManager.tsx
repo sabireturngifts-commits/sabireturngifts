@@ -36,6 +36,7 @@ export function AdminTestimonialManager({
 
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
+  const [dragOverImg, setDragOverImg] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -262,16 +263,25 @@ export function AdminTestimonialManager({
             </div>
 
             <div
-              onDragOver={(e) => e.preventDefault()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOverImg(true);
+              }}
+              onDragLeave={() => setDragOverImg(false)}
               onDrop={(e) => {
                 e.preventDefault();
+                setDragOverImg(false);
                 const file = e.dataTransfer.files?.[0];
-                if (file) {
+                if (file && file.type.startsWith("image/")) {
                   setCropFile(file);
                   setCropOpen(true);
                 }
               }}
-              className="flex items-center justify-between gap-3 rounded-md border border-dashed border-[#C995A2] bg-[#FDFBF7] p-3"
+              className={`flex items-center justify-between gap-3 rounded-md border border-dashed p-3 transition-colors ${
+                dragOverImg
+                  ? "border-[#5B1842] bg-[#F8ECE8]"
+                  : "border-[#C995A2] bg-[#FDFBF7]"
+              }`}
             >
               <div className="flex items-center gap-2.5">
                 {avatarUrl && (

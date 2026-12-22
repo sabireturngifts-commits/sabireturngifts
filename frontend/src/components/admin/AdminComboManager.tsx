@@ -53,6 +53,7 @@ export function AdminComboManager({
 
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [dragOverElId, setDragOverElId] = useState<string | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [cropTargetElementId, setCropTargetElementId] = useState<string | null>(null);
@@ -534,7 +535,27 @@ export function AdminComboManager({
                   {elements.map((el, idx) => (
                     <div
                       key={el.id}
-                      className="flex flex-wrap items-center justify-between gap-2.5 rounded-md border border-[#E8DDD7] bg-white p-2.5 text-xs"
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setDragOverElId(el.id);
+                      }}
+                      onDragLeave={() => setDragOverElId((prev) => (prev === el.id ? null : prev))}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setDragOverElId(null);
+                        const file = e.dataTransfer.files?.[0];
+                        if (file && file.type.startsWith("image/")) {
+                          setCropTargetElementId(el.id);
+                          setCropFile(file);
+                          setCropOpen(true);
+                        }
+                      }}
+                      title="Drag & drop an image onto this item to update its photo"
+                      className={`flex flex-wrap items-center justify-between gap-2.5 rounded-md border p-2.5 text-xs transition-colors ${
+                        dragOverElId === el.id
+                          ? "border-dashed border-[#5B1842] bg-[#F8ECE8]"
+                          : "border-[#E8DDD7] bg-white"
+                      }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <div className="size-11 shrink-0 overflow-hidden rounded border border-[#E8DDD7] bg-[#FDFBF7]">

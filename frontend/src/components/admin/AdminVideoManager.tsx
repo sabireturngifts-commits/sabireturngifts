@@ -42,6 +42,7 @@ export function AdminVideoManager({
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
+  const [dragOverThumb, setDragOverThumb] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -251,16 +252,25 @@ export function AdminVideoManager({
               </div>
 
               <div
-                onDragOver={(e) => e.preventDefault()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOverThumb(true);
+                }}
+                onDragLeave={() => setDragOverThumb(false)}
                 onDrop={(e) => {
                   e.preventDefault();
+                  setDragOverThumb(false);
                   const file = e.dataTransfer.files?.[0];
-                  if (file) {
+                  if (file && file.type.startsWith("image/")) {
                     setCropFile(file);
                     setCropOpen(true);
                   }
                 }}
-                className="rounded-md border border-dashed border-[#C995A2] bg-[#FDFBF7] p-3.5"
+                className={`rounded-md border border-dashed p-3.5 transition-colors ${
+                  dragOverThumb
+                    ? "border-[#5B1842] bg-[#F8ECE8]"
+                    : "border-[#C995A2] bg-[#FDFBF7]"
+                }`}
               >
                 <div className="text-xs font-bold text-[#461133]">
                   2. Cover Thumbnail (Drag &amp; Drop or Crop 720×1280 px)

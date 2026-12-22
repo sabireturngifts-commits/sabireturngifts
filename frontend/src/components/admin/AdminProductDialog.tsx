@@ -416,7 +416,21 @@ export function AdminProductDialog({
                   return (
                     <div
                       key={`${url}-${idx}`}
-                      className="flex flex-col justify-between rounded-md border border-[#E8DDD7] bg-white p-2.5 shadow-xs"
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setDragOverGallery(false);
+                        const file = e.dataTransfer.files?.[0];
+                        if (file && file.type.startsWith("image/")) {
+                          void handleReplaceFileAtIndex(file, idx);
+                        }
+                      }}
+                      title="Drag & drop a new image onto this card to replace it"
+                      className="flex flex-col justify-between rounded-md border border-[#E8DDD7] bg-white p-2.5 shadow-xs transition-colors hover:border-[#C995A2]"
                     >
                       <div className="flex items-start gap-2.5">
                         <div className="relative size-16 shrink-0 overflow-hidden rounded border border-[#E8DDD7] bg-[#FDFBF7]">
