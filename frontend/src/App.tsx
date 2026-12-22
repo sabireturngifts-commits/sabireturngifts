@@ -608,8 +608,12 @@ export function App() {
             />
 
             <PhotocoverSpotlightSection
-              photocover={homeData.photocover}
+              categories={homeData.categories}
+              products={homeData.featuredProducts}
               memberDiscountPercent={homeData.config.memberDiscountPercent}
+              onOpenCategoryPage={handleOpenCategoryPage}
+              onOpenProduct={handleOpenProductPage}
+              onAddToCart={handleAddToCart}
               onOpenWhatsApp={handleOpenWhatsApp}
             />
 

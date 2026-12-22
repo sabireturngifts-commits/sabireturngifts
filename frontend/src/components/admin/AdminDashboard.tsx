@@ -25,7 +25,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Sparkles,
   Trash2,
   Users,
 } from "lucide-react";
@@ -38,8 +37,6 @@ import type {
   BulkInquiryRecord,
   ComboPreset,
   MainCategory,
-  PhotocoverCategory,
-  PhotocoverProduct,
   Product,
   Testimonial,
   VideoReel,
@@ -53,7 +50,6 @@ import { AdminCategoryManager } from "@/components/admin/AdminCategoryManager";
 import { AdminComboManager } from "@/components/admin/AdminComboManager";
 import { AdminCustomerManager } from "@/components/admin/AdminCustomerManager";
 import { AdminInventoryManager } from "@/components/admin/AdminInventoryManager";
-import { AdminPhotocoverManager } from "@/components/admin/AdminPhotocoverManager";
 import {
   AdminPreviewModal,
   type AdminPreviewTarget,
@@ -78,7 +74,6 @@ type AdminTab =
   | "videos"
   | "announcements"
   | "products"
-  | "photocover"
   | "inventory"
   | "bulk-import"
   | "categories"
@@ -112,10 +107,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [inquiries, setInquiries] = useState<BulkInquiryRecord[]>([]);
   const [combos, setCombos] = useState<ComboPreset[]>([]);
-  const [photocoverCategories, setPhotocoverCategories] = useState<
-    Array<PhotocoverCategory & { productCount?: number }>
-  >([]);
-  const [photocoverProducts, setPhotocoverProducts] = useState<PhotocoverProduct[]>([]);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [offerPercent, setOfferPercent] = useState<number>(5);
   const [savingOffer, setSavingOffer] = useState(false);
@@ -170,7 +161,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         custRes,
         newsRes,
         combosRes,
-        photocoverRes,
         settingsRes,
       ] = await Promise.all([
         api.getAdminOverview(),
@@ -184,7 +174,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         api.getAdminCustomers(),
         api.getAdminNewsletter(),
         api.getAdminCombos(),
-        api.getAdminPhotocover(),
         api.getAdminSettings(),
       ]);
       setOverview(ovRes);
@@ -199,8 +188,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       setCustomersSummary(custRes.summary);
       setSubscribers(newsRes.subscribers);
       setCombos(combosRes.combos);
-      setPhotocoverCategories(photocoverRes.categories);
-      setPhotocoverProducts(photocoverRes.products);
       setOfferPercent(settingsRes.settings.memberDiscountPercent);
     } catch (err) {
       if (err instanceof Error && err.message.toLowerCase().includes("auth")) {
@@ -427,12 +414,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       badge: announcements.length,
     },
     { id: "products", label: "Products & Uploads", icon: Package, badge: products.length },
-    {
-      id: "photocover",
-      label: "Choco Photocover",
-      icon: Sparkles,
-      badge: photocoverProducts.length,
-    },
     { id: "inventory", label: "Inventory (SKU)", icon: Boxes, badge: products.length },
     { id: "bulk-import", label: "Bulk CSV / JSON", icon: FileSpreadsheet },
     { id: "categories", label: "Categories", icon: FolderTree, badge: categories.length },
@@ -1037,15 +1018,6 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           {/* BULK IMPORT TAB */}
           {activeTab === "bulk-import" && (
             <AdminBulkImport onImported={loadDashboardData} />
-          )}
-
-          {/* CHOCO PHOTOCOVER TAB (Dedicated Flagship CRUD) */}
-          {activeTab === "photocover" && (
-            <AdminPhotocoverManager
-              categories={photocoverCategories}
-              products={photocoverProducts}
-              onRefresh={loadDashboardData}
-            />
           )}
 
           {/* CATEGORIES TAB (Full Main & Sub-Category CRUD) */}

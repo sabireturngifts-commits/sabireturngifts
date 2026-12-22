@@ -148,7 +148,44 @@ export function AdminProductDialog({
     }
   }, [open, editingProduct, categories]);
 
-  const activeCat = categories.find((c) => c.slug === categorySlug);
+  const resolvedCatSlug = categories.some((c) => c.slug === categorySlug)
+    ? categorySlug
+    : categories[0]?.slug ?? "";
+  const activeCat = categories.find((c) => c.slug === resolvedCatSlug);
+
+  // Flatten direct + nested sub-categories so every sub-category is always selectable
+  const flattenedSubs: Array<{ slug: string; name: string }> = [];
+  const collectSubs = (nodes: NonNullable<typeof activeCat>["subcategories"], prefix = "") => {
+    for (const node of nodes) {
+      flattenedSubs.push({
+        slug: node.slug,
+        name: prefix ? `${prefix} › ${node.name}` : node.name,
+      });
+      if (node.children?.length) {
+        collectSubs(node.children, node.name);
+      }
+    }
+  };
+  if (activeCat?.subcategories?.length) {
+    collectSubs(activeCat.subcategories);
+  }
+
+  const resolvedSubSlug =
+    flattenedSubs.length === 0
+      ? "general"
+      : flattenedSubs.some((s) => s.slug === subcategorySlug)
+        ? subcategorySlug
+        : flattenedSubs[0].slug;
+
+  useEffect(() => {
+    if (!open) return;
+    if (resolvedCatSlug && resolvedCatSlug !== categorySlug) {
+      setCategorySlug(resolvedCatSlug);
+    }
+    if (resolvedSubSlug !== subcategorySlug) {
+      setSubcategorySlug(resolvedSubSlug);
+    }
+  }, [open, resolvedCatSlug, categorySlug, resolvedSubSlug, subcategorySlug]);
 
   const addUploadedImageUrl = (url: string) => {
     setGalleryImages((prev) => {
@@ -229,8 +266,8 @@ export function AdminProductDialog({
       const payload: Partial<Product> = {
         name: name.trim(),
         sku: sku.trim() || undefined,
-        categorySlug,
-        subcategorySlug,
+        categorySlug: resolvedCatSlug,
+        subcategorySlug: resolvedSubSlug,
         price: Number(price),
         compareAtPrice: compareAtPrice ? Number(compareAtPrice) : undefined,
         unitLabel: unitLabel.trim() || "per piece",
@@ -498,7 +535,7 @@ export function AdminProductDialog({
               </label>
               <select
                 id="adm-cat"
-                value={categorySlug}
+                value={resolvedCatSlug}
                 onChange={(e) => {
                   const nextCat = e.target.value;
                   setCategorySlug(nextCat);
@@ -524,15 +561,19 @@ export function AdminProductDialog({
               </label>
               <select
                 id="adm-sub"
-                value={subcategorySlug}
+                value={resolvedSubSlug}
                 onChange={(e) => setSubcategorySlug(e.target.value)}
                 className="mt-1 flex h-10 w-full rounded-md border border-[#E2E5E8] bg-white px-3 text-xs text-[#1D2938]"
               >
-                {(activeCat?.subcategories ?? []).map((sub) => (
-                  <option key={sub.slug} value={sub.slug}>
-                    {sub.name}
-                  </option>
-                ))}
+                {flattenedSubs.length === 0 ? (
+                  <option value="general">General (Add sub-categories in Categories tab)</option>
+                ) : (
+                  flattenedSubs.map((sub) => (
+                    <option key={sub.slug} value={sub.slug}>
+                      {sub.name}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
           </div>
