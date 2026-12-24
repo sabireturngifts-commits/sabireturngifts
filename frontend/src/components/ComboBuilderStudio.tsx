@@ -292,19 +292,26 @@ export function ComboBuilderStudio({
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               {/* Left: Selectable & Draggable Combo Items */}
-              <div className="space-y-3 lg:col-span-7">
+              <div className="min-w-0 space-y-3 lg:col-span-7">
                 <div className="rounded-lg border border-[#EBDCD7] bg-[#FFF5F2] px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-heading text-base font-bold text-[#332725]">
                       {activeCombo.title}
                     </h3>
-                    <Badge variant="outline">Min {activeCombo.minBoxQty} boxes</Badge>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-medium text-[#6F5A56]">
+                        {activeCombo.elements.length} item{activeCombo.elements.length === 1 ? "" : "s"}
+                      </span>
+                      <Badge variant="outline">Min {activeCombo.minBoxQty} boxes</Badge>
+                    </div>
                   </div>
                   {activeCombo.subtitle && (
                     <p className="mt-1 text-xs text-[#6F5A56]">{activeCombo.subtitle}</p>
                   )}
                 </div>
 
+                {/* Scrollable Combo Product Container */}
+                <div className="max-h-[480px] overflow-y-auto rounded-lg border border-[#EBDCD7] bg-[#FFF5F2]/40 p-2.5 pr-2 sm:max-h-[520px]">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {activeCombo.elements.map((el) => {
                     const inBox = boxItems.find((b) => b.element.id === el.id);
@@ -397,11 +404,12 @@ export function ComboBuilderStudio({
                     );
                   })}
                 </div>
+                </div>
               </div>
 
               {/* Right: Animated Live Gift Box Drop Zone */}
               <div
-                className="lg:col-span-5"
+                className="min-w-0 lg:col-span-5"
                 onDragOver={(e) => {
                   e.preventDefault();
                   e.dataTransfer.dropEffect = "copy";

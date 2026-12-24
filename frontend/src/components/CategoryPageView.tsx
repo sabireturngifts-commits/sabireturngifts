@@ -281,9 +281,9 @@ export function CategoryPageView({
   };
 
   const renderFilterPanel = () => (
-    <div className="divide-y divide-[#EBDCD7] text-xs">
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3.5">
+    <div className="flex h-full flex-col text-xs">
+      {/* Sticky Header */}
+      <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-[#EBDCD7] bg-[#FFFFFF] px-4 py-3.5">
         <span className="font-heading text-base font-medium text-[#332725]">
           Filters
           {activeFilterCount > 0 && (
@@ -302,6 +302,9 @@ export function CategoryPageView({
           </button>
         )}
       </div>
+
+      {/* Scrollable Filter Body */}
+      <div className="flex-1 divide-y divide-[#EBDCD7] overflow-y-auto overscroll-contain pr-0.5 lg:max-h-[calc(100vh-204px)]">
 
       {/* Main Categories */}
       <div className="px-4 py-3.5">
@@ -591,6 +594,7 @@ export function CategoryPageView({
           </div>
         )}
       </div>
+      </div>
     </div>
   );
 
@@ -622,10 +626,10 @@ export function CategoryPageView({
 
         {/* Flipkart-Style Two-Column Listing Layout */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-          {/* Desktop Sticky Filter Sidebar */}
+          {/* Desktop Sticky Scrollable Filter Sidebar */}
           <aside
             aria-label="Product filters"
-            className="hidden w-[264px] shrink-0 rounded-sm border border-[#EBDCD7] bg-[#FFFFFF] lg:sticky lg:top-[124px] lg:block"
+            className="hidden w-[264px] shrink-0 overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFFFFF] lg:sticky lg:top-[124px] lg:block lg:max-h-[calc(100vh-148px)]"
           >
             {renderFilterPanel()}
           </aside>
