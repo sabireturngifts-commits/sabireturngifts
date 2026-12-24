@@ -131,19 +131,20 @@ export function SupportPageView({
     setErrorMsg(null);
     setSubmitting(true);
     try {
-      const res = await api.createBulkInquiry({
-        customerName: customerName.trim(),
+      const res = await api.submitInquiry({
+        name: customerName.trim(),
         phone: phone.trim(),
-        email: email.trim() || undefined,
+        email: email.trim(),
         occasion,
-        quantity: Number(quantity) || 50,
-        budgetPerPiece,
+        categoryInterest: selectedCategories.join(", ") || "All Categories",
+        estimatedQuantity: Number(quantity) || 50,
         eventDate: eventDate || undefined,
-        city: city.trim() || undefined,
-        preferredCategories: selectedCategories,
-        notes: notes.trim() || undefined,
+        budgetPerGift: budgetPerPiece,
+        notes: [city.trim() ? `City: ${city.trim()}` : "", notes.trim()]
+          .filter(Boolean)
+          .join(" • "),
       });
-      setSubmittedRef(res.reference);
+      setSubmittedRef(res.inquiry.id);
       setNotes("");
     } catch (err) {
       setErrorMsg(
