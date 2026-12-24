@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, MessageCircle, Share2, ShoppingCart } from "lucide-react";
 import { motion } from "motion/react";
 import type { MainCategory, Product } from "@/types/catalog";
+import { PandaRopeButton } from "@/components/mascot/PandaRopeButton";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
 import { cn, formatINR, getMemberPrice } from "@/lib/utils";
@@ -304,16 +305,12 @@ export function PhotocoverSpotlightSection({
 
             {hasMore && (
               <div className="mt-9 flex justify-center">
-                <button
-                  type="button"
+                <PandaRopeButton
+                  label={`View More (${matchingProducts.length - MAX_HOME_CARDS}+)`}
                   onClick={() =>
                     onOpenCategoryPage(spotlightCat.slug, activeSub?.slug)
                   }
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#593C3B] bg-transparent px-7 py-2.5 text-xs font-semibold tracking-wider text-[#593C3B] uppercase transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]"
-                >
-                  View More ({matchingProducts.length - MAX_HOME_CARDS}+)
-                  <ArrowRight className="size-3.5" />
-                </button>
+                />
               </div>
             )}
           </>

@@ -16,6 +16,7 @@ import { Footer } from "@/components/Footer";
 import { GiftChatbot } from "@/components/GiftChatbot";
 import { GiftPreloader } from "@/components/GiftPreloader";
 import { Header } from "@/components/Header";
+import { PandaProvider } from "@/components/mascot/PandaMascot";
 import {
   BudgetAndComboSection,
   HomeReviewsAndDelivery,
@@ -452,7 +453,7 @@ export function App() {
     return (
       <>
         {showPreloader && (
-          <GiftPreloader durationMs={3000} onFinish={() => setShowPreloader(false)} />
+          <GiftPreloader durationMs={4200} onFinish={() => setShowPreloader(false)} />
         )}
         <div className="flex min-h-screen flex-col bg-[#FFF5F2]">
         {/* Instant Storefront Header Shell (no blocking splash screen) */}
@@ -556,9 +557,10 @@ export function App() {
             : "home";
 
   return (
+    <PandaProvider active={!showPreloader && !initialLoading}>
     <div className="flex min-h-screen flex-col bg-[#FFF5F2] text-[#332725]">
       {showPreloader && (
-        <GiftPreloader durationMs={3000} onFinish={() => setShowPreloader(false)} />
+        <GiftPreloader durationMs={4200} onFinish={() => setShowPreloader(false)} />
       )}
       <Header
         categories={homeData.categories}
@@ -828,6 +830,7 @@ export function App() {
         customer={customer}
       />
     </div>
+    </PandaProvider>
   );
 }
 

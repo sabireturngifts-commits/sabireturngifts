@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import type { MainCategory } from "@/types/catalog";
+import { PandaRopeButton } from "@/components/mascot/PandaRopeButton";
 import { ProductVisual } from "@/components/ProductVisual";
 import { cn } from "@/lib/utils";
 
@@ -119,14 +120,10 @@ export function CategoryDirectory({
 
         {hasMore && (
           <div className="mt-9 flex justify-center">
-            <button
-              type="button"
+            <PandaRopeButton
+              label={`View More Categories (${orderedCategories.length - MAX_HOME_CATEGORIES}+)`}
               onClick={() => onOpenCategoryPage("all")}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#593C3B] bg-transparent px-7 py-2.5 text-xs font-semibold tracking-wider text-[#593C3B] uppercase transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]"
-            >
-              View More Categories ({orderedCategories.length - MAX_HOME_CATEGORIES}+)
-              <ArrowRight className="size-3.5" />
-            </button>
+            />
           </div>
         )}
       </div>
