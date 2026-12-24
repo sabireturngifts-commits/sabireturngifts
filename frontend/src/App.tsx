@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, MessageCircle } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import type { Cart, CustomerUser, HomePayload, Product } from "@/types/catalog";
 import { api, setStoredCustomerToken } from "@/lib/api";
 import { getRuntimeEnv } from "@/lib/runtimeEnv";
+import { AboutPageView } from "@/components/AboutPageView";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
-import { BrandStorySection } from "@/components/BrandStorySection";
 import { BulkInquiryModal } from "@/components/BulkInquiryModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CategoryDirectory } from "@/components/CategoryDirectory";
-import { CategoryFeaturedSections } from "@/components/CategoryFeaturedSections";
 import { CategoryPageView } from "@/components/CategoryPageView";
 import { ComboBuilderModal } from "@/components/ComboBuilderModal";
+import { ComboBuilderStudio } from "@/components/ComboBuilderStudio";
 import { CustomerAuthModal } from "@/components/CustomerAuthModal";
 import { Footer } from "@/components/Footer";
 import { GiftChatbot } from "@/components/GiftChatbot";
@@ -18,9 +18,8 @@ import { GiftPreloader } from "@/components/GiftPreloader";
 import { Header } from "@/components/Header";
 import { HeroBannerCarousel } from "@/components/HeroBannerCarousel";
 import { PhotocoverSpotlightSection } from "@/components/PhotocoverSpotlightSection";
-import { ProductCatalogSection } from "@/components/ProductCatalogSection";
 import { ProductDetailView } from "@/components/ProductDetailView";
-import { ShopByBudgetAndGuides } from "@/components/ShopByBudgetAndGuides";
+import { SupportPageView } from "@/components/SupportPageView";
 import { VideoReelsSection } from "@/components/VideoReelsSection";
 import { WhatsAppModal } from "@/components/WhatsAppModal";
 import { Button } from "@/components/ui/button";
@@ -40,6 +39,9 @@ type RouteState =
   | { view: "home" }
   | { view: "category"; categorySlug: string; subcategorySlug?: string }
   | { view: "product"; productSlug: string }
+  | { view: "combo" }
+  | { view: "about" }
+  | { view: "support" }
   | { view: "admin" };
 
 function parseRouteFromLocation(): RouteState {
@@ -47,6 +49,15 @@ function parseRouteFromLocation(): RouteState {
   const path = window.location.pathname;
   if (path.startsWith("/admin") && APP_MODE !== "storefront") {
     return { view: "admin" };
+  }
+  if (path.startsWith("/build-a-combo")) {
+    return { view: "combo" };
+  }
+  if (path.startsWith("/about")) {
+    return { view: "about" };
+  }
+  if (path.startsWith("/support")) {
+    return { view: "support" };
   }
   if (path.startsWith("/category/")) {
     const slug = path.slice("/category/".length).split("/")[0] || "all";
@@ -78,7 +89,6 @@ export function App() {
   const [showPreloader, setShowPreloader] = useState<boolean>(
     () => APP_MODE !== "admin" && parseRouteFromLocation().view !== "admin"
   );
-  const [productsLoading, setProductsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [activeCategorySlug, setActiveCategorySlug] = useState<string>("all");
@@ -104,6 +114,13 @@ export function App() {
   const [quoteOccasionPrefill, setQuoteOccasionPrefill] = useState<string>("");
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [whatsappContext, setWhatsappContext] = useState<string | undefined>(undefined);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 320);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const loadInitialData = useCallback(async () => {
     setInitialLoading(true);
@@ -184,7 +201,6 @@ export function App() {
     let cancelled = false;
 
     const timer = setTimeout(async () => {
-      setProductsLoading(true);
       try {
         const res = await api.getProducts({
           category: activeCategorySlug,
@@ -206,9 +222,6 @@ export function App() {
       } catch {
         // Keep existing list on transient hiccup
       } finally {
-        if (!cancelled) {
-          setProductsLoading(false);
-        }
       }
     }, 150);
 
@@ -245,10 +258,16 @@ export function App() {
     pushPath("/", { view: "home" });
   };
 
-  const handleSelectCategoryInline = (categorySlug: string, subcategorySlug?: string) => {
-    setActiveCategorySlug(categorySlug);
-    setActiveSubcategorySlug(subcategorySlug);
-    setActiveOccasionSlug("all");
+  const handleOpenComboPage = () => {
+    pushPath("/build-a-combo", { view: "combo" });
+  };
+
+  const handleOpenAboutPage = () => {
+    pushPath("/about", { view: "about" });
+  };
+
+  const handleOpenSupportPage = () => {
+    pushPath("/support", { view: "support" });
   };
 
   const handleSelectOccasion = (occasionSlug: string) => {
@@ -267,17 +286,7 @@ export function App() {
       "above-1000": "Above Rs. 1,000",
     };
     setBudgetFilter({ key, label: labelMap[key], min, max });
-    setActiveCategorySlug("all");
-    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleClearFilters = () => {
-    setActiveCategorySlug("all");
-    setActiveSubcategorySlug(undefined);
-    setActiveOccasionSlug("all");
-    setBudgetFilter({ key: "all" });
-    setSearchQuery("");
-    setSortBy("featured");
+    handleOpenCategoryPage("all");
   };
 
   const handleToggleWishlist = (productId: string) => {
@@ -530,6 +539,17 @@ export function App() {
         .slice(0, 4)
     : [];
 
+  const activeNav =
+    route.view === "category"
+      ? "categories"
+      : route.view === "combo"
+        ? "combo"
+        : route.view === "about"
+          ? "about"
+          : route.view === "support"
+            ? "support"
+            : "home";
+
   return (
     <div className="flex min-h-screen flex-col bg-[#FFF5F2] text-[#332725]">
       {showPreloader && (
@@ -543,27 +563,25 @@ export function App() {
         customer={customer}
         memberDiscountPercent={homeData.config.memberDiscountPercent}
         searchQuery={searchQuery}
+        activeNav={activeNav}
         onSearchChange={(q) => {
           setSearchQuery(q);
-          if (route.view !== "home") handleGoHome();
-          if (q.trim().length > 0) {
-            setTimeout(() => {
-              document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-            }, 80);
+          if (q.trim().length > 0 && route.view !== "category") {
+            handleOpenCategoryPage("all");
           }
         }}
         onGoHome={handleGoHome}
         onSelectCategory={handleOpenCategoryPage}
+        onOpenComboPage={handleOpenComboPage}
+        onOpenAboutPage={handleOpenAboutPage}
+        onOpenSupportPage={handleOpenSupportPage}
         onNavigateTarget={handleNavigateTarget}
         onOpenCart={() => setCartOpen(true)}
         onOpenWishlist={() => {
           if (wishlistIds.length === 0) {
             setAuthModalOpen(true);
           } else {
-            if (route.view !== "home") handleGoHome();
-            setTimeout(() => {
-              document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-            }, 80);
+            handleOpenCategoryPage("all");
           }
         }}
         onOpenSignIn={() => setAuthModalOpen(true)}
@@ -572,8 +590,6 @@ export function App() {
           setCustomer(null);
         }}
         onOpenWhatsApp={handleOpenWhatsApp}
-        onOpenBulkQuote={handleOpenBulkQuote}
-        onOpenComboBuilder={() => setComboModalOpen(true)}
       />
 
       <main className="flex-1">
@@ -596,6 +612,48 @@ export function App() {
             onToggleWishlist={handleToggleWishlist}
             onOpenWhatsApp={handleOpenWhatsApp}
             onRequireAuth={requireCustomerAuth}
+          />
+        ) : route.view === "combo" ? (
+          <div className="bg-[#FFF5F2] py-8 sm:py-12">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="rounded-sm border border-[#EBDCD7] bg-[#FFFFFF] p-5 sm:p-8">
+                <div className="mb-6 border-b border-[#EBDCD7] pb-4">
+                  <p className="text-[11px] font-semibold tracking-[0.2em] text-[#593C3B] uppercase">
+                    Interactive Gift Studio
+                  </p>
+                  <h1 className="mt-1.5 font-heading text-2xl font-medium text-[#332725] sm:text-4xl">
+                    Build a Custom Combo Box
+                  </h1>
+                  <p className="mt-1 text-xs text-[#6F5A56] sm:text-sm">
+                    Pick items to pack into your gift box and send the curated combo directly on WhatsApp.
+                  </p>
+                </div>
+                <ComboBuilderStudio
+                  comboPresets={homeData.comboPresets ?? []}
+                  customer={customer}
+                  active
+                  onRequireAuth={requireCustomerAuth}
+                />
+              </div>
+            </div>
+          </div>
+        ) : route.view === "about" ? (
+          <AboutPageView
+            storeInfo={homeData.storeInfo}
+            testimonials={homeData.testimonials}
+            onBackHome={handleGoHome}
+            onBrowseCategories={() => handleOpenCategoryPage("all")}
+            onOpenSupport={handleOpenSupportPage}
+          />
+        ) : route.view === "support" ? (
+          <SupportPageView
+            storeInfo={homeData.storeInfo}
+            categories={homeData.categories}
+            customer={customer}
+            memberDiscountPercent={homeData.config.memberDiscountPercent}
+            onBackHome={handleGoHome}
+            onSelectCategory={handleOpenCategoryPage}
+            onOpenWhatsApp={handleOpenWhatsApp}
           />
         ) : route.view === "product" && activeProductObj ? (
           <ProductDetailView
@@ -626,12 +684,7 @@ export function App() {
               onOpenSignIn={() => setAuthModalOpen(true)}
             />
 
-            <CategoryDirectory
-              categories={homeData.categories}
-              activeCategorySlug={activeCategorySlug}
-              onOpenCategoryPage={handleOpenCategoryPage}
-            />
-
+            {/* First section right below banner: Photocover (MAX 4 cards + View More) */}
             <PhotocoverSpotlightSection
               categories={homeData.categories}
               products={homeData.featuredProducts}
@@ -642,58 +695,20 @@ export function App() {
               onOpenWhatsApp={handleOpenWhatsApp}
             />
 
-            <CategoryFeaturedSections
+            {/* Second section: Shop by Category (MAX 4 cards + View More) */}
+            <CategoryDirectory
               categories={homeData.categories}
-              allFeaturedProducts={homeData.featuredProducts}
-              wishlistIds={wishlistIds}
-              memberDiscountPercent={homeData.config.memberDiscountPercent}
+              activeCategorySlug={activeCategorySlug}
               onOpenCategoryPage={handleOpenCategoryPage}
-              onOpenProduct={handleOpenProductPage}
-              onAddToCart={handleAddToCart}
-              onToggleWishlist={handleToggleWishlist}
-              onOpenWhatsApp={handleOpenWhatsApp}
             />
 
-            <ShopByBudgetAndGuides
-              activeBudgetRange={budgetFilter.key}
-              onSelectBudget={handleSelectBudget}
-              onOpenWhatsApp={handleOpenWhatsApp}
-              onOpenBulkQuote={handleOpenBulkQuote}
-              onOpenComboBuilder={() => setComboModalOpen(true)}
-              onSelectCategory={handleOpenCategoryPage}
-            />
-
+            {/* Studio Reels */}
             <VideoReelsSection
               videos={homeData.videos}
               products={homeData.featuredProducts}
               onOpenProduct={handleOpenProductPage}
               onSelectCategory={handleOpenCategoryPage}
               onOpenWhatsApp={handleOpenWhatsApp}
-            />
-
-            <ProductCatalogSection
-              products={products}
-              categories={homeData.categories}
-              isLoading={productsLoading}
-              activeCategorySlug={activeCategorySlug}
-              activeBudgetLabel={budgetFilter.label}
-              searchQuery={searchQuery}
-              sortBy={sortBy}
-              wishlistIds={wishlistIds}
-              memberDiscountPercent={homeData.config.memberDiscountPercent}
-              onCategoryChange={(slug) => handleSelectCategoryInline(slug)}
-              onSortChange={setSortBy}
-              onClearFilters={handleClearFilters}
-              onOpenProduct={handleOpenProductPage}
-              onOpenCategoryPage={handleOpenCategoryPage}
-              onAddToCart={handleAddToCart}
-              onToggleWishlist={handleToggleWishlist}
-              onOpenWhatsApp={handleOpenWhatsApp}
-            />
-
-            <BrandStorySection
-              storeInfo={homeData.storeInfo}
-              testimonials={homeData.testimonials}
             />
           </>
         )}
@@ -709,32 +724,26 @@ export function App() {
         }
       />
 
-      {/* Floating Scroll Top, Gift Concierge Chatbot & WhatsApp Quick Button */}
+      {/* Unified Floating Support: Scroll-to-Top (on scroll) + Single Chat & WhatsApp Button */}
       <div className="fixed right-4 bottom-5 z-30 flex flex-col items-end gap-2.5 sm:right-5">
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="Scroll to top"
-          className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#593C3B]/30 bg-[#FFFFFF] text-[#332725] shadow-md transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]"
-        >
-          <ArrowUp className="size-4" />
-        </button>
+        {showScrollTop && (
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Scroll to top"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#DEC9C2] bg-[#FFFFFF] text-[#332725] shadow-md transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]"
+          >
+            <ArrowUp className="size-4" />
+          </button>
+        )}
         <GiftChatbot
           memberDiscountPercent={homeData.config.memberDiscountPercent}
           onOpenCategoryPage={handleOpenCategoryPage}
           onSelectBudget={handleSelectBudget}
-          onOpenComboBuilder={() => setComboModalOpen(true)}
-          onOpenBulkQuote={handleOpenBulkQuote}
+          onOpenComboBuilder={handleOpenComboPage}
+          onOpenSupportPage={handleOpenSupportPage}
           onOpenWhatsApp={handleOpenWhatsApp}
         />
-        <button
-          type="button"
-          onClick={() => handleOpenWhatsApp("Quick Return Gift Chat")}
-          aria-label="WhatsApp Sabi Return Gifts 9363438753"
-          className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-[#1FA855] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#178E46]"
-        >
-          <MessageCircle className="size-5" />
-        </button>
       </div>
 
       <CartDrawer

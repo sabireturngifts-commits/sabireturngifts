@@ -31,17 +31,19 @@ interface HeaderProps {
   customer: CustomerUser | null;
   memberDiscountPercent?: number;
   searchQuery: string;
+  activeNav?: "home" | "categories" | "combo" | "about" | "support";
   onSearchChange: (q: string) => void;
   onGoHome: () => void;
   onSelectCategory: (categorySlug: string, subcategorySlug?: string) => void;
+  onOpenComboPage: () => void;
+  onOpenAboutPage: () => void;
+  onOpenSupportPage: () => void;
   onNavigateTarget: (target: string) => void;
   onOpenCart: () => void;
   onOpenWishlist: () => void;
   onOpenSignIn: () => void;
   onSignOutCustomer: () => void;
   onOpenWhatsApp: (productTitle?: string) => void;
-  onOpenBulkQuote: (prefillOccasion?: string) => void;
-  onOpenComboBuilder?: () => void;
 }
 
 export function Header({
@@ -52,17 +54,19 @@ export function Header({
   customer,
   memberDiscountPercent = 5,
   searchQuery,
+  activeNav = "home",
   onSearchChange,
   onGoHome,
   onSelectCategory,
+  onOpenComboPage,
+  onOpenAboutPage,
+  onOpenSupportPage,
   onNavigateTarget,
   onOpenCart,
   onOpenWishlist,
   onOpenSignIn,
   onSignOutCustomer,
   onOpenWhatsApp,
-  onOpenBulkQuote,
-  onOpenComboBuilder,
 }: HeaderProps) {
   const [megaOpen, setMegaOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -167,39 +171,24 @@ export function Header({
                   <div className="space-y-1 border-b border-[#EBDCD7] pb-4 text-sm font-medium text-[#332725]">
                     <button
                       type="button"
-                      onClick={() => {
-                        onGoHome();
-                        setMobileMenuOpen(false);
-                      }}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
-                    >
-                      Home
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => handleCategoryClick("all")}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
+                      className={cn(
+                        "block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]",
+                        activeNav === "categories" && "bg-[#F9ECE8] font-semibold text-[#593C3B]"
+                      )}
                     >
-                      All Collections
+                      Categories
                     </button>
                     <button
                       type="button"
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        onNavigateTarget("#choco-photocover");
+                        onOpenComboPage();
                       }}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
-                    >
-                      Choco Photocover
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        if (onOpenComboBuilder) onOpenComboBuilder();
-                        else handleCategoryClick("combo-sets");
-                      }}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
+                      className={cn(
+                        "block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]",
+                        activeNav === "combo" && "bg-[#F9ECE8] font-semibold text-[#593C3B]"
+                      )}
                     >
                       Build a Combo
                     </button>
@@ -207,11 +196,27 @@ export function Header({
                       type="button"
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        onOpenBulkQuote();
+                        onOpenAboutPage();
                       }}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
+                      className={cn(
+                        "block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]",
+                        activeNav === "about" && "bg-[#F9ECE8] font-semibold text-[#593C3B]"
+                      )}
                     >
-                      Bulk Orders &amp; Contact
+                      About
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onOpenSupportPage();
+                      }}
+                      className={cn(
+                        "block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]",
+                        activeNav === "support" && "bg-[#F9ECE8] font-semibold text-[#593C3B]"
+                      )}
+                    >
+                      Support
                     </button>
                   </div>
 
@@ -257,10 +262,10 @@ export function Header({
             </button>
           </div>
 
-          {/* Center: Spacious Editorial Primary Navigation (Desktop) */}
+          {/* Center: Clean 4-Item Primary Navigation (Desktop) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-7 text-[13px] font-medium text-[#332725] lg:flex"
+            className="hidden items-center gap-8 text-[13px] font-medium text-[#332725] lg:flex"
           >
             <div
               className="relative"
@@ -270,9 +275,14 @@ export function Header({
               <button
                 type="button"
                 onClick={() => handleCategoryClick("all")}
-                className="inline-flex cursor-pointer items-center gap-1 py-2 transition-colors hover:text-[#593C3B]"
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-1 border-b-2 py-2 transition-colors hover:text-[#593C3B]",
+                  activeNav === "categories"
+                    ? "border-[#593C3B] font-semibold text-[#593C3B]"
+                    : "border-transparent"
+                )}
               >
-                Shop All
+                Categories
                 <ChevronDown className={cn("size-3.5 transition-transform", megaOpen && "rotate-180")} />
               </button>
 
@@ -361,37 +371,41 @@ export function Header({
 
             <button
               type="button"
-              onClick={() => onNavigateTarget("#choco-photocover")}
-              className="cursor-pointer py-2 transition-colors hover:text-[#593C3B]"
-            >
-              Photocover
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenComboBuilder) onOpenComboBuilder();
-                else handleCategoryClick("combo-sets");
-              }}
-              className="cursor-pointer py-2 transition-colors hover:text-[#593C3B]"
+              onClick={onOpenComboPage}
+              className={cn(
+                "cursor-pointer border-b-2 py-2 transition-colors hover:text-[#593C3B]",
+                activeNav === "combo"
+                  ? "border-[#593C3B] font-semibold text-[#593C3B]"
+                  : "border-transparent"
+              )}
             >
               Build a Combo
             </button>
 
             <button
               type="button"
-              onClick={() => onNavigateTarget("#guides")}
-              className="cursor-pointer py-2 transition-colors hover:text-[#593C3B]"
+              onClick={onOpenAboutPage}
+              className={cn(
+                "cursor-pointer border-b-2 py-2 transition-colors hover:text-[#593C3B]",
+                activeNav === "about"
+                  ? "border-[#593C3B] font-semibold text-[#593C3B]"
+                  : "border-transparent"
+              )}
             >
-              How It Works
+              About
             </button>
 
             <button
               type="button"
-              onClick={() => onOpenBulkQuote()}
-              className="cursor-pointer py-2 transition-colors hover:text-[#593C3B]"
+              onClick={onOpenSupportPage}
+              className={cn(
+                "cursor-pointer border-b-2 py-2 transition-colors hover:text-[#593C3B]",
+                activeNav === "support"
+                  ? "border-[#593C3B] font-semibold text-[#593C3B]"
+                  : "border-transparent"
+              )}
             >
-              Bulk Orders
+              Support
             </button>
           </nav>
 
@@ -457,17 +471,6 @@ export function Header({
                 </span>
               )}
             </button>
-
-            <Button
-              type="button"
-              variant="whatsapp"
-              size="sm"
-              onClick={() => onOpenWhatsApp()}
-              className="hidden h-8.5 px-3 text-xs xl:inline-flex"
-            >
-              <MessageCircle className="size-3.5" />
-              Enquire
-            </Button>
           </div>
         </div>
 

@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
-  Gift,
   MessageCircle,
   RotateCcw,
   X,
@@ -15,7 +14,7 @@ interface GiftChatbotProps {
   onOpenCategoryPage: (slug: string) => void;
   onSelectBudget: (key: string, min?: number, max?: number) => void;
   onOpenComboBuilder: () => void;
-  onOpenBulkQuote: (occasion?: string) => void;
+  onOpenSupportPage: () => void;
   onOpenWhatsApp: (context?: string) => void;
 }
 
@@ -26,7 +25,7 @@ interface TreeOption {
     | { type: "category"; slug: string }
     | { type: "budget"; key: string; min?: number; max?: number }
     | { type: "combo" }
-    | { type: "quote"; occasion?: string }
+    | { type: "support" }
     | { type: "whatsapp"; context: string };
 }
 
@@ -48,7 +47,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     root: {
       id: "root",
       message:
-        "Welcome to Sabi Return Gifts. I'm your Gift Concierge — how can I help you plan your celebration today?",
+        "Welcome to Sabi Return Gifts. Choose a quick topic below or connect directly on WhatsApp above.",
       options: [
         { label: "Find Gifts by Occasion", nextNodeId: "occasion" },
         { label: "Choco Photocover Pricing", nextNodeId: "photocover" },
@@ -71,28 +70,20 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     occ_wedding: {
       id: "occ_wedding",
       message:
-        "For Weddings & Muhurthams, couples love our Customised Photocover Chocolates, Silk Potli Bags, Brass Tamboolam Sets, and Engraved Keepsakes. We include free name & date design proofs.",
+        "For Weddings & Muhurthams, couples love our Customised Photocover Chocolates, Silk Potli Bags, Brass Tamboolam Sets, and Engraved Keepsakes with free name & date design proofs.",
       options: [
         { label: "Browse Gift Categories", action: { type: "category", slug: "all" } },
-        { label: "Request Wedding Bulk Quote", action: { type: "quote", occasion: "Wedding Return Gifts" } },
-        {
-          label: "Chat on WhatsApp",
-          action: { type: "whatsapp", context: "Wedding / Muhurtham Return Gifts" },
-        },
-        { label: "Build Custom Combo", action: { type: "combo" } },
+        { label: "Open Bulk Support Form", action: { type: "support" } },
+        { label: "Chat on WhatsApp", action: { type: "whatsapp", context: "Wedding / Muhurtham Return Gifts" } },
       ],
     },
     occ_baby: {
       id: "occ_baby",
       message:
-        "For Seemantham & Baby Showers, our top picks are Baby Photo Cover Chocolates, Velvet Potlis, Brass Kumkum Holders, and Personalised Magnets with custom prints.",
+        "For Seemantham & Baby Showers, our top picks are Baby Photo Cover Chocolates, Velvet Potlis, Brass Kumkum Holders, and Personalised Magnets.",
       options: [
         { label: "Browse Gift Categories", action: { type: "category", slug: "all" } },
-        { label: "Request Seemantham Quote", action: { type: "quote", occasion: "Seemantham / Baby Shower" } },
-        {
-          label: "Chat on WhatsApp",
-          action: { type: "whatsapp", context: "Seemantham / Baby Shower Return Gifts" },
-        },
+        { label: "Chat on WhatsApp", action: { type: "whatsapp", context: "Seemantham / Baby Shower Return Gifts" } },
       ],
     },
     occ_birthday: {
@@ -100,38 +91,28 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
       message:
         "For 1st Birthdays & Kids Events, parents love Photo Cover Dairy Milk / KitKat Bars, 7-in-1 Stationery Kits, and Custom Kids Combo Boxes.",
       options: [
-        { label: "Explore Photocover & Gifts", action: { type: "category", slug: "all" } },
+        { label: "Explore Categories", action: { type: "category", slug: "all" } },
         { label: "Build Kids Combo Box", action: { type: "combo" } },
-        {
-          label: "WhatsApp Birthday Quote",
-          action: { type: "whatsapp", context: "Birthday / Kids Return Gifts" },
-        },
+        { label: "WhatsApp Birthday Quote", action: { type: "whatsapp", context: "Birthday / Kids Return Gifts" } },
       ],
     },
     occ_housewarming: {
       id: "occ_housewarming",
       message:
-        "For Housewarmings & Festivals, our stainless steel utility sets, brass diyas, pooja favours, and custom thank-you photo chocolates are perennial favourites.",
+        "For Housewarmings & Festivals, stainless steel utility sets, brass diyas, pooja favours, and custom thank-you photo chocolates are perennial favourites.",
       options: [
         { label: "Browse All Collections", action: { type: "category", slug: "all" } },
-        { label: "Get Bulk Quote", action: { type: "quote", occasion: "Housewarming / Pooja" } },
-        {
-          label: "Chat on WhatsApp",
-          action: { type: "whatsapp", context: "Housewarming / Festival Return Gifts" },
-        },
+        { label: "Chat on WhatsApp", action: { type: "whatsapp", context: "Housewarming / Festival Return Gifts" } },
       ],
     },
     occ_corporate: {
       id: "occ_corporate",
       message:
-        "For Corporate Events & Dealer Meets, we offer branded logo chocolates, curated gift hampers, custom pens/notebooks, and GST billing for bulk orders.",
+        "For Corporate Events & Dealer Meets, we offer branded logo chocolates, curated gift hampers, custom stationery, and GST billing.",
       options: [
-        { label: "Request Corporate Quote", action: { type: "quote", occasion: "Corporate / Dealer Meet" } },
+        { label: "Open Bulk Support Form", action: { type: "support" } },
         { label: "Build Custom Hamper", action: { type: "combo" } },
-        {
-          label: "WhatsApp Corporate Team",
-          action: { type: "whatsapp", context: "Corporate / Branded Bulk Gifting" },
-        },
+        { label: "WhatsApp Corporate Team", action: { type: "whatsapp", context: "Corporate / Branded Bulk Gifting" } },
       ],
     },
     photocover: {
@@ -151,11 +132,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
         "Every Photocover order includes a digital artwork proof sent to your WhatsApp for approval before printing, with pan-India protective packaging.",
       options: [
         { label: "View Photocover Collection", action: { type: "category", slug: "all" } },
-        {
-          label: "Order Photocover on WhatsApp",
-          action: { type: "whatsapp", context: "Choco Photocover Chocolate Bars Order" },
-        },
-        { label: "Request Bulk Pricing", action: { type: "quote", occasion: "Choco Photocover Bulk Order" } },
+        { label: "Order on WhatsApp", action: { type: "whatsapp", context: "Choco Photocover Chocolate Bars Order" } },
       ],
     },
     budget: {
@@ -184,11 +161,8 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
       message:
         "We dispatch across India within 2–4 business days after design approval, carefully packed so every gift arrives event-ready.",
       options: [
-        { label: "Confirm Delivery for My Date", action: { type: "quote", occasion: "Delivery Date Check" } },
-        {
-          label: "Ask on WhatsApp",
-          action: { type: "whatsapp", context: "Pan-India Delivery Timeline Inquiry" },
-        },
+        { label: "Confirm Delivery on WhatsApp", action: { type: "whatsapp", context: "Pan-India Delivery Timeline Inquiry" } },
+        { label: "Visit Support Page", action: { type: "support" } },
       ],
     },
     info_moq: {
@@ -196,11 +170,8 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
       message:
         "Most customised return gifts start from 10–25 pieces (and larger chocolate bars from fewer pcs). Ordering 50+ or 200+ unlocks wholesale slab rates.",
       options: [
-        { label: "Get Wholesale Slab Quote", action: { type: "quote", occasion: "Wholesale Bulk Order" } },
-        {
-          label: "Ask on WhatsApp",
-          action: { type: "whatsapp", context: "MOQ & Wholesale Rates Inquiry" },
-        },
+        { label: "Request Wholesale Quote", action: { type: "support" } },
+        { label: "Ask on WhatsApp", action: { type: "whatsapp", context: "MOQ & Wholesale Rates Inquiry" } },
       ],
     },
     info_photo: {
@@ -208,16 +179,13 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
       message:
         "1. Pick your gift or chocolate bar\n2. Share photo, name & date on WhatsApp\n3. Approve your digital proof\n4. We print, pack & dispatch across India.",
       options: [
-        {
-          label: "Start Custom Design on WhatsApp",
-          action: { type: "whatsapp", context: "Custom Photo Wrapper Design Proof" },
-        },
+        { label: "Start Design on WhatsApp", action: { type: "whatsapp", context: "Custom Photo Wrapper Design Proof" } },
         { label: "Build a Combo Box", action: { type: "combo" } },
       ],
     },
     info_member: {
       id: "info_member",
-      message: `Sign in with Google or Email to automatically save ${memberDiscountPercent}% on every order, sync your cart across devices, and track quotes under your account.`,
+      message: `Sign in with Google or Email to automatically save ${memberDiscountPercent}% on every order, sync your cart across devices, and track quotes.`,
       options: [
         { label: "Browse All Gifts", action: { type: "category", slug: "all" } },
         { label: "Chat on WhatsApp", action: { type: "whatsapp", context: "Member Offer Inquiry" } },
@@ -231,7 +199,7 @@ export function GiftChatbot({
   onOpenCategoryPage,
   onSelectBudget,
   onOpenComboBuilder,
-  onOpenBulkQuote,
+  onOpenSupportPage,
   onOpenWhatsApp,
 }: GiftChatbotProps) {
   const tree = buildDecisionTree(memberDiscountPercent);
@@ -268,7 +236,7 @@ export function GiftChatbot({
         },
       ]);
       setTyping(false);
-    }, 280);
+    }, 260);
   };
 
   const handleSelectOption = (option: TreeOption) => {
@@ -278,31 +246,14 @@ export function GiftChatbot({
     ]);
 
     if (option.action) {
-      if (option.action.type === "category") {
-        setOpen(false);
-        onOpenCategoryPage(option.action.slug);
-        return;
-      }
-      if (option.action.type === "budget") {
-        setOpen(false);
+      setOpen(false);
+      if (option.action.type === "category") onOpenCategoryPage(option.action.slug);
+      else if (option.action.type === "budget")
         onSelectBudget(option.action.key, option.action.min, option.action.max);
-        return;
-      }
-      if (option.action.type === "combo") {
-        setOpen(false);
-        onOpenComboBuilder();
-        return;
-      }
-      if (option.action.type === "quote") {
-        setOpen(false);
-        onOpenBulkQuote(option.action.occasion);
-        return;
-      }
-      if (option.action.type === "whatsapp") {
-        setOpen(false);
-        onOpenWhatsApp(option.action.context);
-        return;
-      }
+      else if (option.action.type === "combo") onOpenComboBuilder();
+      else if (option.action.type === "support") onOpenSupportPage();
+      else if (option.action.type === "whatsapp") onOpenWhatsApp(option.action.context);
+      return;
     }
 
     if (option.nextNodeId) {
@@ -336,27 +287,22 @@ export function GiftChatbot({
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed right-4 bottom-22 z-50 flex h-[490px] max-h-[72vh] w-[352px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-md border border-[#DEC9C2] bg-[#FFFFFF] text-[#332725] shadow-xl sm:right-5"
+            exit={{ opacity: 0, y: 14, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="fixed right-4 bottom-20 z-50 flex h-[520px] max-h-[76vh] w-[356px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-md border border-[#DEC9C2] bg-[#FFFFFF] text-[#332725] shadow-2xl sm:right-5"
             role="dialog"
-            aria-label="Sabi Return Gifts Concierge Chatbot"
+            aria-label="Sabi Return Gifts Concierge and WhatsApp"
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-[#593C3B] px-4 py-3 text-[#FFF5F2]">
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-full bg-[#D9A69C]/20 text-[#FFF5F2]">
-                  <Gift className="size-4" />
+              <div>
+                <div className="font-heading text-sm font-medium leading-tight">
+                  Chat &amp; WhatsApp Help
                 </div>
-                <div>
-                  <div className="font-heading text-sm font-medium leading-tight">
-                    Gift Concierge
-                  </div>
-                  <div className="text-[10px] text-[#D9A69C]">
-                    Guided Return Gift Assistant
-                  </div>
+                <div className="text-[10px] text-[#D9A69C]">
+                  Guided assistant · Direct team support
                 </div>
               </div>
 
@@ -373,7 +319,7 @@ export function GiftChatbot({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Close Gift Concierge"
+                  aria-label="Close chat"
                   className="cursor-pointer rounded p-1.5 text-[#D9A69C] transition-colors hover:bg-[#432C2B] hover:text-[#FFFFFF]"
                 >
                   <X className="size-4" />
@@ -381,7 +327,32 @@ export function GiftChatbot({
               </div>
             </div>
 
-            {/* Messages Thread */}
+            {/* Direct WhatsApp Quick-Connect Strip */}
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onOpenWhatsApp("Quick Return Gift Chat");
+              }}
+              className="flex cursor-pointer items-center justify-between border-b border-[#EBDCD7] bg-[#F3FAF6] px-4 py-2.5 text-left transition-colors hover:bg-[#E7F5EE]"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-7 items-center justify-center rounded-full bg-[#1A8744] text-white">
+                  <MessageCircle className="size-3.5" />
+                </span>
+                <div>
+                  <div className="text-xs font-semibold text-[#185B32]">
+                    Chat directly on WhatsApp
+                  </div>
+                  <div className="text-[10px] text-[#3B6E4E]">
+                    +91 93634 38753 · Fast studio reply
+                  </div>
+                </div>
+              </div>
+              <ArrowRight className="size-3.5 text-[#185B32]" />
+            </button>
+
+            {/* Decision-Tree Conversation */}
             <div className="flex-1 space-y-3 overflow-y-auto bg-[#FFF5F2] px-4 py-4">
               {entries.map((entry, idx) => {
                 const isLatestBot =
@@ -460,30 +431,44 @@ export function GiftChatbot({
                 type="button"
                 onClick={() => {
                   setOpen(false);
-                  onOpenWhatsApp("Gift Concierge Direct Inquiry");
+                  onOpenSupportPage();
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-[#593C3B] px-3 py-1.5 text-[11px] font-medium text-[#FFF5F2] transition-colors hover:bg-[#432C2B]"
+                className="cursor-pointer text-[11px] font-semibold text-[#593C3B] underline underline-offset-2 hover:opacity-75"
               >
-                <MessageCircle className="size-3" />
-                WhatsApp Support
+                Full Support Desk
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Clean Launcher Button */}
-      <button
+      {/* Single Unified Floating Launcher (Chatbot + WhatsApp) */}
+      <motion.button
         type="button"
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
         onClick={() => setOpen((prev) => !prev)}
-        aria-label="Open Gift Concierge Chatbot"
+        aria-label="Open Chat & WhatsApp Support"
         className={cn(
-          "flex size-12 cursor-pointer items-center justify-center rounded-full border border-[#593C3B] bg-[#FFFFFF] text-[#593C3B] shadow-md transition-all hover:bg-[#593C3B] hover:text-[#FFF5F2]",
-          open && "bg-[#593C3B] text-[#FFF5F2]"
+          "relative flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#593C3B] px-4 text-[#FFF5F2] shadow-lg transition-colors hover:bg-[#432C2B]",
+          open && "w-12 justify-center px-0"
         )}
       >
-        {open ? <X className="size-5" /> : <Gift className="size-5" />}
-      </button>
+        {!open && (
+          <span className="absolute -top-0.5 -right-0.5 flex size-3">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1A8744] opacity-75" />
+            <span className="relative inline-flex size-3 rounded-full border-2 border-[#FFF5F2] bg-[#1A8744]" />
+          </span>
+        )}
+        {open ? (
+          <X className="size-5" />
+        ) : (
+          <>
+            <MessageCircle className="size-4.5" />
+            <span className="text-xs font-medium tracking-wide">Chat</span>
+          </>
+        )}
+      </motion.button>
     </>
   );
 }

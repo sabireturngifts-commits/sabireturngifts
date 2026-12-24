@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
-import type { MainCategory, Product } from "@/types/catalog";
+import { motion } from "motion/react";
+import type { MainCategory } from "@/types/catalog";
 import { ProductVisual } from "@/components/ProductVisual";
 import { cn } from "@/lib/utils";
 
@@ -9,21 +10,7 @@ interface CategoryDirectoryProps {
   onOpenCategoryPage: (categorySlug: string) => void;
 }
 
-const VISUAL_MAP: Record<string, Product["visualType"]> = {
-  "chocolates-sweets": "photocover-chocolate",
-  "personalised-gifts": "photo-frame",
-  "kids-return-gifts": "kids-kit",
-  "stationery-gifts": "stationery-set",
-  "bags-and-pouches": "potli-bag",
-  "kitchen-and-household-gifts": "steel-gift",
-  "traditional-and-religious-gifts": "tamboolam-set",
-  "resin-and-handmade-gifts": "resin-frame",
-  "jewellery-and-accessories": "jewellery-box",
-  "premium-gift-hampers": "gift-hamper",
-  "combo-sets": "combo-set",
-  "gift-packaging": "gift-packaging",
-  "shop-by-occasion": "brass-diya",
-};
+const MAX_HOME_CATEGORIES = 4;
 
 export function CategoryDirectory({
   categories,
@@ -34,8 +21,9 @@ export function CategoryDirectory({
     (a, b) => a.displayOrder - b.displayOrder
   );
 
-  // Single compact lookbook row of 4 categories on Home page
-  const visibleCategories = orderedCategories.slice(0, 4);
+  // Strictly MAX 4 category cards on Home page
+  const visibleCategories = orderedCategories.slice(0, MAX_HOME_CATEGORIES);
+  const hasMore = orderedCategories.length > MAX_HOME_CATEGORIES;
 
   return (
     <section
@@ -44,7 +32,13 @@ export function CategoryDirectory({
       aria-labelledby="categories-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 border-b border-[#DEC9C2] pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.4 }}
+          className="flex flex-col gap-3 border-b border-[#DEC9C2] pb-5 sm:flex-row sm:items-end sm:justify-between"
+        >
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#593C3B]">
               Collections
@@ -67,16 +61,20 @@ export function CategoryDirectory({
               <ArrowRight className="size-3.5" />
             </button>
           )}
-        </div>
+        </motion.div>
 
         {/* Borderless 4-column editorial lookbook row */}
         <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {visibleCategories.map((cat, idx) => {
             const isActive = activeCategorySlug === cat.slug;
             return (
-              <button
+              <motion.button
                 key={cat.slug}
                 type="button"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: "some" }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
                 onClick={() => onOpenCategoryPage(cat.slug)}
                 className="group flex cursor-pointer flex-col text-left focus:outline-none"
               >
@@ -89,7 +87,6 @@ export function CategoryDirectory({
                   )}
                 >
                   <ProductVisual
-                    visualType={VISUAL_MAP[cat.slug] ?? "combo-set"}
                     imageUrl={cat.imageUrl}
                     alt={cat.name}
                     className="aspect-[4/3] rounded-none border-0 bg-[#F9ECE8]"
@@ -109,19 +106,19 @@ export function CategoryDirectory({
                   <span>{cat.subcategoryCount} styles</span>
                   <ArrowRight className="size-3.5 text-[#593C3B] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
-        {orderedCategories.length > 4 && (
-          <div className="mt-8 flex justify-center sm:hidden">
+        {hasMore && (
+          <div className="mt-9 flex justify-center">
             <button
               type="button"
               onClick={() => onOpenCategoryPage("all")}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm border border-[#593C3B] bg-transparent px-6 py-2.5 text-xs font-semibold text-[#593C3B] transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#593C3B] bg-transparent px-7 py-2.5 text-xs font-semibold tracking-wider text-[#593C3B] uppercase transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]"
             >
-              View All Gift Categories
+              View More Categories ({orderedCategories.length - MAX_HOME_CATEGORIES}+)
               <ArrowRight className="size-3.5" />
             </button>
           </div>
