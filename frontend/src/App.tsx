@@ -76,10 +76,31 @@ function parseRouteFromLocation(): RouteState {
   return { view: "home" };
 }
 
+const HOME_CACHE_KEY = "sabi_home_cache_v1";
+
+function readCachedHome(): HomePayload | null {
+  try {
+    const raw = localStorage.getItem(HOME_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as HomePayload;
+    if (parsed && Array.isArray(parsed.categories) && Array.isArray(parsed.featuredProducts)) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function App() {
   const [route, setRoute] = useState<RouteState>(parseRouteFromLocation);
-  const [homeData, setHomeData] = useState<HomePayload | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [homeData, setHomeData] = useState<HomePayload | null>(() =>
+    APP_MODE === "admin" ? null : readCachedHome()
+  );
+  const [products, setProducts] = useState<Product[]>(() => {
+    if (APP_MODE === "admin") return [];
+    return readCachedHome()?.featuredProducts ?? [];
+  });
   const [cart, setCart] = useState<Cart | null>(null);
   const [customer, setCustomer] = useState<CustomerUser | null>(null);
   const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
@@ -91,7 +112,9 @@ export function App() {
     }
   });
 
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState<boolean>(
+    () => APP_MODE !== "admin" && !readCachedHome()
+  );
   const [showPreloader, setShowPreloader] = useState<boolean>(
     () => APP_MODE !== "admin" && parseRouteFromLocation().view !== "admin"
   );
@@ -129,7 +152,8 @@ export function App() {
   }, []);
 
   const loadInitialData = useCallback(async () => {
-    setInitialLoading(true);
+    const hasCache = Boolean(readCachedHome());
+    if (!hasCache) setInitialLoading(true);
     setLoadError(null);
     try {
       const [homeRes, cartRes, meRes] = await Promise.all([
@@ -141,10 +165,17 @@ export function App() {
       setProducts(homeRes.featuredProducts);
       setCart(cartRes.cart);
       setCustomer(meRes);
+      try {
+        localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(homeRes));
+      } catch {
+        // Ignore storage quota errors
+      }
     } catch (err) {
-      setLoadError(
-        err instanceof Error ? err.message : "Unable to load store catalog from backend."
-      );
+      if (!hasCache) {
+        setLoadError(
+          err instanceof Error ? err.message : "Unable to load store catalog from backend."
+        );
+      }
     } finally {
       setInitialLoading(false);
     }
@@ -449,55 +480,30 @@ export function App() {
     return <AdminDashboard onBackToStorefront={handleBackToStorefront} />;
   }
 
-  if (initialLoading) {
+  if (initialLoading && !homeData) {
     return (
       <>
         {showPreloader && (
-          <GiftPreloader durationMs={4200} onFinish={() => setShowPreloader(false)} />
+          <GiftPreloader
+            durationMs={4000}
+            isDataReady={false}
+            onFinish={() => setShowPreloader(false)}
+          />
         )}
-        <div className="flex min-h-screen flex-col bg-[#FFF5F2]">
-        {/* Instant Storefront Header Shell (no blocking splash screen) */}
-        <header className="sticky top-0 z-30 border-b border-[#EBDCD7] bg-[#FFFFFF]">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2">
-              <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#593C3B] bg-[#0e0b09] p-0.5">
-                <img
-                  src="/images/logo-sr-gold.jpg"
-                  alt="SR Gold Monogram"
-                  className="h-full w-full rounded-full object-contain object-center"
-                />
-              </div>
-              <span className="font-heading text-lg font-bold tracking-tight text-[#332725] sm:text-xl">
-                Sabi Return Gifts
-              </span>
-            </div>
-            <div className="hidden h-9 max-w-md flex-1 rounded-full bg-[#F9ECE8] md:block" />
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-20 rounded-md bg-[#FFFFFF]" />
-              <div className="size-8 rounded-full bg-[#FFFFFF]" />
-            </div>
-          </div>
-          <div className="h-10 bg-[#F9ECE8]" />
-        </header>
-
-        <div className="h-[260px] w-full animate-pulse bg-[#F9ECE8] sm:h-[340px]" />
-
-        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="mx-auto h-7 w-48 animate-pulse rounded bg-[#FFFFFF]" />
-          <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-[#EBDCD7] bg-[#FFFFFF] p-3"
-              >
-                <div className="aspect-[4/3] w-full animate-pulse rounded-lg bg-[#F9ECE8]" />
-                <div className="mx-auto mt-3 h-4 w-28 animate-pulse rounded bg-[#FFFFFF]" />
-                <div className="mx-auto mt-1.5 h-3 w-16 animate-pulse rounded bg-[#F9ECE8]" />
-              </div>
-            ))}
-          </div>
+        <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFF5F2] px-6 text-center">
+          <img
+            src="/images/mascot-panda.webp"
+            alt="Loading Sabi Return Gifts"
+            loading="eager"
+            className="w-24 animate-bounce select-none drop-shadow-md"
+          />
+          <h1 className="mt-4 font-heading text-2xl font-medium text-[#332725]">
+            Sabi Return Gifts
+          </h1>
+          <p className="mt-1.5 text-xs font-medium tracking-[0.16em] text-[#593C3B] uppercase">
+            Unwrapping your gift collections...
+          </p>
         </div>
-      </div>
       </>
     );
   }
@@ -557,10 +563,14 @@ export function App() {
             : "home";
 
   return (
-    <PandaProvider active={!showPreloader && !initialLoading}>
+    <PandaProvider active={!showPreloader && Boolean(homeData)}>
     <div className="flex min-h-screen flex-col bg-[#FFF5F2] text-[#332725]">
       {showPreloader && (
-        <GiftPreloader durationMs={4200} onFinish={() => setShowPreloader(false)} />
+        <GiftPreloader
+          durationMs={4000}
+          isDataReady={Boolean(homeData)}
+          onFinish={() => setShowPreloader(false)}
+        />
       )}
       <Header
         categories={homeData.categories}

@@ -15,7 +15,16 @@ import {
 } from "@/components/mascot/MascotArtwork";
 import { cn } from "@/lib/utils";
 
-type IdleAct = "idle" | "dance" | "juggle" | "wave" | "dizzy" | "dragging" | "pulling";
+type IdleAct =
+  | "idle"
+  | "dance"
+  | "juggle"
+  | "wave"
+  | "dizzy"
+  | "dragging"
+  | "walk-to-rope"
+  | "pull-rope"
+  | "walk-home";
 
 interface FlyingGift {
   id: number;
@@ -26,7 +35,7 @@ interface FlyingGift {
   toY: number;
 }
 
-interface BurstSpark {
+interface DustPuff {
   id: number;
   x: number;
   y: number;
@@ -60,7 +69,7 @@ interface PandaProviderProps {
 const FUN_LINES = [
   "Want a chocolate? 🍫",
   "Ooh, great pick! 🎁",
-  "Try spinning me! 🌀",
+  "Spin me to see stars! 🌀",
   "Check out our combos!",
   "Wheee~ gift juggle!",
 ];
@@ -71,9 +80,9 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
   const [bubble, setBubble] = useState<string | null>(null);
   const [juggleAngle, setJuggleAngle] = useState(0);
   const [flights, setFlights] = useState<FlyingGift[]>([]);
-  const [sparks, setSparks] = useState<BurstSpark[]>([]);
+  const [puffs, setPuffs] = useState<DustPuff[]>([]);
+  const [facingRight, setFacingRight] = useState(true);
 
-  // Drag / spin / dizzy state
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [dragSpin, setDragSpin] = useState(0);
   const dragRef = useRef<{
@@ -94,18 +103,26 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     spinAccum: 0,
   });
 
-  // Rope-pull dash position relative to bottom-left perch
-  const [dashTarget, setDashTarget] = useState<{ x: number; y: number } | null>(null);
-  const isPullingRef = useRef(false);
+  // Walk-to-rope & tug coordinates relative to corner home
+  const [walkDest, setWalkDest] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const isBusyRef = useRef(false);
   const isDizzyRef = useRef(false);
   const pandaRef = useRef<HTMLDivElement>(null);
   const bubbleTimerRef = useRef<number | null>(null);
-  const flightIdRef = useRef(1);
+  const idRef = useRef(1);
 
   const say = useCallback((message: string, durationMs = 2800) => {
     setBubble(message);
     if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
     bubbleTimerRef.current = window.setTimeout(() => setBubble(null), durationMs);
+  }, []);
+
+  const spawnPuff = useCallback((x: number, y: number) => {
+    const id = idRef.current++;
+    setPuffs((prev) => [...prev.slice(-8), { id, x, y }]);
+    window.setTimeout(() => {
+      setPuffs((prev) => prev.filter((p) => p.id !== id));
+    }, 520);
   }, []);
 
   // Greet visitor once storefront enters after preloader
@@ -114,24 +131,24 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     const t = window.setTimeout(() => {
       say("Hi! Welcome to Sabi! 🎉", 4000);
       setAct("dance");
-    }, 350);
+    }, 280);
     return () => window.clearTimeout(t);
   }, [active, minimized, say]);
 
-  // Auto-cycle playful idle acts (hip dance, gift juggle, wave)
+  // Auto-cycle playful idle acts
   useEffect(() => {
     if (!active || minimized) return;
     const acts: IdleAct[] = ["dance", "juggle", "idle", "wave", "juggle", "dance"];
     let idx = 0;
     const interval = window.setInterval(() => {
-      if (dragRef.current.active || isDizzyRef.current || isPullingRef.current) return;
+      if (dragRef.current.active || isDizzyRef.current || isBusyRef.current) return;
       idx = (idx + 1) % acts.length;
       setAct(acts[idx]);
     }, 6200);
     return () => window.clearInterval(interval);
   }, [active, minimized]);
 
-  // Smooth circular rotation angle while juggling gifts like a circus joker
+  // Smooth circular rotation angle while juggling gifts like a joker
   useEffect(() => {
     if (act !== "juggle") return;
     let raf = 0;
@@ -139,33 +156,33 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     const tick = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
-      setJuggleAngle((prev) => (prev + dt * 195) % 360);
+      setJuggleAngle((prev) => (prev + dt * 200) % 360);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [act]);
 
-  const spawnFlight = useCallback((toX: number, toY: number) => {
-    const rect = pandaRef.current?.getBoundingClientRect();
-    const fromX = rect ? rect.left + rect.width * 0.5 : 56;
-    const fromY = rect ? rect.top + rect.height * 0.4 : window.innerHeight - 72;
-    const id = flightIdRef.current++;
-    const kind: "gift" | "choco" = id % 2 === 0 ? "choco" : "gift";
+  const spawnFlight = useCallback(
+    (toX: number, toY: number) => {
+      const rect = pandaRef.current?.getBoundingClientRect();
+      const fromX = rect ? rect.left + rect.width * 0.5 : 56;
+      const fromY = rect ? rect.top + rect.height * 0.4 : window.innerHeight - 72;
+      const id = idRef.current++;
+      const kind: "gift" | "choco" = id % 2 === 0 ? "choco" : "gift";
 
-    setFlights((prev) => [...prev.slice(-4), { id, kind, fromX, fromY, toX, toY }]);
-    window.setTimeout(() => {
-      setFlights((prev) => prev.filter((f) => f.id !== id));
-      setSparks((prev) => [...prev, { id, x: toX, y: toY }]);
+      setFlights((prev) => [...prev.slice(-4), { id, kind, fromX, fromY, toX, toY }]);
       window.setTimeout(() => {
-        setSparks((prev) => prev.filter((s) => s.id !== id));
-      }, 420);
-    }, 340);
-  }, []);
+        setFlights((prev) => prev.filter((f) => f.id !== id));
+        spawnPuff(toX, toY);
+      }, 330);
+    },
+    [spawnPuff]
+  );
 
   const throwGiftAt = useCallback(
     (targetEl: HTMLElement | null) => {
-      if (!active || minimized || isPullingRef.current || !targetEl) return;
+      if (!active || minimized || isBusyRef.current || !targetEl) return;
       const rect = targetEl.getBoundingClientRect();
       spawnFlight(rect.left + rect.width / 2, rect.top + rect.height / 2);
     },
@@ -191,10 +208,10 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     return () => window.removeEventListener("click", onGlobalClick, true);
   }, [active, minimized, spawnFlight]);
 
-  // Rope-pull dash choreography for "View More" buttons
+  // Multi-step bouncy waddle-walk + footprint dust puffs + comedic double rope-yank!
   const pullRopeAt = useCallback(
     (targetEl: HTMLElement | null, onComplete: () => void) => {
-      if (!active || minimized || !targetEl || isPullingRef.current) {
+      if (!active || minimized || !targetEl || isBusyRef.current) {
         onComplete();
         return;
       }
@@ -206,44 +223,62 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
         return;
       }
 
-      // Move right next to the hanging rope underneath the button
-      const baseLeft = pandaRect.left + pandaRect.width / 2;
-      const baseTop = pandaRect.top + pandaRect.height / 2;
-      const destX = Math.max(
+      const homeX = pandaRect.left + pandaRect.width / 2;
+      const homeY = pandaRect.top + pandaRect.height / 2;
+      const destScreenX = Math.max(
         60,
-        Math.min(window.innerWidth - 70, targetRect.left + targetRect.width / 2)
+        Math.min(window.innerWidth - 65, targetRect.left + targetRect.width / 2)
       );
-      const destY = Math.max(
-        80,
-        Math.min(window.innerHeight - 60, targetRect.bottom + 28)
+      const destScreenY = Math.max(
+        90,
+        Math.min(window.innerHeight - 55, targetRect.bottom + 30)
       );
+      const dx = destScreenX - homeX;
+      const dy = destScreenY - homeY;
 
-      isPullingRef.current = true;
-      setAct("pulling");
-      say("I'll pull the rope! 🪢", 1400);
-      setDashTarget({ x: destX - baseLeft, y: destY - baseTop });
+      isBusyRef.current = true;
+      setFacingRight(dx >= 0);
+      setWalkDest({ x: dx, y: dy });
+      setAct("walk-to-rope");
+      say("Coming to pull! 🐾", 1200);
 
-      // Yank & spark burst, then execute navigation smoothly
+      // Leave cute footstep dust puffs along the walk path!
+      [0.2, 0.4, 0.6, 0.8].forEach((t, i) => {
+        window.setTimeout(() => {
+          spawnPuff(homeX + dx * t, homeY + dy * t + 26);
+        }, 120 + i * 115);
+      });
+
+      // Arrive & double-tug the braided rope!
       window.setTimeout(() => {
-        setSparks((prev) => [
-          ...prev,
-          { id: flightIdRef.current++, x: targetRect.left + targetRect.width / 2, y: targetRect.bottom },
-        ]);
-      }, 360);
+        setAct("pull-rope");
+        say("Heave... ho! 🪢", 900);
+        spawnPuff(destScreenX, targetRect.bottom);
+      }, 560);
 
+      // Fire actual navigation right as the second yank bursts!
       window.setTimeout(() => {
+        spawnPuff(destScreenX - 18, targetRect.bottom - 4);
+        spawnPuff(destScreenX + 18, targetRect.bottom - 4);
         onComplete();
-        setDashTarget(null);
-        isPullingRef.current = false;
+        setFacingRight(false);
+        setAct("walk-home");
+      }, 1020);
+
+      // Arrive back at home corner & dance!
+      window.setTimeout(() => {
+        setFacingRight(true);
+        setWalkDest({ x: 0, y: 0 });
+        isBusyRef.current = false;
         setAct("dance");
-      }, 650);
+      }, 1520);
     },
-    [active, minimized, say]
+    [active, minimized, say, spawnPuff]
   );
 
   // Pointer drag / spin / drop -> Dizzy cartoon stars!
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isPullingRef.current) return;
+    if (isBusyRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       active: true,
@@ -278,7 +313,7 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
-      // Ignore if already released
+      // Ignore
     }
     const moved = dragRef.current.totalDist;
     dragRef.current.active = false;
@@ -286,16 +321,16 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     setDragSpin(0);
 
     if (moved > 35) {
-      // Trigger Dizzy Mode with spinning cartoon stars!
       isDizzyRef.current = true;
       setAct("dizzy");
       say("Whoa! I'm dizzy! ⭐", 3600);
+      const rect = pandaRef.current?.getBoundingClientRect();
+      if (rect) spawnPuff(rect.left + rect.width / 2, rect.bottom - 6);
       window.setTimeout(() => {
         isDizzyRef.current = false;
         setAct("dance");
       }, 3600);
     } else {
-      // Quick happy tap -> juggle gifts + playful line
       setAct("juggle");
       say(FUN_LINES[Math.floor(Math.random() * FUN_LINES.length)], 2600);
     }
@@ -307,81 +342,95 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     { kind: "gift" as const, offset: 240 },
   ];
 
-  // Motion keyframes by current act
+  // Keyframes for each lively act (including real bouncy waddle-walk!)
   const bodyAnimate =
     act === "dragging"
-      ? {
-          x: dragOffset.x,
-          y: dragOffset.y,
-          rotate: dragSpin,
-          scale: 1.08,
-        }
-      : act === "pulling" && dashTarget
+      ? { x: dragOffset.x, y: dragOffset.y, rotate: dragSpin, scale: 1.08, scaleY: 1 }
+      : act === "walk-to-rope"
         ? {
-            x: dashTarget.x,
-            y: [dashTarget.y, dashTarget.y + 18, dashTarget.y - 6],
-            rotate: [0, -14, 10, -8],
+            x: walkDest.x,
+            y: [0, walkDest.y * 0.25 - 18, walkDest.y * 0.5, walkDest.y * 0.75 - 18, walkDest.y],
+            rotate: [-12, 12, -12, 12, 0],
+            scaleY: [0.94, 1.08, 0.94, 1.08, 1],
             scale: 1,
           }
-        : act === "dizzy"
+        : act === "pull-rope"
           ? {
-              x: [0, -8, 8, -6, 6, 0],
-              y: [0, -12, 0, -5, 0],
-              rotate: [0, -14, 14, -10, 10, 0],
+              x: walkDest.x,
+              y: [walkDest.y, walkDest.y + 18, walkDest.y + 2, walkDest.y + 22, walkDest.y],
+              rotate: [0, -14, 6, -18, 0],
+              scaleY: [1, 0.88, 1.04, 0.86, 1],
               scale: 1,
             }
-          : act === "dance"
+          : act === "walk-home"
             ? {
-                x: [0, -6, 6, -6, 6, 0],
-                y: [0, -7, 0, -7, 0],
-                rotate: [0, -9, 9, -9, 9, 0],
+                x: 0,
+                y: [walkDest.y, walkDest.y * 0.5 - 18, 0],
+                rotate: [12, -12, 0],
+                scaleY: [0.94, 1.08, 1],
                 scale: 1,
               }
-            : act === "wave"
+            : act === "dizzy"
               ? {
-                  x: 0,
-                  y: [0, -5, 0],
-                  rotate: [0, -8, 8, -5, 0],
+                  x: [0, -8, 8, -6, 6, 0],
+                  y: [0, -12, 0, -5, 0],
+                  rotate: [0, -14, 14, -10, 10, 0],
+                  scaleY: 1,
                   scale: 1,
                 }
-              : act === "juggle"
+              : act === "dance"
                 ? {
-                    x: 0,
-                    y: [0, -5, 0],
-                    rotate: [0, -4, 4, 0],
+                    x: [0, -7, 7, -7, 7, 0],
+                    y: [0, -9, 0, -9, 0],
+                    rotate: [0, -10, 10, -10, 10, 0],
+                    scaleY: [1, 1.05, 0.95, 1.05, 1],
                     scale: 1,
                   }
-                : { x: 0, y: 0, rotate: 0, scale: 1 };
+                : act === "wave"
+                  ? {
+                      x: 0,
+                      y: [0, -6, 0],
+                      rotate: [0, -8, 8, -5, 0],
+                      scaleY: 1,
+                      scale: 1,
+                    }
+                  : act === "juggle"
+                    ? {
+                        x: 0,
+                        y: [0, -5, 0],
+                        rotate: [0, -4, 4, 0],
+                        scaleY: 1,
+                        scale: 1,
+                      }
+                    : { x: 0, y: 0, rotate: 0, scaleY: 1, scale: 1 };
 
   const bodyTransition =
     act === "dragging"
       ? { duration: 0.04 }
-      : act === "pulling"
-        ? { duration: 0.55, ease: "easeInOut" as const }
-        : act === "dizzy"
-          ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" as const }
-          : act === "dance"
-            ? { duration: 1.8, repeat: Infinity, ease: "easeInOut" as const }
-            : act === "wave"
-              ? { duration: 1.5, repeat: Infinity, ease: "easeInOut" as const }
-              : { type: "spring" as const, stiffness: 260, damping: 20 };
+      : act === "walk-to-rope"
+        ? { duration: 0.56, ease: "easeInOut" as const }
+        : act === "pull-rope"
+          ? { duration: 0.46, ease: "easeInOut" as const }
+          : act === "walk-home"
+            ? { duration: 0.5, ease: "easeInOut" as const }
+            : act === "dizzy"
+              ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" as const }
+              : act === "dance"
+                ? { duration: 1.75, repeat: Infinity, ease: "easeInOut" as const }
+                : act === "wave"
+                  ? { duration: 1.5, repeat: Infinity, ease: "easeInOut" as const }
+                  : { type: "spring" as const, stiffness: 260, damping: 20 };
 
   return (
     <PandaContext.Provider value={{ throwGiftAt, pullRopeAt, say }}>
       {children}
 
-      {/* Flying Gift/Chocolate Projectiles (Zero Click Delay!) */}
+      {/* Flying Gift/Chocolate Projectiles & Paw Dust Puffs */}
       <div className="pointer-events-none fixed inset-0 z-[70] overflow-hidden">
         {flights.map((f) => (
           <motion.div
             key={f.id}
-            initial={{
-              x: f.fromX - 18,
-              y: f.fromY - 18,
-              scale: 0.45,
-              rotate: -20,
-              opacity: 1,
-            }}
+            initial={{ x: f.fromX - 18, y: f.fromY - 18, scale: 0.45, rotate: -20, opacity: 1 }}
             animate={{
               x: f.toX - 18,
               y: [f.fromY - 18, Math.min(f.fromY, f.toY) - 70, f.toY - 18],
@@ -400,19 +449,18 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
           </motion.div>
         ))}
 
-        {/* Pop Sparks on Hit */}
-        {sparks.map((s) => (
+        {puffs.map((p) => (
           <motion.div
-            key={`spark-${s.id}`}
-            initial={{ x: s.x, y: s.y, scale: 0.4, opacity: 1 }}
-            animate={{ scale: 1.5, opacity: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
+            key={`puff-${p.id}`}
+            initial={{ x: p.x, y: p.y, scale: 0.4, opacity: 0.95 }}
+            animate={{ scale: 1.65, opacity: 0 }}
+            transition={{ duration: 0.48, ease: "easeOut" }}
             className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2"
           >
-            <div className="relative size-10">
+            <div className="relative size-8">
               <span className="absolute top-0 left-1/2 size-1.5 rounded-full bg-[#F4B936]" />
               <span className="absolute right-0 bottom-1 size-1.5 rounded-full bg-[#E14D5C]" />
-              <span className="absolute bottom-1 left-0 size-1.5 rounded-full bg-[#593C3B]" />
+              <span className="absolute bottom-1 left-0 size-2 rounded-full bg-[#DEC9C2]" />
               <span className="absolute top-1/2 right-1 size-1 rounded-full bg-[#D9A69C]" />
             </div>
           </motion.div>
@@ -435,17 +483,12 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
               aria-label="Show Panda Mascot"
               className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#DEC9C2] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#593C3B] shadow-md transition-transform hover:scale-105"
             >
-              <img
-                src="/images/mascot-panda.webp"
-                alt=""
-                className="size-5 object-contain"
-              />
+              <img src="/images/mascot-panda.webp" alt="" className="size-5 object-contain" />
               <span>Panda</span>
               <ArrowRight className="size-3" />
             </button>
           ) : (
             <div className="group relative">
-              {/* Tiny Hide Toggle */}
               <button
                 type="button"
                 onClick={() => setMinimized(true)}
@@ -482,19 +525,36 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
                 transition={bodyTransition}
                 className={cn(
                   "relative w-16 touch-none select-none sm:w-20 lg:w-24",
-                  act === "dragging" ? "cursor-grabbing z-50" : "cursor-grab"
+                  act === "dragging" ? "z-50 cursor-grabbing" : "cursor-grab"
                 )}
                 title="Click me to juggle, or drag & spin me!"
               >
+                {/* Floating Musical Notes While Hip-Dancing */}
+                {act === "dance" && (
+                  <div className="pointer-events-none absolute -top-5 right-0 flex gap-1 text-sm font-bold text-[#593C3B]">
+                    <motion.span
+                      animate={{ y: [0, -10, 0], opacity: [0.4, 1, 0.4] }}
+                      transition={{ duration: 1.2, repeat: Infinity }}
+                    >
+                      ♪
+                    </motion.span>
+                    <motion.span
+                      animate={{ y: [0, -12, 0], opacity: [0.3, 1, 0.3] }}
+                      transition={{ duration: 1.4, repeat: Infinity, delay: 0.3 }}
+                      className="text-[#D9A69C]"
+                    >
+                      ♫
+                    </motion.span>
+                  </div>
+                )}
+
                 {/* Circus Joker Juggling Gifts & Chocolates Orbit */}
                 {act === "juggle" && (
                   <div className="pointer-events-none absolute inset-x-0 -top-9 flex h-12 items-center justify-center sm:-top-11">
                     {juggleItems.map((item) => {
                       const rad = ((juggleAngle + item.offset) * Math.PI) / 180;
-                      const rx = 34;
-                      const ry = 18;
-                      const tx = Math.cos(rad) * rx;
-                      const ty = Math.sin(rad) * ry;
+                      const tx = Math.cos(rad) * 34;
+                      const ty = Math.sin(rad) * 18;
                       return (
                         <div
                           key={`${item.kind}-${item.offset}`}
@@ -527,11 +587,17 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
                   </motion.div>
                 )}
 
-                {/* Transparent Cutout Baby Panda Image */}
+                {/* Transparent Cutout Baby Panda Image (Flips smoothly when walking!) */}
                 <img
                   src="/images/mascot-panda.webp"
                   alt="Sabi Panda Mascot"
+                  loading="eager"
+                  decoding="sync"
                   draggable={false}
+                  style={{
+                    transform: facingRight ? "scaleX(1)" : "scaleX(-1)",
+                    transition: "transform 160ms ease",
+                  }}
                   className="h-auto w-full drop-shadow-[0_8px_16px_rgba(89,60,59,0.22)]"
                 />
               </motion.div>

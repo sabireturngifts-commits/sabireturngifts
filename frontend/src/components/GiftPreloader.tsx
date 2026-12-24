@@ -10,96 +10,130 @@ import {
 interface GiftPreloaderProps {
   onFinish: () => void;
   durationMs?: number;
+  isDataReady?: boolean;
 }
 
 type Stage = "sit" | "drop" | "walk" | "pull" | "burst";
 
 const CONFETTI = [
-  { id: 1, x: -165, y: -120, rot: -210, color: "#E14D5C", w: 12, h: 6 },
-  { id: 2, x: -115, y: -175, rot: 140, color: "#F4B936", w: 8, h: 12 },
-  { id: 3, x: -65, y: -195, rot: -160, color: "#593C3B", w: 11, h: 5 },
-  { id: 4, x: 0, y: -210, rot: 220, color: "#D9A69C", w: 9, h: 13 },
-  { id: 5, x: 70, y: -185, rot: -190, color: "#F4B936", w: 12, h: 6 },
-  { id: 6, x: 125, y: -160, rot: 185, color: "#E14D5C", w: 8, h: 12 },
-  { id: 7, x: 175, y: -115, rot: -240, color: "#593C3B", w: 12, h: 6 },
-  { id: 8, x: -140, y: -60, rot: 150, color: "#D9A69C", w: 10, h: 6 },
-  { id: 9, x: 145, y: -65, rot: -130, color: "#F4B936", w: 10, h: 6 },
-  { id: 10, x: -35, y: -145, rot: 260, color: "#1A8744", w: 8, h: 10 },
-  { id: 11, x: 40, y: -140, rot: -260, color: "#1A8744", w: 10, h: 6 },
-  { id: 12, x: -95, y: -110, rot: 190, color: "#F4B936", w: 10, h: 10 },
-  { id: 13, x: 95, y: -110, rot: -170, color: "#E14D5C", w: 10, h: 10 },
-  { id: 14, x: 15, y: -170, rot: 120, color: "#593C3B", w: 7, h: 12 },
+  { id: 1, x: -175, y: -125, rot: -220, color: "#E14D5C", w: 12, h: 6 },
+  { id: 2, x: -125, y: -180, rot: 145, color: "#F4B936", w: 8, h: 12 },
+  { id: 3, x: -72, y: -200, rot: -170, color: "#593C3B", w: 11, h: 5 },
+  { id: 4, x: -10, y: -215, rot: 225, color: "#D9A69C", w: 9, h: 13 },
+  { id: 5, x: 65, y: -190, rot: -195, color: "#F4B936", w: 12, h: 6 },
+  { id: 6, x: 130, y: -165, rot: 190, color: "#E14D5C", w: 8, h: 12 },
+  { id: 7, x: 180, y: -120, rot: -245, color: "#593C3B", w: 12, h: 6 },
+  { id: 8, x: -150, y: -55, rot: 155, color: "#D9A69C", w: 10, h: 6 },
+  { id: 9, x: 150, y: -60, rot: -135, color: "#F4B936", w: 10, h: 6 },
+  { id: 10, x: -40, y: -150, rot: 265, color: "#1A8744", w: 8, h: 10 },
+  { id: 11, x: 42, y: -145, rot: -265, color: "#1A8744", w: 10, h: 6 },
+  { id: 12, x: -98, y: -115, rot: 195, color: "#F4B936", w: 10, h: 10 },
+  { id: 13, x: 98, y: -115, rot: -175, color: "#E14D5C", w: 10, h: 10 },
+  { id: 14, x: 18, y: -175, rot: 125, color: "#593C3B", w: 7, h: 12 },
+  { id: 15, x: -142, y: -148, rot: 290, color: "#F4B936", w: 9, h: 5 },
+  { id: 16, x: 148, y: -142, rot: -290, color: "#D9A69C", w: 9, h: 5 },
 ];
 
 const BURST_ITEMS = [
-  { id: "c1", kind: "choco", x: -125, y: -130, rot: -32, delay: 0 },
-  { id: "g1", kind: "gift", x: -55, y: -168, rot: -16, delay: 0.04 },
-  { id: "c2", kind: "choco", x: 18, y: -182, rot: 14, delay: 0.06 },
-  { id: "g2", kind: "gift", x: 85, y: -150, rot: 26, delay: 0.03 },
-  { id: "c3", kind: "choco", x: 138, y: -110, rot: 38, delay: 0.08 },
-  { id: "g3", kind: "gift", x: -155, y: -85, rot: -42, delay: 0.07 },
+  { id: "c1", kind: "choco", x: -130, y: -135, rot: -32, delay: 0 },
+  { id: "g1", kind: "gift", x: -58, y: -174, rot: -16, delay: 0.04 },
+  { id: "c2", kind: "choco", x: 16, y: -188, rot: 14, delay: 0.06 },
+  { id: "g2", kind: "gift", x: 88, y: -156, rot: 26, delay: 0.03 },
+  { id: "c3", kind: "choco", x: 144, y: -114, rot: 38, delay: 0.08 },
+  { id: "g3", kind: "gift", x: -158, y: -86, rot: -42, delay: 0.07 },
 ];
 
-export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProps) {
+export function GiftPreloader({
+  onFinish,
+  durationMs = 4000,
+  isDataReady = true,
+}: GiftPreloaderProps) {
   const [visible, setVisible] = useState(true);
   const [stage, setStage] = useState<Stage>("sit");
+  const [minTimeDone, setMinTimeDone] = useState(false);
 
   useEffect(() => {
-    const tDrop = setTimeout(() => setStage("drop"), 550);
-    const tWalk = setTimeout(() => setStage("walk"), 1200);
-    const tPull = setTimeout(() => setStage("pull"), 1850);
-    const tBurst = setTimeout(() => setStage("burst"), 2700);
-    const tExit = setTimeout(() => setVisible(false), durationMs);
-    const tDone = setTimeout(() => onFinish(), durationMs + 500);
+    const tDrop = setTimeout(() => setStage("drop"), 480);
+    const tWalk = setTimeout(() => setStage("walk"), 1080);
+    const tPull = setTimeout(() => setStage("pull"), 1820);
+    const tBurst = setTimeout(() => setStage("burst"), 2720);
+    const tMin = setTimeout(() => setMinTimeDone(true), durationMs);
 
     return () => {
       clearTimeout(tDrop);
       clearTimeout(tWalk);
       clearTimeout(tPull);
       clearTimeout(tBurst);
-      clearTimeout(tExit);
-      clearTimeout(tDone);
+      clearTimeout(tMin);
     };
-  }, [durationMs, onFinish]);
+  }, [durationMs]);
+
+  // Wait gently for live data after the burst (max +2.5s extra wait) so users NEVER see a blank skeleton page!
+  useEffect(() => {
+    if (!minTimeDone) return;
+    if (isDataReady) {
+      setVisible(false);
+      const tDone = setTimeout(() => onFinish(), 480);
+      return () => clearTimeout(tDone);
+    }
+    const maxGrace = setTimeout(() => {
+      setVisible(false);
+      setTimeout(() => onFinish(), 480);
+    }, 2600);
+    return () => clearTimeout(maxGrace);
+  }, [minTimeDone, isDataReady, onFinish]);
 
   const handleSkip = () => {
     setVisible(false);
     setTimeout(onFinish, 260);
   };
 
-  // Left Panda coordinates & acting per storyboard stage
+  // Authentic bouncy waddle-walk & strain-pull keyframes
   const leftPandaAnim =
     stage === "sit"
-      ? { x: -118, y: 0, rotate: 0, scaleY: 1 }
+      ? { x: -128, y: 0, rotate: 0, scaleY: 1, scaleX: 1 }
       : stage === "drop"
-        ? { x: -118, y: [0, -14, 0], rotate: [0, -6, 0], scaleY: 1 }
+        ? { x: -128, y: [0, -18, 0], rotate: [0, -8, 0], scaleY: [1, 1.06, 0.94, 1], scaleX: 1 }
         : stage === "walk"
-          ? { x: -72, y: [0, -10, 0, -8, 0], rotate: [0, 8, -5, 6, 0], scaleY: 1 }
+          ? {
+              x: [-128, -114, -100, -86, -72],
+              y: [0, -16, 0, -16, 0],
+              rotate: [-10, 10, -10, 10, 0],
+              scaleY: [0.95, 1.08, 0.94, 1.08, 1],
+              scaleX: [1.04, 0.96, 1.04, 0.96, 1],
+            }
           : stage === "pull"
             ? {
-                x: [-72, -98, -88, -106, -94, -110],
-                y: [0, 4, 0, 5, 0, 4],
-                rotate: [-4, -18, -12, -22, -14, -24],
-                scaleY: 0.96,
+                x: [-72, -102, -88, -108, -94, -114],
+                y: [0, 5, 0, 6, 0, 5],
+                rotate: [-4, -20, -12, -24, -15, -26],
+                scaleY: [1, 0.92, 0.98, 0.9, 0.96, 0.88],
+                scaleX: [1, 1.05, 1.02, 1.06, 1.03, 1.08],
               }
-            : { x: -132, y: [0, -28, 0], rotate: [-18, -8, 0], scaleY: 1 };
+            : { x: -136, y: [0, -32, 0, -12, 0], rotate: [-18, -6, 6, 0], scaleY: 1, scaleX: 1 };
 
-  // Right Panda coordinates & acting per storyboard stage
   const rightPandaAnim =
     stage === "sit"
-      ? { x: 118, y: 0, rotate: 0, scaleY: 1 }
+      ? { x: 128, y: 0, rotate: 0, scaleY: 1, scaleX: 1 }
       : stage === "drop"
-        ? { x: 118, y: [0, -14, 0], rotate: [0, 6, 0], scaleY: 1 }
+        ? { x: 128, y: [0, -18, 0], rotate: [0, 8, 0], scaleY: [1, 1.06, 0.94, 1], scaleX: 1 }
         : stage === "walk"
-          ? { x: 72, y: [0, -10, 0, -8, 0], rotate: [0, -8, 5, -6, 0], scaleY: 1 }
+          ? {
+              x: [128, 114, 100, 86, 72],
+              y: [0, -16, 0, -16, 0],
+              rotate: [10, -10, 10, -10, 0],
+              scaleY: [0.95, 1.08, 0.94, 1.08, 1],
+              scaleX: [1.04, 0.96, 1.04, 0.96, 1],
+            }
           : stage === "pull"
             ? {
-                x: [72, 98, 88, 106, 94, 110],
-                y: [0, 4, 0, 5, 0, 4],
-                rotate: [4, 18, 12, 22, 14, 24],
-                scaleY: 0.96,
+                x: [72, 102, 88, 108, 94, 114],
+                y: [0, 5, 0, 6, 0, 5],
+                rotate: [4, 20, 12, 24, 15, 26],
+                scaleY: [1, 0.92, 0.98, 0.9, 0.96, 0.88],
+                scaleX: [1, 1.05, 1.02, 1.06, 1.03, 1.08],
               }
-            : { x: 132, y: [0, -28, 0], rotate: [18, 8, 0], scaleY: 1 };
+            : { x: 136, y: [0, -32, 0, -12, 0], rotate: [18, 6, -6, 0], scaleY: 1, scaleX: 1 };
 
   return (
     <AnimatePresence>
@@ -107,7 +141,7 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
-          transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
+          transition={{ duration: 0.48, ease: [0.65, 0, 0.35, 1] }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#FFF5F2] px-4 text-[#332725]"
           role="status"
           aria-live="polite"
@@ -122,9 +156,50 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
           </button>
 
           {/* Animated Stage */}
-          <div className="relative flex h-[280px] w-full max-w-[420px] scale-[0.8] items-end justify-center sm:h-[310px] sm:scale-100">
+          <div className="relative flex h-[280px] w-full max-w-[440px] scale-[0.8] items-end justify-center sm:h-[320px] sm:scale-100">
             {/* Soft Ground Shadow */}
-            <div className="pointer-events-none absolute bottom-3 h-4 w-[310px] rounded-full bg-[#593C3B]/10 blur-sm" />
+            <div className="pointer-events-none absolute bottom-3 h-4 w-[330px] rounded-full bg-[#593C3B]/10 blur-sm" />
+
+            {/* Dust Puffs While Waddle-Walking */}
+            {stage === "walk" && (
+              <>
+                <motion.span
+                  initial={{ x: -120, y: 0, scale: 0.4, opacity: 0.8 }}
+                  animate={{ x: -135, y: -12, scale: 1.5, opacity: 0 }}
+                  transition={{ duration: 0.55, repeat: 2 }}
+                  className="pointer-events-none absolute bottom-4 size-4 rounded-full bg-[#DEC9C2]"
+                />
+                <motion.span
+                  initial={{ x: 120, y: 0, scale: 0.4, opacity: 0.8 }}
+                  animate={{ x: 135, y: -12, scale: 1.5, opacity: 0 }}
+                  transition={{ duration: 0.55, repeat: 2 }}
+                  className="pointer-events-none absolute bottom-4 size-4 rounded-full bg-[#DEC9C2]"
+                />
+              </>
+            )}
+
+            {/* Comedic Tug Strain Sweat-Drops & Zigzags */}
+            {stage === "pull" && (
+              <>
+                <motion.span
+                  animate={{ y: [-4, -18], x: [-8, -18], opacity: [1, 0], scale: [0.8, 1.1] }}
+                  transition={{ duration: 0.45, repeat: Infinity }}
+                  className="pointer-events-none absolute bottom-28 left-[14%] z-30 size-2.5 rounded-full bg-[#5BA4CF]"
+                />
+                <motion.span
+                  animate={{ y: [-4, -18], x: [8, 18], opacity: [1, 0], scale: [0.8, 1.1] }}
+                  transition={{ duration: 0.45, repeat: Infinity }}
+                  className="pointer-events-none absolute right-[14%] bottom-28 z-30 size-2.5 rounded-full bg-[#5BA4CF]"
+                />
+                <motion.div
+                  animate={{ opacity: [0.4, 1, 0.4], scale: [0.95, 1.12, 0.95] }}
+                  transition={{ duration: 0.25, repeat: Infinity }}
+                  className="pointer-events-none absolute bottom-24 z-30 text-sm font-black tracking-widest text-[#E14D5C]"
+                >
+                  ⚡ ⚡
+                </motion.div>
+              </>
+            )}
 
             {/* Confetti Party Papers Burst */}
             {stage === "burst" &&
@@ -134,17 +209,13 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
                   initial={{ x: 0, y: -60, opacity: 1, rotate: 0, scale: 0.5 }}
                   animate={{
                     x: p.x,
-                    y: [p.y - 30, p.y + 85],
+                    y: [p.y - 30, p.y + 90],
                     opacity: [1, 1, 0],
                     rotate: p.rot,
-                    scale: [0.6, 1.15, 0.9],
+                    scale: [0.6, 1.18, 0.9],
                   }}
                   transition={{ duration: 1.35, ease: "easeOut" }}
-                  style={{
-                    width: p.w,
-                    height: p.h,
-                    backgroundColor: p.color,
-                  }}
+                  style={{ width: p.w, height: p.h, backgroundColor: p.color }}
                   className="pointer-events-none absolute bottom-10 z-30 rounded-[2px]"
                 />
               ))}
@@ -158,7 +229,7 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
                   animate={{
                     x: item.x,
                     y: [item.y, item.y + 38],
-                    scale: [0.4, 1.15, 1],
+                    scale: [0.4, 1.18, 1],
                     opacity: [0, 1, 1],
                     rotate: item.rot,
                   }}
@@ -177,38 +248,37 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
                 </motion.div>
               ))}
 
-            {/* Center Gift Box (Drops from above, shakes during tug, pops open!) */}
+            {/* Center Gift Box */}
             {stage !== "sit" && (
               <motion.div
                 initial={{ y: -320, scale: 0.9 }}
                 animate={
                   stage === "drop"
-                    ? { y: 0, scaleX: [0.92, 1.12, 0.98, 1], scaleY: [1.1, 0.86, 1.03, 1] }
+                    ? { y: 0, scaleX: [0.92, 1.14, 0.98, 1], scaleY: [1.1, 0.84, 1.04, 1] }
                     : stage === "walk"
                       ? { y: 0, scale: 1 }
                       : stage === "pull"
                         ? {
                             y: 0,
-                            scaleX: [1, 1.12, 1.04, 1.18, 1.08, 1.24],
-                            scaleY: [1, 0.92, 0.98, 0.88, 0.94, 0.84],
-                            rotate: [0, -3, 3, -5, 5, -2],
+                            scaleX: [1, 1.14, 1.04, 1.2, 1.08, 1.26],
+                            scaleY: [1, 0.9, 0.97, 0.86, 0.93, 0.82],
+                            rotate: [0, -4, 4, -6, 6, -3],
                           }
                         : { y: 12, scale: 0.95, opacity: 0.85 }
                 }
                 transition={
                   stage === "drop"
                     ? { type: "spring", stiffness: 260, damping: 16 }
-                    : { duration: stage === "pull" ? 0.85 : 0.4 }
+                    : { duration: stage === "pull" ? 0.88 : 0.4 }
                 }
                 className="relative z-10 mb-5 flex flex-col items-center"
               >
-                {/* Detachable Lid */}
                 <motion.div
                   animate={
                     stage === "burst"
-                      ? { y: -150, x: -35, rotate: -48, opacity: 0, scale: 0.9 }
+                      ? { y: -155, x: -35, rotate: -50, opacity: 0, scale: 0.9 }
                       : stage === "pull"
-                        ? { y: [0, -4, 0, -6, 0], rotate: [0, -3, 3, -4, 4] }
+                        ? { y: [0, -5, 0, -7, 0], rotate: [0, -3, 3, -5, 5] }
                         : { y: 0, rotate: 0, opacity: 1 }
                   }
                   transition={{ duration: stage === "burst" ? 0.65 : 0.7, ease: "easeOut" }}
@@ -216,8 +286,6 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
                 >
                   <GiftBoxLidSVG className="w-full drop-shadow-sm" />
                 </motion.div>
-
-                {/* Base */}
                 <div className="w-[112px]">
                   <GiftBoxBaseSVG className="w-full drop-shadow-md" />
                 </div>
@@ -227,26 +295,36 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
             {/* Left Panda */}
             <motion.div
               animate={leftPandaAnim}
-              transition={{ duration: stage === "pull" ? 0.85 : 0.6, ease: "easeInOut" }}
+              transition={{
+                duration: stage === "walk" ? 0.72 : stage === "pull" ? 0.88 : 0.55,
+                ease: "easeInOut",
+              }}
               className="absolute bottom-3 z-20 w-[108px]"
             >
               <img
                 src="/images/mascot-panda.webp"
                 alt="Panda opening gift box"
+                loading="eager"
+                decoding="sync"
                 className="h-auto w-full select-none drop-shadow-md"
                 draggable={false}
               />
             </motion.div>
 
-            {/* Right Panda (Mirrored to face inward!) */}
+            {/* Right Panda (Mirrored facing inward!) */}
             <motion.div
               animate={rightPandaAnim}
-              transition={{ duration: stage === "pull" ? 0.85 : 0.6, ease: "easeInOut" }}
+              transition={{
+                duration: stage === "walk" ? 0.72 : stage === "pull" ? 0.88 : 0.55,
+                ease: "easeInOut",
+              }}
               className="absolute bottom-3 z-20 w-[108px]"
             >
               <img
                 src="/images/mascot-panda.webp"
                 alt="Panda opening gift box"
+                loading="eager"
+                decoding="sync"
                 style={{ transform: "scaleX(-1)" }}
                 className="h-auto w-full select-none drop-shadow-md"
                 draggable={false}
@@ -254,11 +332,11 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
             </motion.div>
           </div>
 
-          {/* Caption / Brand Reveal */}
+          {/* Brand & Live Stage Line */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25, duration: 0.55 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
             className="mt-4 flex flex-col items-center text-center"
           >
             <h1 className="font-heading text-2xl font-medium tracking-tight text-[#332725] sm:text-3xl">
@@ -267,9 +345,12 @@ export function GiftPreloader({ onFinish, durationMs = 4200 }: GiftPreloaderProp
             <p className="mt-1.5 h-4 text-[11px] font-semibold tracking-[0.2em] text-[#593C3B] uppercase">
               {stage === "sit" && "Hello! Ready for a surprise?"}
               {stage === "drop" && "Ooh! A big gift arrived!"}
-              {stage === "walk" && "Let's open it together..."}
+              {stage === "walk" && "Waddle... waddle..."}
               {stage === "pull" && "Pull... pull... almost!"}
-              {stage === "burst" && "Chocolates & Gifts Unleashed!"}
+              {stage === "burst" &&
+                (minTimeDone && !isDataReady
+                  ? "Unwrapping your gifts..."
+                  : "Chocolates & Gifts Unleashed!")}
             </p>
           </motion.div>
 
