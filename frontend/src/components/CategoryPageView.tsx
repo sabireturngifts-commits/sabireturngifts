@@ -634,10 +634,11 @@ export function CategoryPageView({
           >
             <ChocolateMelt
               drips={5}
-              length={18}
-              barHeight={12}
+              length={14}
+              barHeight={10}
               cornerRadius={8}
               fallingDrops={false}
+              className="!z-[15]"
             />
             <div className="h-full overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] lg:max-h-[calc(100vh-148px)]">
               {renderFilterPanel()}
@@ -647,8 +648,15 @@ export function CategoryPageView({
           {/* Right Product Listing Column */}
           <div className="min-w-0 flex-1">
             {/* Breadcrumb + Header + Sort Bar */}
-            <div className="rounded-sm border border-[#EBDCD7] bg-[#FFFFFF] px-4 py-4 sm:px-5">
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#6F5A56]">
+            <div className="relative overflow-visible rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] px-4 pt-9 pb-4 sm:px-5 sm:pt-10">
+              <ChocolateMelt
+                drips={12}
+                length={16}
+                barHeight={10}
+                cornerRadius={8}
+                fallingDrops={false}
+              />
+              <div className="relative z-[3] flex flex-wrap items-center gap-1.5 text-[11px] text-[#6F5A56]">
                 <button
                   type="button"
                   onClick={onBackHome}

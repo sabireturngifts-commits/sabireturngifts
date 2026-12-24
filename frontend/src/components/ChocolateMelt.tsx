@@ -16,6 +16,7 @@ function makeEl<K extends keyof SVGElementTagNameMap>(
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const ease = (v: number) => v * v * (3 - 2 * v);
+const r1 = (v: number) => (Math.round(v * 2) / 2).toString();
 
 interface BlobNode {
   c: SVGCircleElement;
@@ -60,8 +61,8 @@ export interface ChocolateMeltProps {
 /**
  * Glossy gooey melting-chocolate crown overlay attached to the top edge and
  * corners of a `relative` container. Supports `"dark"` and `"mixed"`
- * (white + brown chocolate swirl) flavors, thin micro-layers for buttons, and
- * 2.2x drip acceleration on parent hover.
+ * (white + brown chocolate swirl) flavors, thin micro-layers for buttons,
+ * true offscreen rAF suspension, adaptive frame pacing, and 2.2x hover boost.
  */
 export function ChocolateMelt({
   drips = 4,
@@ -98,21 +99,14 @@ export function ChocolateMelt({
 
     let hover = false;
     let inView = true;
+    let pageVisible = !document.hidden;
     let width = 0;
+    let rafId = 0;
+    let last = 0;
 
     const darkLayer: LayerState = { g: darkG, blobs: [], drips: [] };
     const whiteLayer: LayerState | null =
       isMixed && whiteG ? { g: whiteG, blobs: [], drips: [] } : null;
-
-    const onEnter = () => {
-      hover = true;
-    };
-    const onLeave = () => {
-      hover = false;
-    };
-
-    parent.addEventListener("pointerenter", onEnter);
-    parent.addEventListener("pointerleave", onLeave);
 
     const buildLayer = (
       layer: LayerState,
@@ -134,15 +128,14 @@ export function ChocolateMelt({
           rx: cornerRadius,
         });
       } else {
-        // Creamy white chocolate ribbon segments draped along the top edge
         const segW = Math.max(36, Math.min(92, w / Math.max(2, Math.floor(dripCount * 0.85))));
         for (let sx = -padX + 6; sx < w - 10; sx += segW * rand(1.15, 1.55)) {
           const widthSeg = Math.min(w - sx + padX, segW * rand(0.55, 0.92));
           if (widthSeg > 14) {
             makeEl(g, "rect", {
-              x: sx,
+              x: r1(sx),
               y: -3,
-              width: widthSeg,
+              width: r1(widthSeg),
               height: Math.max(6, layerBarHeight - 2),
               rx: Math.min(cornerRadius, layerBarHeight / 2),
             });
@@ -151,26 +144,28 @@ export function ChocolateMelt({
       }
 
       layer.blobs = [];
+      const isMobile = window.innerWidth < 640;
       const blobScale = Math.min(1, layerBarHeight / 24);
       const blobMin = Math.max(3.2, 8 * blobScale);
       const blobMax = Math.max(5.2, 13 * blobScale);
       const yMin = Math.max(3, 10 * blobScale);
       const yMax = Math.max(6, 20 * blobScale);
-      const stepMin = isThin ? 11 : 14;
-      const stepMax = isThin ? 18 : 22;
+      const stepMin = isMobile ? 18 : isThin ? 12 : 16;
+      const stepMax = isMobile ? 28 : isThin ? 19 : 24;
       for (let x = 8; x < w - 4; x += rand(stepMin, stepMax)) {
         layer.blobs.push({
-          c: makeEl(g, "circle", { cx: x, r: rand(blobMin, blobMax) }),
+          c: makeEl(g, "circle", { cx: r1(x), r: r1(rand(blobMin, blobMax)) }),
           y: rand(yMin, yMax),
           ph: rand(0, Math.PI * 2),
         });
       }
 
-      const safeCount = Math.max(2, Math.min(dripCount, Math.floor(w / (isThin ? 26 : 36))));
+      const maxForScreen = isMobile ? Math.max(2, Math.ceil(dripCount * 0.72)) : dripCount;
+      const safeCount = Math.max(2, Math.min(maxForScreen, Math.floor(w / (isThin ? 28 : 38))));
       const inset = Math.min(14, w * 0.14);
       const span = Math.max(12, w - inset * 2);
       const denom = Math.max(1, safeCount - 1);
-      const rScale = isThin ? 0.42 : dripMaxLen < 30 ? 0.7 : 1;
+      const rScale = isThin ? 0.44 : dripMaxLen < 30 ? 0.7 : 1;
 
       layer.drips = Array.from({ length: safeCount }, (_, i) => {
         const baseFrac = safeCount === 1 ? 0.5 : i / denom;
@@ -191,8 +186,8 @@ export function ChocolateMelt({
           t: Math.random(),
           speed: rand(0.07, 0.14),
           neck: makeEl(g, "path", {}),
-          bulb: makeEl(g, "circle", { cx: x }),
-          drop: makeEl(g, "circle", { cx: x }),
+          bulb: makeEl(g, "circle", { cx: r1(x) }),
+          drop: makeEl(g, "circle", { cx: r1(x) }),
         };
       });
     };
@@ -203,7 +198,7 @@ export function ChocolateMelt({
       width = w;
 
       const filterW = String(Math.ceil(w + 48));
-      const filterH = String(Math.max(88, Math.round(barHeight + length + 86)));
+      const filterH = String(Math.max(84, Math.round(barHeight + length + (fallingDrops ? 82 : 28))));
       darkFilter.setAttribute("width", filterW);
       darkFilter.setAttribute("height", filterH);
       whiteFilter?.setAttribute("width", filterW);
@@ -227,11 +222,11 @@ export function ChocolateMelt({
     ) => {
       const baseTop = Math.max(3, layerBarHeight - (isThin ? 5 : 10));
       const baseEnd = Math.max(5, layerBarHeight - 2);
-      const amp = isThin ? 1.4 : 3;
+      const amp = isThin ? 1.4 : 2.8;
 
       for (let i = 0; i < layer.blobs.length; i++) {
         const b = layer.blobs[i];
-        b.c.setAttribute("cy", String(b.y + Math.sin(time * 0.9 + b.ph) * amp));
+        b.c.setAttribute("cy", r1(b.y + Math.sin(time * 0.9 + b.ph) * amp));
       }
 
       for (let i = 0; i < layer.drips.length; i++) {
@@ -242,15 +237,18 @@ export function ChocolateMelt({
         const end = baseEnd + p.len * (0.25 + 0.75 * (ease(grow) - ease(back)));
         const top = p.r * 1.45;
         const mid = Math.max(isThin ? 1.9 : 3.5, p.r * (0.85 - 0.3 * grow));
+        const neckCtrl = isThin ? 4 : 12;
         p.neck.setAttribute(
           "d",
-          `M${p.x - top} ${baseTop} C${p.x - mid} ${baseEnd + 2} ${p.x - mid} ${end - (isThin ? 4 : 12)} ${p.x - mid} ${end} H${p.x + mid} C${p.x + mid} ${end - (isThin ? 4 : 12)} ${p.x + mid} ${baseEnd + 2} ${p.x + top} ${baseTop}Z`
+          `M${r1(p.x - top)} ${baseTop} C${r1(p.x - mid)} ${baseEnd + 2} ${r1(p.x - mid)} ${r1(end - neckCtrl)} ${r1(p.x - mid)} ${r1(end)} H${r1(p.x + mid)} C${r1(p.x + mid)} ${r1(end - neckCtrl)} ${r1(p.x + mid)} ${baseEnd + 2} ${r1(p.x + top)} ${baseTop}Z`
         );
-        p.bulb.setAttribute("cy", String(end));
-        p.bulb.setAttribute("r", String(p.r * (0.9 + 0.25 * grow - 0.25 * back)));
-        const falls = fallingDrops && back > 0 && p.len > 26;
-        p.drop.setAttribute("cy", String(baseEnd + p.len + back * back * 68));
-        p.drop.setAttribute("r", String(falls ? p.r * (1 - 0.35 * back) : 0));
+        p.bulb.setAttribute("cy", r1(end));
+        p.bulb.setAttribute("r", r1(p.r * (0.9 + 0.25 * grow - 0.25 * back)));
+        if (fallingDrops) {
+          const falls = back > 0 && p.len > 26;
+          p.drop.setAttribute("cy", r1(baseEnd + p.len + back * back * 68));
+          p.drop.setAttribute("r", falls ? r1(p.r * (1 - 0.35 * back)) : "0");
+        }
       }
     };
 
@@ -264,10 +262,54 @@ export function ChocolateMelt({
       }
     };
 
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      last = 0;
+    };
+
+    const frame = (ms: number) => {
+      if (!inView || !pageVisible || still) {
+        rafId = 0;
+        last = 0;
+        return;
+      }
+      const minInterval = window.innerWidth < 640 ? 45 : 33;
+      if (!last || ms - last >= minInterval) {
+        const dt = last ? Math.min((ms - last) / 1000, 0.1) : 0;
+        last = ms;
+        draw(ms / 1000, dt);
+      }
+      rafId = requestAnimationFrame(frame);
+    };
+
+    const startLoop = () => {
+      if (still || rafId || !inView || !pageVisible) return;
+      rafId = requestAnimationFrame(frame);
+    };
+
+    const onEnter = () => {
+      hover = true;
+    };
+    const onLeave = () => {
+      hover = false;
+    };
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible) startLoop();
+      else stopLoop();
+    };
+
+    parent.addEventListener("pointerenter", onEnter);
+    parent.addEventListener("pointerleave", onLeave);
+    document.addEventListener("visibilitychange", onVisibility);
+
     const resizeObserver = new ResizeObserver(() => {
       if (parent.clientWidth !== width) {
         layout();
-        if (still) draw(0, 0);
+        draw(0, 0);
       }
     });
     resizeObserver.observe(parent);
@@ -277,6 +319,11 @@ export function ChocolateMelt({
         ? new IntersectionObserver(
             (entries) => {
               inView = entries.some((e) => e.isIntersecting);
+              if (inView) {
+                startLoop();
+              } else {
+                stopLoop();
+              }
             },
             { rootMargin: "120px" }
           )
@@ -284,30 +331,14 @@ export function ChocolateMelt({
     intersectionObserver?.observe(parent);
 
     layout();
-
-    let rafId = 0;
-    let last = 0;
-
-    if (still) {
-      draw(0, 0);
-    } else {
-      const frame = (ms: number) => {
-        if (inView && (!last || ms - last > 30)) {
-          const dt = last ? Math.min((ms - last) / 1000, 0.1) : 0;
-          last = ms;
-          draw(ms / 1000, dt);
-        } else if (!inView) {
-          last = ms;
-        }
-        rafId = requestAnimationFrame(frame);
-      };
-      rafId = requestAnimationFrame(frame);
-    }
+    draw(0, 0);
+    startLoop();
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      stopLoop();
       parent.removeEventListener("pointerenter", onEnter);
       parent.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
       resizeObserver.disconnect();
       intersectionObserver?.disconnect();
       darkG.textContent = "";
@@ -315,8 +346,8 @@ export function ChocolateMelt({
     };
   }, [barHeight, cornerRadius, drips, fallingDrops, length, variant]);
 
-  const gooBlur = barHeight <= 9 ? 2.4 : 4.5;
-  const softBlur = barHeight <= 9 ? 1.8 : 3.5;
+  const gooBlur = barHeight <= 9 ? 2.4 : 4.2;
+  const softBlur = barHeight <= 9 ? 1.8 : 3.2;
   const matrixVals =
     barHeight <= 9
       ? "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
@@ -328,7 +359,7 @@ export function ChocolateMelt({
       ref={svgRef}
       aria-hidden="true"
       className={`pointer-events-none absolute -top-px left-0 z-[2] w-full overflow-visible ${className}`}
-      style={{ height: svgHeight }}
+      style={{ height: svgHeight, contain: "layout style" }}
     >
       <defs>
         <filter
@@ -363,7 +394,7 @@ export function ChocolateMelt({
             in="goo"
             dx="0"
             dy={barHeight <= 9 ? 2 : 4}
-            stdDeviation={barHeight <= 9 ? 1.8 : 3}
+            stdDeviation={barHeight <= 9 ? 1.8 : 2.8}
             floodColor="#2a0f04"
             floodOpacity=".35"
             result="base"
@@ -407,8 +438,8 @@ export function ChocolateMelt({
             <feDropShadow
               in="goo"
               dx="0"
-              dy={barHeight <= 9 ? 1.8 : 3.5}
-              stdDeviation={barHeight <= 9 ? 1.6 : 2.6}
+              dy={barHeight <= 9 ? 1.8 : 3.2}
+              stdDeviation={barHeight <= 9 ? 1.6 : 2.4}
               floodColor="#3b1d12"
               floodOpacity=".3"
               result="base"

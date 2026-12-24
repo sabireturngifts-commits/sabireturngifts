@@ -9,6 +9,7 @@ import { BulkInquiryModal } from "@/components/BulkInquiryModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CategoryDirectory } from "@/components/CategoryDirectory";
 import { CategoryPageView } from "@/components/CategoryPageView";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { ComboBuilderModal } from "@/components/ComboBuilderModal";
 import { ComboBuilderStudio } from "@/components/ComboBuilderStudio";
 import { CustomerAuthModal } from "@/components/CustomerAuthModal";
@@ -629,8 +630,15 @@ export function App() {
         ) : route.view === "combo" ? (
           <div className="bg-[#FFF5F2] py-8 sm:py-12">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="rounded-sm border border-[#EBDCD7] bg-[#FFFFFF] p-5 sm:p-8">
-                <div className="mb-6 border-b border-[#EBDCD7] pb-4">
+              <div className="relative overflow-visible rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] px-5 pt-12 pb-6 sm:px-8 sm:pt-14 sm:pb-8">
+                <ChocolateMelt
+                  drips={14}
+                  length={22}
+                  barHeight={12}
+                  cornerRadius={8}
+                  fallingDrops={false}
+                />
+                <div className="relative z-[3] mb-6 border-b border-[#EBDCD7] pb-4">
                   <p className="text-[11px] font-semibold tracking-[0.2em] text-[#593C3B] uppercase">
                     Interactive Gift Studio
                   </p>
