@@ -4,46 +4,11 @@ import {
   useContext,
   useEffect,
   useRef,
-  useState,
 } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, X } from "lucide-react";
-import {
-  ChocolateBarSVG,
-  DizzyStarSVG,
-  MiniGiftSVG,
-} from "@/components/mascot/MascotArtwork";
-import { RiggedPanda, type PandaPose } from "@/components/mascot/RiggedPanda";
-import { cn } from "@/lib/utils";
-
-type IdleAct =
-  | "idle"
-  | "dance"
-  | "juggle"
-  | "wave"
-  | "dizzy"
-  | "dragging"
-  | "walk-to-rope"
-  | "pull-rope"
-  | "walk-home";
-
-interface FlyingGift {
-  id: number;
-  kind: "gift" | "choco";
-  fromX: number;
-  fromY: number;
-  toX: number;
-  toY: number;
-}
-
-interface DustPuff {
-  id: number;
-  x: number;
-  y: number;
-}
+import { PANDA_DATA_URL } from "@/components/mascot/pandaImageData";
+import "@/components/mascot/panda.css";
 
 interface PandaContextValue {
-  throwGiftAt: (targetEl: HTMLElement | null) => void;
   pullRopeAt: (targetEl: HTMLElement | null, onComplete: () => void) => void;
   say: (message: string, durationMs?: number) => void;
 }
@@ -54,7 +19,6 @@ export function usePanda(): PandaContextValue {
   const ctx = useContext(PandaContext);
   if (!ctx) {
     return {
-      throwGiftAt: () => {},
       pullRopeAt: (_el, cb) => cb(),
       say: () => {},
     };
@@ -62,559 +26,370 @@ export function usePanda(): PandaContextValue {
   return ctx;
 }
 
+const BURST_ITEMS = ["🍫", "🍬", "🍭", "🎁", "🎉", "✨", "🍩"];
+const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+const R = Math.random;
+
+function fly(
+  ch: string,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  ms: number,
+  arc = 120
+) {
+  const f = document.createElement("span");
+  f.className = "pf";
+  f.textContent = ch;
+  document.body.appendChild(f);
+  f.animate(
+    [
+      { left: `${x0}px`, top: `${y0}px` },
+      {
+        left: `${(x0 + x1) / 2}px`,
+        top: `${Math.min(y0, y1) - arc}px`,
+        rotate: "200deg",
+      },
+      { left: `${x1}px`, top: `${y1}px`, rotate: "400deg" },
+    ],
+    { duration: ms, fill: "forwards" }
+  );
+  window.setTimeout(() => f.remove(), ms + 40);
+}
+
+function burst(x: number, y: number, n: number) {
+  for (let i = 0; i < n; i++) {
+    fly(
+      BURST_ITEMS[i % BURST_ITEMS.length],
+      x,
+      y,
+      x + (R() - 0.5) * window.innerWidth,
+      window.innerHeight + 40,
+      1100 + R() * 800,
+      80 + R() * 300
+    );
+  }
+}
+
 interface PandaProviderProps {
   children: React.ReactNode;
   active?: boolean;
 }
 
-const FUN_LINES = [
-  "Want a chocolate? 🍫",
-  "Ooh, great pick! 🎁",
-  "Spin me to see stars! 🌀",
-  "Check out our combos!",
-  "Wheee~ gift juggle!",
-];
-
 export function PandaProvider({ children, active = true }: PandaProviderProps) {
-  const [minimized, setMinimized] = useState(false);
-  const [act, setAct] = useState<IdleAct>("wave");
-  const [bubble, setBubble] = useState<string | null>(null);
-  const [juggleAngle, setJuggleAngle] = useState(0);
-  const [flights, setFlights] = useState<FlyingGift[]>([]);
-  const [puffs, setPuffs] = useState<DustPuff[]>([]);
-  const [facingRight, setFacingRight] = useState(true);
+  const sayRef = useRef<(msg: string, ms?: number) => void>(() => {});
+  const pullRef = useRef<(el: HTMLElement | null, cb: () => void) => void>(
+    (_el, cb) => cb()
+  );
 
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [dragSpin, setDragSpin] = useState(0);
-  const dragRef = useRef<{
-    active: boolean;
-    startX: number;
-    startY: number;
-    lastX: number;
-    lastY: number;
-    totalDist: number;
-    spinAccum: number;
-  }>({
-    active: false,
-    startX: 0,
-    startY: 0,
-    lastX: 0,
-    lastY: 0,
-    totalDist: 0,
-    spinAccum: 0,
-  });
-
-  // Walk-to-rope & tug coordinates relative to corner home
-  const [walkDest, setWalkDest] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const isBusyRef = useRef(false);
-  const isDizzyRef = useRef(false);
-  const pandaRef = useRef<HTMLDivElement>(null);
-  const bubbleTimerRef = useRef<number | null>(null);
-  const idRef = useRef(1);
-
-  const say = useCallback((message: string, durationMs = 2800) => {
-    setBubble(message);
-    if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
-    bubbleTimerRef.current = window.setTimeout(() => setBubble(null), durationMs);
-  }, []);
-
-  const spawnPuff = useCallback((x: number, y: number) => {
-    const id = idRef.current++;
-    setPuffs((prev) => [...prev.slice(-8), { id, x, y }]);
-    window.setTimeout(() => {
-      setPuffs((prev) => prev.filter((p) => p.id !== id));
-    }, 520);
-  }, []);
-
-  // Greet visitor once storefront enters after preloader
   useEffect(() => {
-    if (!active || minimized) return;
-    const t = window.setTimeout(() => {
-      say("Hi! Welcome to Sabi! 🎉", 4000);
-      setAct("dance");
-    }, 280);
-    return () => window.clearTimeout(t);
-  }, [active, minimized, say]);
+    if (!active) return;
 
-  // Auto-cycle playful idle acts
-  useEffect(() => {
-    if (!active || minimized) return;
-    const acts: IdleAct[] = ["dance", "juggle", "idle", "wave", "juggle", "dance"];
-    let idx = 0;
-    const interval = window.setInterval(() => {
-      if (dragRef.current.active || isDizzyRef.current || isBusyRef.current) return;
-      idx = (idx + 1) % acts.length;
-      setAct(acts[idx]);
-    }, 6200);
-    return () => window.clearInterval(interval);
-  }, [active, minimized]);
+    const pm = document.createElement("div");
+    pm.id = "pm";
+    pm.className = "pz";
+    pm.setAttribute("data-no-panda", "");
 
-  // Smooth circular rotation angle while juggling gifts like a joker
-  useEffect(() => {
-    if (act !== "juggle") return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
-      setJuggleAngle((prev) => (prev + dt * 200) % 360);
-      raf = requestAnimationFrame(tick);
+    const pb = document.createElement("div");
+    pb.id = "pb";
+
+    const rig = document.createElement("img");
+    rig.className = "rig";
+    rig.alt = "Panda";
+    rig.draggable = false;
+    rig.src = PANDA_DATA_URL;
+
+    pm.append(pb, rig);
+    document.body.appendChild(pm);
+
+    let pos = { x: 0, y: 0 };
+    let busy = false;
+    let last = Date.now();
+    let bubbleTimer: number | null = null;
+    let mounted = true;
+    let pending = false;
+    let passBtn: HTMLElement | null = null;
+    const timeouts: number[] = [];
+
+    const size = () => pm.offsetWidth || 120;
+    const height = () => pm.offsetHeight || size() * 1.12;
+    const home = () => ({ x: 8, y: window.innerHeight - height() - 8 });
+    const mid = () => ({ x: pos.x + size() / 2, y: pos.y + height() / 2 });
+
+    const place = (p: { x: number; y: number }) => {
+      pos = p;
+      pm.style.translate = `${p.x}px ${p.y}px`;
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [act]);
 
-  const spawnFlight = useCallback(
-    (toX: number, toY: number) => {
-      const rect = pandaRef.current?.getBoundingClientRect();
-      const fromX = rect ? rect.left + rect.width * 0.5 : 56;
-      const fromY = rect ? rect.top + rect.height * 0.4 : window.innerHeight - 72;
-      const id = idRef.current++;
-      const kind: "gift" | "choco" = id % 2 === 0 ? "choco" : "gift";
+    const walk = async (p: { x: number; y: number }) => {
+      if (!mounted) return;
+      pm.classList.add("walk");
+      pm.style.transition = "translate .9s linear";
+      place(p);
+      await wait(900);
+      if (!mounted) return;
+      pm.classList.remove("walk");
+      pm.style.transition = "";
+    };
 
-      setFlights((prev) => [...prev.slice(-4), { id, kind, fromX, fromY, toX, toY }]);
-      window.setTimeout(() => {
-        setFlights((prev) => prev.filter((f) => f.id !== id));
-        spawnPuff(toX, toY);
-      }, 330);
-    },
-    [spawnPuff]
-  );
+    const say = (text: string, ms = 2500) => {
+      if (!mounted) return;
+      pb.textContent = text;
+      if (bubbleTimer) window.clearTimeout(bubbleTimer);
+      bubbleTimer = window.setTimeout(() => {
+        if (mounted) pb.textContent = "";
+      }, ms);
+    };
 
-  const throwGiftAt = useCallback(
-    (targetEl: HTMLElement | null) => {
-      if (!active || minimized || isBusyRef.current || !targetEl) return;
-      const rect = targetEl.getBoundingClientRect();
-      spawnFlight(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    },
-    [active, minimized, spawnFlight]
-  );
+    sayRef.current = say;
 
-  // Global non-blocking click reaction: panda throws a tiny gift to clicked buttons
-  useEffect(() => {
-    if (!active || minimized) return;
-    const onGlobalClick = (e: MouseEvent) => {
+    const acts: Array<() => void | Promise<void>> = [
+      () => {
+        pm.classList.add("hip");
+        say("Dance time! 💃");
+        const id = window.setTimeout(() => {
+          if (mounted) pm.classList.remove("hip");
+        }, 4000);
+        timeouts.push(id);
+      },
+      async () => {
+        say("Watch me juggle! 🤹");
+        for (let i = 0; i < 10; i++) {
+          if (!mounted || busy) return;
+          const m = mid();
+          const d = i % 2 ? 1 : -1;
+          fly("🎁", m.x - d * 35, m.y, m.x + d * 35, m.y, 750, size());
+          await wait(250);
+        }
+      },
+      () => {
+        say("Gifts for you! 🎁");
+        const m = mid();
+        for (let i = 0; i < 8; i++) {
+          const id = window.setTimeout(() => {
+            if (!mounted) return;
+            fly(
+              i % 2 ? "🎁" : "🍫",
+              m.x,
+              m.y,
+              R() * window.innerWidth,
+              window.innerHeight + 40,
+              1400,
+              200 + R() * 200
+            );
+          }, i * 150);
+          timeouts.push(id);
+        }
+      },
+    ];
+
+    // Place in left corner & greet!
+    place(home());
+    say("Hi! 👋 Welcome!", 2500);
+    const greetDanceId = window.setTimeout(() => {
+      if (mounted && !busy) void acts[0]();
+    }, 2600);
+    timeouts.push(greetDanceId);
+
+    // Idle entertainment loop
+    let actIdx = 0;
+    const idleInterval = window.setInterval(() => {
+      if (mounted && !busy && !document.hidden && Date.now() - last > 6000) {
+        void acts[actIdx++ % acts.length]();
+        last = Date.now();
+      }
+    }, 1000);
+
+    // Drag, spin & drop -> Dizzy cartoon stars!
+    let dragState: { x: number; y: number; a: number } | null = null;
+    pm.onpointerdown = (e) => {
+      if (busy) return;
+      busy = true;
+      pm.classList.remove("pull", "hip", "dizzy");
+      dragState = { x: e.clientX - pos.x, y: e.clientY - pos.y, a: 0 };
+      pm.setPointerCapture(e.pointerId);
+      say("Wheee!");
+    };
+
+    pm.onpointermove = (e) => {
+      if (!dragState) return;
+      place({ x: e.clientX - dragState.x, y: e.clientY - dragState.y });
+      dragState.a += 18;
+      rig.style.rotate = `${dragState.a}deg`;
+    };
+
+    const handleDrop = async () => {
+      if (!dragState) return;
+      dragState = null;
+      rig.style.rotate = "";
+      pm.style.transition = "translate .5s cubic-bezier(.5,0,1,1)";
+      place({
+        x: Math.max(0, Math.min(pos.x, window.innerWidth - size())),
+        y: window.innerHeight - height() - 8,
+      });
+      await wait(500);
+      if (!mounted) return;
+
+      pm.classList.add("dizzy");
+      say("So dizzy… 😵‍💫", 2800);
+      const stars = [0, 1, 2].map(() => {
+        const s = document.createElement("span");
+        s.className = "pf";
+        s.textContent = "💫";
+        document.body.appendChild(s);
+        return s;
+      });
+      const t0 = Date.now();
+      const orbitTimer = window.setInterval(() => {
+        const k = (Date.now() - t0) / 200;
+        stars.forEach((s, i) => {
+          s.style.left = `${pos.x + size() / 2 + Math.cos(k + i * 2.1) * size() * 0.45}px`;
+          s.style.top = `${pos.y + size() * 0.1 + Math.sin(k + i * 2.1) * size() * 0.15}px`;
+        });
+      }, 30);
+
+      await wait(2800);
+      window.clearInterval(orbitTimer);
+      stars.forEach((s) => s.remove());
+      if (!mounted) return;
+
+      pm.classList.remove("dizzy");
+      await walk(home());
+      busy = false;
+      last = Date.now();
+    };
+
+    pm.onpointerup = () => void handleDrop();
+    pm.onpointercancel = () => void handleDrop();
+
+    // Throw a gift at any clicked button; execute button click when it lands!
+    const throwAt = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      if (target.closest("[data-panda-root]") || target.closest("[data-panda-rope]")) {
+      const b = target.closest(
+        "button,a.btn,[role=button],input[type=submit],input[type=button]"
+      ) as HTMLButtonElement | null;
+      last = Date.now();
+      if (
+        !b ||
+        b === passBtn ||
+        b.closest("[data-no-panda]") ||
+        b.closest("[data-panda-rope]") ||
+        e.ctrlKey ||
+        e.metaKey ||
+        b.disabled
+      ) {
         return;
       }
-      const btn = target.closest("button, a[href]") as HTMLElement | null;
-      if (!btn) return;
-      const rect = btn.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      spawnFlight(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (pending) return;
+      pending = true;
+
+      const r = b.getBoundingClientRect();
+      const m = mid();
+      const x = r.x + r.width / 2;
+      const y = r.y + r.height / 2;
+      rig.animate(
+        [{ rotate: "-20deg" }, { rotate: "20deg" }, { rotate: "0deg" }],
+        300
+      );
+      fly("🎁", m.x, m.y, x, y, 450);
+
+      const id = window.setTimeout(() => {
+        pending = false;
+        burst(x, y, 8);
+        passBtn = b;
+        b.click();
+        passBtn = null;
+      }, 450);
+      timeouts.push(id);
     };
-    window.addEventListener("click", onGlobalClick, true);
-    return () => window.removeEventListener("click", onGlobalClick, true);
-  }, [active, minimized, spawnFlight]);
 
-  // Multi-step bouncy waddle-walk + footprint dust puffs + comedic double rope-yank!
+    // Rope-pull choreography for View More buttons
+    pullRef.current = (targetEl, onComplete) => {
+      if (!targetEl || busy) {
+        onComplete();
+        return;
+      }
+      const runPull = async () => {
+        busy = true;
+        targetEl.scrollIntoView({ block: "center", behavior: "smooth" });
+        await wait(500);
+        if (!mounted) return;
+
+        const r = targetEl.getBoundingClientRect();
+        await walk({
+          x: Math.max(8, Math.min(window.innerWidth - size() - 8, r.x + r.width / 2 - size() / 2)),
+          y: Math.max(20, Math.min(window.innerHeight - height() - 8, r.bottom + 20)),
+        });
+        if (!mounted) return;
+
+        say("Heave ho! 💪");
+        pm.classList.add("pull");
+        const rope = targetEl.querySelector(".pr");
+        rope?.animate(
+          [
+            { transform: "scaleY(1)" },
+            { transform: "scaleY(1.6)" },
+            { transform: "scaleY(1)" },
+          ],
+          { duration: 400, iterations: 2 }
+        );
+        pm.animate(
+          [
+            { transform: "none" },
+            { transform: "translateY(30px)" },
+            { transform: "none" },
+          ],
+          { duration: 400, iterations: 2 }
+        );
+        await wait(800);
+        if (!mounted) return;
+
+        pm.classList.remove("pull");
+        burst(r.x + r.width / 2, r.y, 14);
+        onComplete();
+        await walk(home());
+        busy = false;
+        last = Date.now();
+      };
+      void runPull();
+    };
+
+    const onResize = () => {
+      if (!busy) place(home());
+    };
+
+    window.addEventListener("resize", onResize);
+    document.addEventListener("click", throwAt, true);
+
+    return () => {
+      mounted = false;
+      if (bubbleTimer) window.clearTimeout(bubbleTimer);
+      window.clearInterval(idleInterval);
+      timeouts.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("click", throwAt, true);
+      pm.remove();
+    };
+  }, [active]);
+
   const pullRopeAt = useCallback(
-    (targetEl: HTMLElement | null, onComplete: () => void) => {
-      if (!active || minimized || !targetEl || isBusyRef.current) {
-        onComplete();
-        return;
-      }
-
-      const pandaRect = pandaRef.current?.getBoundingClientRect();
-      const targetRect = targetEl.getBoundingClientRect();
-      if (!pandaRect) {
-        onComplete();
-        return;
-      }
-
-      const homeX = pandaRect.left + pandaRect.width / 2;
-      const homeY = pandaRect.top + pandaRect.height / 2;
-      const destScreenX = Math.max(
-        60,
-        Math.min(window.innerWidth - 65, targetRect.left + targetRect.width / 2)
-      );
-      const destScreenY = Math.max(
-        90,
-        Math.min(window.innerHeight - 55, targetRect.bottom + 30)
-      );
-      const dx = destScreenX - homeX;
-      const dy = destScreenY - homeY;
-
-      isBusyRef.current = true;
-      setFacingRight(dx >= 0);
-      setWalkDest({ x: dx, y: dy });
-      setAct("walk-to-rope");
-      say("Coming to pull! 🐾", 1200);
-
-      // Leave cute footstep dust puffs along the walk path!
-      [0.2, 0.4, 0.6, 0.8].forEach((t, i) => {
-        window.setTimeout(() => {
-          spawnPuff(homeX + dx * t, homeY + dy * t + 26);
-        }, 120 + i * 115);
-      });
-
-      // Arrive & double-tug the braided rope!
-      window.setTimeout(() => {
-        setAct("pull-rope");
-        say("Heave... ho! 🪢", 900);
-        spawnPuff(destScreenX, targetRect.bottom);
-      }, 560);
-
-      // Fire actual navigation right as the second yank bursts!
-      window.setTimeout(() => {
-        spawnPuff(destScreenX - 18, targetRect.bottom - 4);
-        spawnPuff(destScreenX + 18, targetRect.bottom - 4);
-        onComplete();
-        setFacingRight(false);
-        setAct("walk-home");
-      }, 1020);
-
-      // Arrive back at home corner & dance!
-      window.setTimeout(() => {
-        setFacingRight(true);
-        setWalkDest({ x: 0, y: 0 });
-        isBusyRef.current = false;
-        setAct("dance");
-      }, 1520);
+    (el: HTMLElement | null, cb: () => void) => {
+      pullRef.current(el, cb);
     },
-    [active, minimized, say, spawnPuff]
+    []
   );
 
-  // Pointer drag / spin / drop -> Dizzy cartoon stars!
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isBusyRef.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastY: e.clientY,
-      totalDist: 0,
-      spinAccum: 0,
-    };
-    setAct("dragging");
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current.active) return;
-    const dx = e.clientX - dragRef.current.lastX;
-    const dy = e.clientY - dragRef.current.lastY;
-    dragRef.current.lastX = e.clientX;
-    dragRef.current.lastY = e.clientY;
-    dragRef.current.totalDist += Math.hypot(dx, dy);
-    dragRef.current.spinAccum += dx * 2.2 - dy * 0.4;
-
-    setDragOffset({
-      x: e.clientX - dragRef.current.startX,
-      y: e.clientY - dragRef.current.startY,
-    });
-    setDragSpin(dragRef.current.spinAccum);
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current.active) return;
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      // Ignore
-    }
-    const moved = dragRef.current.totalDist;
-    dragRef.current.active = false;
-    setDragOffset({ x: 0, y: 0 });
-    setDragSpin(0);
-
-    if (moved > 35) {
-      isDizzyRef.current = true;
-      setAct("dizzy");
-      say("Whoa! I'm dizzy! ⭐", 3600);
-      const rect = pandaRef.current?.getBoundingClientRect();
-      if (rect) spawnPuff(rect.left + rect.width / 2, rect.bottom - 6);
-      window.setTimeout(() => {
-        isDizzyRef.current = false;
-        setAct("dance");
-      }, 3600);
-    } else {
-      setAct("juggle");
-      say(FUN_LINES[Math.floor(Math.random() * FUN_LINES.length)], 2600);
-    }
-  };
-
-  const juggleItems = [
-    { kind: "gift" as const, offset: 0 },
-    { kind: "choco" as const, offset: 120 },
-    { kind: "gift" as const, offset: 240 },
-  ];
-
-  // Keyframes for each lively act (including real bouncy waddle-walk!)
-  const bodyAnimate =
-    act === "dragging"
-      ? { x: dragOffset.x, y: dragOffset.y, rotate: dragSpin, scale: 1.08, scaleY: 1 }
-      : act === "walk-to-rope"
-        ? {
-            x: walkDest.x,
-            y: [0, walkDest.y * 0.25 - 18, walkDest.y * 0.5, walkDest.y * 0.75 - 18, walkDest.y],
-            rotate: [-12, 12, -12, 12, 0],
-            scaleY: [0.94, 1.08, 0.94, 1.08, 1],
-            scale: 1,
-          }
-        : act === "pull-rope"
-          ? {
-              x: walkDest.x,
-              y: [walkDest.y, walkDest.y + 18, walkDest.y + 2, walkDest.y + 22, walkDest.y],
-              rotate: [0, -14, 6, -18, 0],
-              scaleY: [1, 0.88, 1.04, 0.86, 1],
-              scale: 1,
-            }
-          : act === "walk-home"
-            ? {
-                x: 0,
-                y: [walkDest.y, walkDest.y * 0.5 - 18, 0],
-                rotate: [12, -12, 0],
-                scaleY: [0.94, 1.08, 1],
-                scale: 1,
-              }
-            : act === "dizzy"
-              ? {
-                  x: [0, -8, 8, -6, 6, 0],
-                  y: [0, -12, 0, -5, 0],
-                  rotate: [0, -14, 14, -10, 10, 0],
-                  scaleY: 1,
-                  scale: 1,
-                }
-              : act === "dance"
-                ? {
-                    x: [0, -7, 7, -7, 7, 0],
-                    y: [0, -9, 0, -9, 0],
-                    rotate: [0, -10, 10, -10, 10, 0],
-                    scaleY: [1, 1.05, 0.95, 1.05, 1],
-                    scale: 1,
-                  }
-                : act === "wave"
-                  ? {
-                      x: 0,
-                      y: [0, -6, 0],
-                      rotate: [0, -8, 8, -5, 0],
-                      scaleY: 1,
-                      scale: 1,
-                    }
-                  : act === "juggle"
-                    ? {
-                        x: 0,
-                        y: [0, -5, 0],
-                        rotate: [0, -4, 4, 0],
-                        scaleY: 1,
-                        scale: 1,
-                      }
-                    : { x: 0, y: 0, rotate: 0, scaleY: 1, scale: 1 };
-
-  const bodyTransition =
-    act === "dragging"
-      ? { duration: 0.04 }
-      : act === "walk-to-rope"
-        ? { duration: 0.56, ease: "easeInOut" as const }
-        : act === "pull-rope"
-          ? { duration: 0.46, ease: "easeInOut" as const }
-          : act === "walk-home"
-            ? { duration: 0.5, ease: "easeInOut" as const }
-            : act === "dizzy"
-              ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" as const }
-              : act === "dance"
-                ? { duration: 1.75, repeat: Infinity, ease: "easeInOut" as const }
-                : act === "wave"
-                  ? { duration: 1.5, repeat: Infinity, ease: "easeInOut" as const }
-                  : { type: "spring" as const, stiffness: 260, damping: 20 };
+  const say = useCallback((msg: string, ms?: number) => {
+    sayRef.current(msg, ms);
+  }, []);
 
   return (
-    <PandaContext.Provider value={{ throwGiftAt, pullRopeAt, say }}>
+    <PandaContext.Provider value={{ pullRopeAt, say }}>
       {children}
-
-      {/* Flying Gift/Chocolate Projectiles & Paw Dust Puffs */}
-      <div className="pointer-events-none fixed inset-0 z-[70] overflow-hidden">
-        {flights.map((f) => (
-          <motion.div
-            key={f.id}
-            initial={{ x: f.fromX - 18, y: f.fromY - 18, scale: 0.45, rotate: -20, opacity: 1 }}
-            animate={{
-              x: f.toX - 18,
-              y: [f.fromY - 18, Math.min(f.fromY, f.toY) - 70, f.toY - 18],
-              scale: [0.5, 1.05, 0.72],
-              rotate: [0, 190, 340],
-              opacity: [1, 1, 0.85],
-            }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-0 left-0"
-          >
-            {f.kind === "choco" ? (
-              <ChocolateBarSVG className="w-10 drop-shadow-md" />
-            ) : (
-              <MiniGiftSVG className="w-9 drop-shadow-md" />
-            )}
-          </motion.div>
-        ))}
-
-        {puffs.map((p) => (
-          <motion.div
-            key={`puff-${p.id}`}
-            initial={{ x: p.x, y: p.y, scale: 0.4, opacity: 0.95 }}
-            animate={{ scale: 1.65, opacity: 0 }}
-            transition={{ duration: 0.48, ease: "easeOut" }}
-            className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2"
-          >
-            <div className="relative size-8">
-              <span className="absolute top-0 left-1/2 size-1.5 rounded-full bg-[#F4B936]" />
-              <span className="absolute right-0 bottom-1 size-1.5 rounded-full bg-[#E14D5C]" />
-              <span className="absolute bottom-1 left-0 size-2 rounded-full bg-[#DEC9C2]" />
-              <span className="absolute top-1/2 right-1 size-1 rounded-full bg-[#D9A69C]" />
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Left-Corner Interactive Panda Mascot */}
-      {active && (
-        <div
-          data-panda-root="true"
-          className="fixed bottom-3 left-3 z-40 sm:bottom-5 sm:left-5"
-        >
-          {minimized ? (
-            <button
-              type="button"
-              onClick={() => {
-                setMinimized(false);
-                say("I'm back! 🎉", 2400);
-              }}
-              aria-label="Show Panda Mascot"
-              className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#DEC9C2] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#593C3B] shadow-md transition-transform hover:scale-105"
-            >
-              <RiggedPanda pose="wave" className="size-6 shrink-0" />
-              <span>Panda</span>
-              <ArrowRight className="size-3" />
-            </button>
-          ) : (
-            <div className="group relative">
-              <button
-                type="button"
-                onClick={() => setMinimized(true)}
-                aria-label="Hide Panda Mascot"
-                title="Hide Panda"
-                className="absolute -top-1 -right-1 z-30 flex size-5 cursor-pointer items-center justify-center rounded-full border border-[#DEC9C2] bg-[#FFFFFF] text-[#6F5A56] opacity-70 shadow-xs transition-opacity hover:bg-[#593C3B] hover:text-[#FFF5F2] hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-              >
-                <X className="size-2.5" />
-              </button>
-
-              {/* Cute Speech Bubble */}
-              <AnimatePresence>
-                {bubble && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.92 }}
-                    className="pointer-events-none absolute bottom-full left-1 z-30 mb-2 w-max max-w-[180px] rounded-xl border border-[#DEC9C2] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#332725] shadow-md"
-                  >
-                    {bubble}
-                    <span className="absolute -bottom-1.5 left-4 size-2.5 rotate-45 border-r border-b border-[#DEC9C2] bg-[#FFFFFF]" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Draggable & Animated Panda Body */}
-              <motion.div
-                ref={pandaRef}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                onPointerCancel={handlePointerUp}
-                animate={bodyAnimate}
-                transition={bodyTransition}
-                className={cn(
-                  "relative w-16 touch-none select-none sm:w-20 lg:w-24",
-                  act === "dragging" ? "z-50 cursor-grabbing" : "cursor-grab"
-                )}
-                title="Click me to juggle, or drag & spin me!"
-              >
-                {/* Floating Musical Notes While Hip-Dancing */}
-                {act === "dance" && (
-                  <div className="pointer-events-none absolute -top-5 right-0 flex gap-1 text-sm font-bold text-[#593C3B]">
-                    <motion.span
-                      animate={{ y: [0, -10, 0], opacity: [0.4, 1, 0.4] }}
-                      transition={{ duration: 1.2, repeat: Infinity }}
-                    >
-                      ♪
-                    </motion.span>
-                    <motion.span
-                      animate={{ y: [0, -12, 0], opacity: [0.3, 1, 0.3] }}
-                      transition={{ duration: 1.4, repeat: Infinity, delay: 0.3 }}
-                      className="text-[#D9A69C]"
-                    >
-                      ♫
-                    </motion.span>
-                  </div>
-                )}
-
-                {/* Circus Joker Juggling Gifts & Chocolates Orbit */}
-                {act === "juggle" && (
-                  <div className="pointer-events-none absolute inset-x-0 -top-9 flex h-12 items-center justify-center sm:-top-11">
-                    {juggleItems.map((item) => {
-                      const rad = ((juggleAngle + item.offset) * Math.PI) / 180;
-                      const tx = Math.cos(rad) * 34;
-                      const ty = Math.sin(rad) * 18;
-                      return (
-                        <div
-                          key={`${item.kind}-${item.offset}`}
-                          style={{
-                            transform: `translate(${tx}px, ${ty}px) rotate(${juggleAngle * 1.4}deg)`,
-                          }}
-                          className="absolute"
-                        >
-                          {item.kind === "choco" ? (
-                            <ChocolateBarSVG className="w-7 drop-shadow-sm sm:w-8" />
-                          ) : (
-                            <MiniGiftSVG className="w-6 drop-shadow-sm sm:w-7" />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Dizzy Spinning Cartoon Stars Overhead */}
-                {act === "dizzy" && (
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1.15, repeat: Infinity, ease: "linear" }}
-                    className="pointer-events-none absolute -top-5 left-1/2 flex size-16 -translate-x-1/2 items-center justify-center sm:size-20"
-                  >
-                    <DizzyStarSVG className="absolute top-0 left-1/2 size-4 -translate-x-1/2 sm:size-5" />
-                    <DizzyStarSVG className="absolute right-0 bottom-2 size-3.5 sm:size-4" />
-                    <DizzyStarSVG className="absolute bottom-2 left-0 size-3.5 sm:size-4" />
-                  </motion.div>
-                )}
-
-                {/* Articulated Blinking & Walking Baby Panda Character */}
-                <RiggedPanda
-                  pose={
-                    (act === "walk-to-rope" || act === "walk-home"
-                      ? "walk"
-                      : act === "pull-rope"
-                        ? "pull"
-                        : act === "dragging"
-                          ? "surprised"
-                          : act === "dizzy"
-                            ? "dizzy"
-                            : act === "dance"
-                              ? "dance"
-                              : act === "juggle"
-                                ? "juggle"
-                                : act === "wave"
-                                  ? "wave"
-                                  : "stand") as PandaPose
-                  }
-                  facing={facingRight ? "right" : "left"}
-                  className="h-auto w-full drop-shadow-[0_8px_16px_rgba(89,60,59,0.2)]"
-                />
-              </motion.div>
-            </div>
-          )}
-        </div>
-      )}
     </PandaContext.Provider>
   );
 }

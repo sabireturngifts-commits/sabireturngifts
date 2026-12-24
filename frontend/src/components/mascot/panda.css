@@ -1,0 +1,186 @@
+.pz {
+  --s: clamp(90px, 18vmin, 180px);
+}
+
+#pl {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at 50% 60%, #fff, #ffdce7);
+  overflow: hidden;
+  transition: opacity 0.6s;
+  cursor: pointer;
+}
+
+#pl .p,
+#pl .g {
+  position: absolute;
+  bottom: 25%;
+  translate: -50% 0;
+}
+
+#pl .p {
+  width: clamp(95px, 26vmin, 220px);
+  transition: left 1.2s linear;
+}
+
+#pl .rig {
+  width: 100%;
+  display: block;
+}
+
+#pl .g {
+  left: 50%;
+  width: clamp(90px, 21vmin, 180px);
+  line-height: 1;
+}
+
+#pl .g svg {
+  width: 100%;
+  display: block;
+}
+
+#pl .b .rig {
+  scale: -1 1;
+}
+
+#pm {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  z-index: 9990;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#pm:active {
+  cursor: grabbing;
+}
+
+#pm .rig {
+  width: 100%;
+  display: block;
+  pointer-events: none;
+  transform-origin: 50% 90%;
+}
+
+#pb {
+  position: absolute;
+  left: 60%;
+  bottom: 95%;
+  background: #fff;
+  color: #222;
+  border: 2px solid #222;
+  border-radius: 16px;
+  padding: 4px 12px;
+  font: 700 15px system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#pb:empty {
+  display: none;
+}
+
+.pf {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: none;
+  font-size: 30px;
+  line-height: 1;
+  translate: -50% -50%;
+}
+
+.pr {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 6px;
+  height: 48px;
+  margin-left: -3px;
+  background: repeating-linear-gradient(
+    45deg,
+    #b98a52 0 4px,
+    #8a6235 4px 8px
+  );
+  transform-origin: top;
+  pointer-events: none;
+}
+
+.pr::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: -5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #8a6235;
+}
+
+.pz .rig {
+  transform-origin: 50% 95%;
+  transition: transform 0.3s;
+  animation: panda-breathe 2.4s infinite ease-in-out;
+}
+
+.pz.walk .rig {
+  animation: panda-hop 0.6s infinite ease-in-out;
+}
+
+.pz.hip .rig {
+  animation: panda-sway 1.1s infinite ease-in-out;
+}
+
+.pz.pull .rig {
+  animation: panda-tug 0.6s infinite ease-in-out;
+}
+
+.pz.dizzy .rig {
+  animation: panda-sway 1.4s 2 ease-in-out;
+}
+
+@keyframes panda-breathe {
+  50% {
+    transform: scale(1.02, 0.98);
+  }
+}
+
+@keyframes panda-hop {
+  0%,
+  100% {
+    transform: rotate(-5deg) scale(1.05, 0.95);
+  }
+  25% {
+    transform: translateY(-9%) scale(0.97, 1.03);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.05, 0.95);
+  }
+  75% {
+    transform: translateY(-9%) scale(0.97, 1.03);
+  }
+}
+
+@keyframes panda-sway {
+  0%,
+  100% {
+    transform: translateX(-10%) rotate(-9deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-5%) scale(0.96, 1.04);
+  }
+  50% {
+    transform: translateX(10%) rotate(9deg);
+  }
+}
+
+@keyframes panda-tug {
+  50% {
+    transform: scale(1.07, 0.93);
+  }
+}
