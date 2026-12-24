@@ -55,7 +55,13 @@ export function HowItWorksSection() {
       aria-labelledby="how-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-xl">
+        <motion.div
+          initial={{ opacity: 0, y: -16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-xl"
+        >
           <p className="text-[11px] font-semibold tracking-[0.18em] text-[#593C3B] uppercase">
             Simple Process
           </p>
@@ -65,17 +71,17 @@ export function HowItWorksSection() {
           >
             How Custom Gifting Works
           </h2>
-        </div>
+        </motion.div>
 
         <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-3">
           {STEPS.map((step, idx) => (
             <motion.div
               key={step.num}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: idx === 1 ? -24 : 26 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.4, delay: idx * 0.08 }}
-              className="border-t-2 border-[#593C3B] pt-4"
+              transition={{ duration: 0.58, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="flex h-full flex-col border-t-2 border-[#593C3B] pt-4"
             >
               <span className="font-heading text-2xl font-light tabular-nums text-[#593C3B]">
                 {step.num}
@@ -130,7 +136,13 @@ export function BudgetAndComboSection({
         </div>
 
         {/* Hairline-divided typographic price ledger */}
-        <div className="mt-8 grid grid-cols-2 divide-y divide-[#DEC9C2] border-y border-[#DEC9C2] bg-[#FFF5F2] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 grid grid-cols-2 divide-y divide-[#DEC9C2] border-y border-[#DEC9C2] bg-[#FFF5F2] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0"
+        >
           {BUDGET_TIERS.map((tier) => (
             <button
               key={tier.key}
@@ -146,14 +158,14 @@ export function BudgetAndComboSection({
               </div>
             </button>
           ))}
-        </div>
+        </motion.div>
 
         {/* Flat Cocoa Architectural Combo Studio Callout */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 26 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.45 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mt-12 grid grid-cols-1 items-center gap-6 bg-[#593C3B] px-6 py-10 text-[#FFF5F2] sm:px-10 lg:grid-cols-12"
         >
           <div className="lg:col-span-7">
@@ -238,11 +250,11 @@ export function HomeReviewsAndDelivery({
             {highlights.map((t, idx) => (
               <motion.figure
                 key={t.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: idx % 2 === 0 ? 28 : -22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.4, delay: idx * 0.07 }}
-                className="flex flex-col justify-between border-l-2 border-[#593C3B] bg-[#FFFFFF] p-6"
+                transition={{ duration: 0.58, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="flex h-full min-h-[210px] flex-col justify-between border-l-2 border-[#593C3B] bg-[#FFFFFF] p-6"
               >
                 <div>
                   <div className="flex items-center gap-0.5 text-[#593C3B]">

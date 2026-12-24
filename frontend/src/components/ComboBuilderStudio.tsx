@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  ArrowRight,
   Check,
   Gift,
+  GripVertical,
   MessageCircle,
   Minus,
   PackageCheck,
   Plus,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import type { ComboElementItem, ComboPreset, CustomerUser } from "@/types/catalog";
 import { api } from "@/lib/api";
@@ -47,6 +50,9 @@ export function ComboBuilderStudio({
   const [boxQuantity, setBoxQuantity] = useState<number>(25);
   const [pulseCount, setPulseCount] = useState(0);
   const [flyingLabel, setFlyingLabel] = useState<string | null>(null);
+  const [draggedElementId, setDraggedElementId] = useState<string | null>(null);
+  const [isDragOverBox, setIsDragOverBox] = useState(false);
+  const [showGuide, setShowGuide] = useState(true);
 
   const [step, setStep] = useState<"build" | "contact">("build");
   const [buyerName, setBuyerName] = useState(customer?.name ?? "");
@@ -239,8 +245,53 @@ export function ComboBuilderStudio({
           </div>
 
           {activeCombo && (
-            <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
-              {/* Left: Selectable Combo Items */}
+            <div className="mt-4 space-y-3.5">
+              {/* Animated Desktop Guide Banner with Sliding Arrow */}
+              <AnimatePresence>
+                {showGuide && boxItems.length === 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8, height: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="hidden items-center justify-between gap-4 rounded-sm border border-[#D9A69C] bg-[#F9ECE8] px-4 py-2.5 text-xs text-[#332725] lg:flex"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1 rounded-sm bg-[#593C3B] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#FFF5F2] uppercase">
+                        Quick Guide
+                      </span>
+                      <span className="font-medium">
+                        Drag any gift card on the left or click{" "}
+                        <strong className="text-[#593C3B]">+ Add</strong>
+                      </span>
+                      <motion.span
+                        animate={{ x: [0, 10, 0] }}
+                        transition={{ duration: 1.35, repeat: Infinity, ease: "easeInOut" }}
+                        className="inline-flex items-center text-[#593C3B]"
+                        aria-hidden="true"
+                      >
+                        <ArrowRight className="size-4" />
+                      </motion.span>
+                      <span className="font-medium">
+                        Drop into{" "}
+                        <strong className="text-[#593C3B]">Your Gift Box</strong>{" "}
+                        on the right
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowGuide(false)}
+                      aria-label="Dismiss guide"
+                      className="cursor-pointer rounded p-1 text-[#6F5A56] transition-colors hover:bg-[#FFFFFF] hover:text-[#332725]"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              {/* Left: Selectable & Draggable Combo Items */}
               <div className="space-y-3 lg:col-span-7">
                 <div className="rounded-lg border border-[#EBDCD7] bg-[#FFF5F2] px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -257,75 +308,135 @@ export function ComboBuilderStudio({
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {activeCombo.elements.map((el) => {
                     const inBox = boxItems.find((b) => b.element.id === el.id);
+                    const isDragging = draggedElementId === el.id;
                     return (
-                      <motion.button
+                      <div
                         key={el.id}
-                        type="button"
-                        whileTap={{ scale: 0.94 }}
-                        whileHover={{ y: -2 }}
-                        onClick={() => handleAddElement(el)}
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData("text/plain", el.id);
+                          e.dataTransfer.effectAllowed = "copy";
+                          setDraggedElementId(el.id);
+                        }}
+                        onDragEnd={() => {
+                          setDraggedElementId(null);
+                          setIsDragOverBox(false);
+                        }}
                         className={cn(
-                          "group relative flex cursor-pointer flex-col justify-between rounded-xl border bg-[#FFFFFF] p-2.5 text-left shadow-xs transition-colors",
-                          inBox
-                            ? "border-[#593C3B] ring-1 ring-[#D9A69C]"
-                            : "border-[#EBDCD7] hover:border-[#593C3B]/45"
+                          "cursor-grab transition-opacity active:cursor-grabbing",
+                          isDragging && "opacity-55"
                         )}
                       >
-                        {inBox && (
-                          <span className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#593C3B] px-1.5 py-0.5 text-[10px] font-bold text-[#FFF5F2] shadow-xs">
-                            <Check className="size-2.5" />
-                            ×{inBox.quantity}
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.94 }}
+                          whileHover={{ y: -2 }}
+                          onClick={() => {
+                            setShowGuide(false);
+                            handleAddElement(el);
+                          }}
+                          className={cn(
+                            "group relative flex h-full w-full cursor-grab flex-col justify-between rounded-xl border bg-[#FFFFFF] p-2.5 text-left shadow-xs transition-colors active:cursor-grabbing",
+                            inBox
+                              ? "border-[#593C3B] ring-1 ring-[#D9A69C]"
+                              : "border-[#EBDCD7] hover:border-[#593C3B]/45"
+                          )}
+                        >
+                          <span
+                            title="Drag to Your Gift Box"
+                            className="absolute top-2 left-2 z-10 hidden items-center gap-0.5 rounded bg-[#FFFFFF]/90 px-1 py-0.5 text-[9px] font-medium text-[#6F5A56] opacity-80 transition-opacity group-hover:opacity-100 lg:inline-flex"
+                          >
+                            <GripVertical className="size-2.5" />
+                            Drag
                           </span>
-                        )}
 
-                        <div>
-                          <div className="aspect-[4/3] w-full overflow-hidden rounded-md border border-[#EBDCD7] bg-[#FFF5F2]">
-                            {el.imageUrl ? (
-                              <img
-                                src={resolveMediaUrl(el.imageUrl)}
-                                alt={el.name}
-                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                              />
-                            ) : (
-                              <div className="flex h-full items-center justify-center bg-[#F9ECE8] text-[#593C3B]">
-                                <Gift className="size-7 opacity-75" />
-                              </div>
+                          {inBox && (
+                            <span className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#593C3B] px-1.5 py-0.5 text-[10px] font-bold text-[#FFF5F2] shadow-xs">
+                              <Check className="size-2.5" />
+                              ×{inBox.quantity}
+                            </span>
+                          )}
+
+                          <div>
+                            <div className="aspect-[4/3] w-full overflow-hidden rounded-md border border-[#EBDCD7] bg-[#FFF5F2]">
+                              {el.imageUrl ? (
+                                <img
+                                  src={resolveMediaUrl(el.imageUrl)}
+                                  alt={el.name}
+                                  draggable={false}
+                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                />
+                              ) : (
+                                <div className="flex h-full items-center justify-center bg-[#F9ECE8] text-[#593C3B]">
+                                  <Gift className="size-7 opacity-75" />
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="mt-2 font-heading text-xs font-bold leading-snug text-[#332725]">
+                              {el.name}
+                            </div>
+                            {el.description && (
+                              <p className="mt-0.5 line-clamp-2 text-[10px] text-[#6F5A56]">
+                                {el.description}
+                              </p>
                             )}
                           </div>
 
-                          <div className="mt-2 font-heading text-xs font-bold leading-snug text-[#332725]">
-                            {el.name}
+                          <div className="mt-2 flex items-center justify-between border-t border-[#EBDCD7] pt-2">
+                            <span className="text-xs font-bold text-[#332725]">
+                              {formatINR(el.price)}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded bg-[#593C3B] px-2 py-0.5 text-[10px] font-semibold text-[#FFF5F2] group-hover:bg-[#432C2B]">
+                              <Plus className="size-2.5" />
+                              Add
+                            </span>
                           </div>
-                          {el.description && (
-                            <p className="mt-0.5 line-clamp-2 text-[10px] text-[#6F5A56]">
-                              {el.description}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="mt-2 flex items-center justify-between border-t border-[#EBDCD7] pt-2">
-                          <span className="text-xs font-bold text-[#332725]">
-                            {formatINR(el.price)}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded bg-[#593C3B] px-2 py-0.5 text-[10px] font-semibold text-[#FFF5F2] group-hover:bg-[#432C2B]">
-                            <Plus className="size-2.5" />
-                            Add
-                          </span>
-                        </div>
-                      </motion.button>
+                        </motion.button>
+                      </div>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Right: Animated Live Gift Box Panel */}
-              <div className="lg:col-span-5">
+              {/* Right: Animated Live Gift Box Drop Zone */}
+              <div
+                className="lg:col-span-5"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "copy";
+                  if (!isDragOverBox) setIsDragOverBox(true);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setIsDragOverBox(false);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragOverBox(false);
+                  const droppedId =
+                    e.dataTransfer.getData("text/plain") || draggedElementId;
+                  setDraggedElementId(null);
+                  if (!droppedId) return;
+                  const el = activeCombo.elements.find((item) => item.id === droppedId);
+                  if (el) {
+                    setShowGuide(false);
+                    handleAddElement(el);
+                  }
+                }}
+              >
                 <motion.div
                   key={`box-pulse-${pulseCount}`}
                   initial={pulseCount > 0 ? { scale: 0.98 } : false}
-                  animate={{ scale: 1 }}
+                  animate={{ scale: isDragOverBox ? 1.015 : 1 }}
                   transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                  className="sticky top-4 flex flex-col justify-between rounded-sm border border-[#593C3B]/40 bg-[#FFFFFF] p-4 shadow-xs"
+                  className={cn(
+                    "sticky top-28 flex flex-col justify-between rounded-sm border bg-[#FFFFFF] p-4 shadow-xs transition-colors",
+                    isDragOverBox
+                      ? "border-2 border-[#593C3B] bg-[#FFF5F2] shadow-md"
+                      : "border-[#593C3B]/40"
+                  )}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 border-b border-[#EBDCD7] pb-3">
@@ -376,13 +487,27 @@ export function ComboBuilderStudio({
                     {/* Items Inside Gift Box */}
                     <div className="mt-3 max-h-60 space-y-2 overflow-y-auto pr-1">
                       {boxItems.length === 0 ? (
-                        <div className="rounded-lg border border-dashed border-[#593C3B]/40 bg-[#F9ECE8] px-4 py-8 text-center">
-                          <Gift className="mx-auto size-7 text-[#593C3B]/50" />
-                          <p className="mt-2 text-xs font-medium text-[#332725]">
-                            Your gift box is empty
+                        <div
+                          className={cn(
+                            "rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors",
+                            isDragOverBox
+                              ? "border-[#593C3B] bg-[#F3E4DF]"
+                              : "border-[#D9A69C] bg-[#F9ECE8]"
+                          )}
+                        >
+                          <motion.div
+                            animate={isDragOverBox ? { scale: 1.18, y: -4 } : { scale: 1, y: 0 }}
+                            transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                          >
+                            <Gift className="mx-auto size-8 text-[#593C3B]/75" />
+                          </motion.div>
+                          <p className="mt-2.5 text-xs font-semibold text-[#332725]">
+                            {isDragOverBox
+                              ? "Release to drop into your gift box!"
+                              : "Your gift box is empty"}
                           </p>
                           <p className="mt-0.5 text-[11px] text-[#6F5A56]">
-                            Tap any gift item on the left to pack it inside this box!
+                            Drag a product card here or tap + Add to pack it inside!
                           </p>
                         </div>
                       ) : (
@@ -453,6 +578,11 @@ export function ComboBuilderStudio({
                             </motion.div>
                           ))}
                         </AnimatePresence>
+                      )}
+                      {isDragOverBox && boxItems.length > 0 && (
+                        <div className="rounded-md border-2 border-dashed border-[#593C3B] bg-[#F3E4DF] py-2 text-center text-[11px] font-semibold text-[#593C3B]">
+                          Drop here to add another item
+                        </div>
                       )}
                     </div>
                   </div>
@@ -563,6 +693,7 @@ export function ComboBuilderStudio({
                   </div>
                 </motion.div>
               </div>
+            </div>
             </div>
           )}
         </>

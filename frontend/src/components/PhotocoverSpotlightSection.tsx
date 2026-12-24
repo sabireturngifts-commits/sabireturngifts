@@ -101,10 +101,10 @@ export function PhotocoverSpotlightSection({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: -18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col gap-3 border-b border-[#DEC9C2] pb-5 sm:flex-row sm:items-end sm:justify-between"
         >
           <div className="max-w-xl">
@@ -185,8 +185,8 @@ export function PhotocoverSpotlightSection({
           </div>
         ) : (
           <>
-            {/* Strictly MAX 4 Cards in a single balanced row */}
-            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+            {/* Strictly MAX 4 uniform-height Cards in a single balanced row */}
+            <div className="mt-8 grid grid-cols-2 items-stretch gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
               {visibleProducts.map((product, idx) => {
                 const memberPrice = getMemberPrice(
                   product.price,
@@ -197,24 +197,28 @@ export function PhotocoverSpotlightSection({
                 return (
                   <motion.article
                     key={product.id}
-                    initial={{ opacity: 0, y: 14 }}
+                    initial={{ opacity: 0, y: idx % 2 === 0 ? -28 : 28 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: "some" }}
-                    transition={{ duration: 0.35, delay: idx * 0.05 }}
-                    className="group flex flex-col justify-between"
+                    transition={{
+                      duration: 0.6,
+                      delay: idx * 0.08,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="group flex h-full flex-col justify-between"
                   >
-                    <div>
+                    <div className="flex flex-col">
                       <button
                         type="button"
                         onClick={() => onOpenProduct(product.slug)}
-                        className="relative block w-full cursor-pointer overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFF5F2] focus:outline-none"
+                        className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFF5F2] focus:outline-none"
                       >
                         <ProductVisual
                           imageUrl={product.imageUrl}
                           secondaryImageUrl={product.secondaryImageUrl}
                           images={product.images}
                           alt={product.name}
-                          className="aspect-[4/3] rounded-none border-0 bg-[#F9ECE8]"
+                          className="h-full w-full rounded-none border-0 bg-[#F9ECE8]"
                         />
                         {product.badgeText && (
                           <span className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#593C3B] sm:text-[10px]">
@@ -226,7 +230,7 @@ export function PhotocoverSpotlightSection({
                       <button
                         type="button"
                         onClick={() => onOpenProduct(product.slug)}
-                        className="mt-3 block cursor-pointer text-left font-heading text-sm font-medium leading-snug text-[#332725] transition-colors group-hover:text-[#593C3B] sm:text-base"
+                        className="mt-3 block min-h-[2.6rem] cursor-pointer text-left font-heading text-sm font-medium leading-snug text-[#332725] transition-colors group-hover:text-[#593C3B] sm:min-h-[3rem] sm:text-base"
                       >
                         <span className="line-clamp-2">{product.name}</span>
                       </button>
