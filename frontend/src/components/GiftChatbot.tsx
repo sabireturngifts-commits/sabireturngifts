@@ -463,8 +463,8 @@ export function GiftChatbot({
             <ChocolateMelt
               variant="mixed"
               drips={3}
-              length={9}
-              barHeight={7}
+              length={7}
+              barHeight={6}
               cornerRadius={6}
               fallingDrops={false}
             />

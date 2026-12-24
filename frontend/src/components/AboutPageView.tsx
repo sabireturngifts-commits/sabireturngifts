@@ -198,9 +198,16 @@ export function AboutPageView({
               {testimonials.map((t) => (
                 <figure
                   key={t.id}
-                  className="flex flex-col justify-between border-l-2 border-[#593C3B] bg-[#FFFFFF] p-6"
+                  className="relative flex flex-col justify-between overflow-visible rounded-md border border-[#EBDCD7] border-l-2 border-l-[#593C3B] bg-[#FFFFFF] px-6 pt-9 pb-6"
                 >
-                  <div>
+                  <ChocolateMelt
+                    drips={4}
+                    length={8}
+                    barHeight={7}
+                    cornerRadius={6}
+                    fallingDrops={false}
+                  />
+                  <div className="relative z-[3]">
                     <div className="flex items-center gap-0.5 text-[#593C3B]">
                       {Array.from({ length: t.rating }).map((_, idx) => (
                         <Star key={idx} className="size-3.5 fill-[#593C3B]" aria-hidden="true" />
@@ -210,7 +217,7 @@ export function AboutPageView({
                       &ldquo;{t.quote}&rdquo;
                     </blockquote>
                   </div>
-                  <figcaption className="mt-5 flex items-center gap-3 border-t border-[#EBDCD7] pt-3.5">
+                  <figcaption className="relative z-[3] mt-5 flex items-center gap-3 border-t border-[#EBDCD7] pt-3.5">
                     {t.avatarUrl && (
                       <img
                         src={resolveMediaUrl(t.avatarUrl)}

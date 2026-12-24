@@ -16,6 +16,7 @@ import { Footer } from "@/components/Footer";
 import { GiftChatbot } from "@/components/GiftChatbot";
 import { GiftPreloader } from "@/components/GiftPreloader";
 import { Header } from "@/components/Header";
+import { HeaderChocolateRain } from "@/components/HeaderChocolateRain";
 import { PandaProvider } from "@/components/mascot/PandaMascot";
 import { RiggedPanda } from "@/components/mascot/RiggedPanda";
 import {
@@ -605,6 +606,7 @@ export function App() {
         onOpenWhatsApp={handleOpenWhatsApp}
       />
 
+      <HeaderChocolateRain active={!showPreloader && Boolean(homeData)} />
       <main className="flex-1">
         {route.view === "category" ? (
           <CategoryPageView

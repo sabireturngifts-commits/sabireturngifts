@@ -261,8 +261,8 @@ export function HomeReviewsAndDelivery({
               >
                 <ChocolateMelt
                   drips={4}
-                  length={12}
-                  barHeight={8}
+                  length={8}
+                  barHeight={7}
                   cornerRadius={6}
                   fallingDrops={false}
                 />

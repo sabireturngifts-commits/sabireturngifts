@@ -25,7 +25,9 @@ type IdleAct =
   | "dragging"
   | "walk-to-rope"
   | "pull-rope"
-  | "walk-home";
+  | "walk-home"
+  | "sweep"
+  | "sweep-home";
 
 interface FlyingGift {
   id: number;
@@ -45,6 +47,7 @@ interface DustPuff {
 interface PandaContextValue {
   throwGiftAt: (targetEl: HTMLElement | null) => void;
   pullRopeAt: (targetEl: HTMLElement | null, onComplete: () => void) => void;
+  sweepClean: (onProgress: (pct: number) => void, onDone: () => void) => void;
   say: (message: string, durationMs?: number) => void;
 }
 
@@ -56,6 +59,10 @@ export function usePanda(): PandaContextValue {
     return {
       throwGiftAt: () => {},
       pullRopeAt: (_el, cb) => cb(),
+      sweepClean: (onProgress, onDone) => {
+        onProgress(100);
+        onDone();
+      },
       say: () => {},
     };
   }
@@ -277,6 +284,68 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     [active, minimized, say, spawnPuff]
   );
 
+  // Walk left-to-right across the bottom edge with a cute broom to clean up settled chocolate!
+  const sweepClean = useCallback(
+    (onProgress: (pct: number) => void, onDone: () => void) => {
+      const durationMs = window.innerWidth < 640 ? 2200 : 3000;
+      const runFallbackWipe = () => {
+        const start = performance.now();
+        const step = (now: number) => {
+          const pct = Math.min(100, ((now - start) / durationMs) * 100);
+          onProgress(pct);
+          if (pct < 100) {
+            requestAnimationFrame(step);
+          } else {
+            onDone();
+          }
+        };
+        requestAnimationFrame(step);
+      };
+
+      if (!active || minimized || isBusyRef.current || isDizzyRef.current) {
+        runFallbackWipe();
+        return;
+      }
+
+      isBusyRef.current = true;
+      const sweepDist = Math.max(220, window.innerWidth - (window.innerWidth < 640 ? 84 : 120));
+      setFacingRight(true);
+      setWalkDest({ x: sweepDist, y: 0 });
+      setAct("sweep");
+      say("Ooh, let me clean up! 🧹", 1800);
+
+      const start = performance.now();
+      let lastPuffAt = 0;
+      const tick = (now: number) => {
+        const pct = Math.min(100, ((now - start) / durationMs) * 100);
+        onProgress(pct);
+
+        if (now - lastPuffAt > 360 && pct < 95) {
+          lastPuffAt = now;
+          const xPx = 28 + (sweepDist * pct) / 100;
+          spawnPuff(xPx, window.innerHeight - 16);
+        }
+
+        if (pct < 100) {
+          requestAnimationFrame(tick);
+        } else {
+          onDone();
+          setFacingRight(false);
+          setAct("sweep-home");
+          say("All clean! ✨", 1600);
+          window.setTimeout(() => {
+            setFacingRight(true);
+            setWalkDest({ x: 0, y: 0 });
+            isBusyRef.current = false;
+            setAct("dance");
+          }, 900);
+        }
+      };
+      requestAnimationFrame(tick);
+    },
+    [active, minimized, say, spawnPuff]
+  );
+
   // Pointer drag / spin / drop -> Dizzy cartoon stars!
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isBusyRef.current) return;
@@ -363,9 +432,25 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
               scaleY: [1, 0.88, 1.04, 0.86, 1],
               scale: 1,
             }
-          : act === "walk-home"
+          : act === "sweep"
             ? {
-                x: 0,
+                x: [0, walkDest.x],
+                y: [0, -8, 0, -8, 0, -8, 0],
+                rotate: [-6, 6, -6, 6, -6, 6, 0],
+                scaleY: [0.96, 1.04, 0.96, 1.04, 0.96, 1.04, 1],
+                scale: 1,
+              }
+            : act === "sweep-home"
+              ? {
+                  x: 0,
+                  y: [0, -14, 0, -10, 0],
+                  rotate: [8, -8, 6, -4, 0],
+                  scaleY: [0.95, 1.06, 0.96, 1.04, 1],
+                  scale: 1,
+                }
+              : act === "walk-home"
+                ? {
+                    x: 0,
                 y: [walkDest.y, walkDest.y * 0.5 - 18, 0],
                 rotate: [12, -12, 0],
                 scaleY: [0.94, 1.08, 1],
@@ -412,8 +497,17 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
         ? { duration: 0.56, ease: "easeInOut" as const }
         : act === "pull-rope"
           ? { duration: 0.46, ease: "easeInOut" as const }
-          : act === "walk-home"
-            ? { duration: 0.5, ease: "easeInOut" as const }
+          : act === "sweep"
+            ? {
+                x: { duration: window.innerWidth < 640 ? 2.2 : 3.0, ease: "linear" as const },
+                y: { duration: 0.42, repeat: Infinity, ease: "easeInOut" as const },
+                rotate: { duration: 0.42, repeat: Infinity, ease: "easeInOut" as const },
+                scaleY: { duration: 0.42, repeat: Infinity, ease: "easeInOut" as const },
+              }
+            : act === "sweep-home"
+              ? { duration: 0.9, ease: "easeInOut" as const }
+              : act === "walk-home"
+                ? { duration: 0.5, ease: "easeInOut" as const }
             : act === "dizzy"
               ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" as const }
               : act === "dance"
@@ -423,7 +517,7 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
                   : { type: "spring" as const, stiffness: 260, damping: 20 };
 
   return (
-    <PandaContext.Provider value={{ throwGiftAt, pullRopeAt, say }}>
+    <PandaContext.Provider value={{ throwGiftAt, pullRopeAt, sweepClean, say }}>
       {children}
 
       {/* Flying Gift/Chocolate Projectiles & Paw Dust Puffs */}
@@ -588,10 +682,34 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
                   </motion.div>
                 )}
 
+                {/* Cute mini broom while sweeping spilled chocolate */}
+                {act === "sweep" && (
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{ rotate: [-22, 22, -22], x: [-3, 5, -3] }}
+                    transition={{ duration: 0.36, repeat: Infinity, ease: "easeInOut" }}
+                    style={{ originY: 0.15 }}
+                    className="pointer-events-none absolute right-[-14px] bottom-0 z-20"
+                  >
+                    <svg viewBox="0 0 36 52" className="h-11 w-8 drop-shadow-sm sm:h-12 sm:w-9">
+                      <rect x="16" y="2" width="4" height="32" rx="2" fill="#8E6239" stroke="#593C3B" strokeWidth="1" />
+                      <rect x="11" y="31" width="14" height="5" rx="2" fill="#D9A69C" stroke="#593C3B" strokeWidth="1" />
+                      <path
+                        d="M11 36 L4 50 H32 L25 36 Z"
+                        fill="#E8B96B"
+                        stroke="#593C3B"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                      />
+                      <path d="M12 38 L9 49 M18 38 L18 49 M24 38 L27 49" stroke="#B5875A" strokeWidth="1.3" strokeLinecap="round" />
+                    </svg>
+                  </motion.div>
+                )}
+
                 {/* Articulated Blinking & Walking Baby Panda Character */}
                 <RiggedPanda
                   pose={
-                    (act === "walk-to-rope" || act === "walk-home"
+                    (act === "walk-to-rope" || act === "walk-home" || act === "sweep" || act === "sweep-home"
                       ? "walk"
                       : act === "pull-rope"
                         ? "pull"
