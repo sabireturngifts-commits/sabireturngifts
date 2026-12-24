@@ -152,7 +152,7 @@ export function AdminCustomerManager({
                   "cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors",
                   filter === tab.id
                     ? "border-[#593C3B] bg-[#593C3B] text-[#FFF5F2]"
-                    : "border-[#EBDCD7] bg-[#FFF5F2] text-[#332725] hover:bg-[#FFFFFF]"
+                    : "border-[#EBDCD7] bg-[#FFF5F2] text-[#332725] hover:bg-[#F9ECE8]"
                 )}
               >
                 {tab.label}

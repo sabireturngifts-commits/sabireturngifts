@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import type { MainCategory } from "@/types/catalog";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { PandaRopeButton } from "@/components/mascot/PandaRopeButton";
 import { ProductVisual } from "@/components/ProductVisual";
 import { cn } from "@/lib/utils";
@@ -84,19 +85,28 @@ export function CategoryDirectory({
                 className="group flex h-full cursor-pointer flex-col justify-between text-left focus:outline-none"
               >
                 <div className="w-full">
-                  <div
-                    className={cn(
-                      "aspect-[4/3] w-full overflow-hidden rounded-sm border bg-[#F9ECE8] transition-colors",
-                      isActive
-                        ? "border-[#593C3B]"
-                        : "border-[#EBDCD7] group-hover:border-[#593C3B]/50"
-                    )}
-                  >
-                    <ProductVisual
-                      imageUrl={cat.imageUrl}
-                      alt={cat.name}
-                      className="h-full w-full rounded-none border-0 bg-[#F9ECE8]"
+                  <div className="relative overflow-visible">
+                    <ChocolateMelt
+                      drips={4}
+                      length={20}
+                      barHeight={14}
+                      cornerRadius={8}
+                      fallingDrops={false}
                     />
+                    <div
+                      className={cn(
+                        "aspect-[4/3] w-full overflow-hidden rounded-lg border bg-[#F9ECE8] transition-colors",
+                        isActive
+                          ? "border-[#593C3B]"
+                          : "border-[#EBDCD7] group-hover:border-[#593C3B]/50"
+                      )}
+                    >
+                      <ProductVisual
+                        imageUrl={cat.imageUrl}
+                        alt={cat.name}
+                        className="h-full w-full rounded-none border-0 bg-[#F9ECE8]"
+                      />
+                    </div>
                   </div>
 
                   <div className="mt-3 flex min-h-[2.6rem] items-start justify-between gap-2 border-b border-[#EBDCD7] pb-2.5 sm:min-h-[3rem]">

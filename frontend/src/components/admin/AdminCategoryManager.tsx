@@ -357,7 +357,7 @@ export function AdminCategoryManager({
                       disabled={catIdx === 0}
                       onClick={() => void handleMoveCategory(catIdx, -1)}
                       aria-label={`Move ${cat.name} up`}
-                      className="rounded border border-[#EBDCD7] p-1 text-[#332725] hover:bg-[#FFFFFF] disabled:opacity-30"
+                      className="rounded border border-[#EBDCD7] p-1 text-[#332725] hover:bg-[#F9ECE8] disabled:opacity-30"
                     >
                       <ArrowUp className="size-3" />
                     </button>
@@ -369,7 +369,7 @@ export function AdminCategoryManager({
                       disabled={catIdx === categories.length - 1}
                       onClick={() => void handleMoveCategory(catIdx, 1)}
                       aria-label={`Move ${cat.name} down`}
-                      className="rounded border border-[#EBDCD7] p-1 text-[#332725] hover:bg-[#FFFFFF] disabled:opacity-30"
+                      className="rounded border border-[#EBDCD7] p-1 text-[#332725] hover:bg-[#F9ECE8] disabled:opacity-30"
                     >
                       <ArrowDown className="size-3" />
                     </button>
@@ -418,7 +418,7 @@ export function AdminCategoryManager({
                   </Button>
                   <label
                     title="Upload / Crop Category Photo"
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-[#EBDCD7] bg-[#FFF5F2] text-[#332725] hover:bg-[#FFFFFF]"
+                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-[#EBDCD7] bg-[#FFF5F2] text-[#332725] hover:bg-[#F9ECE8]"
                   >
                     <Crop className="size-3.5" />
                     <input
@@ -480,7 +480,7 @@ export function AdminCategoryManager({
                         });
                         setSubRenameValue(sub.name);
                       }}
-                      className="cursor-pointer rounded p-0.5 text-[#593C3B]/70 hover:bg-[#FFFFFF] hover:text-[#593C3B]"
+                      className="cursor-pointer rounded p-0.5 text-[#593C3B]/70 hover:bg-[#F9ECE8] hover:text-[#593C3B]"
                     >
                       <Pencil className="size-2.5" />
                     </button>
@@ -490,7 +490,7 @@ export function AdminCategoryManager({
                       onClick={() =>
                         void handleDeleteSubcategory(cat.slug, sub.slug, sub.name)
                       }
-                      className="cursor-pointer rounded p-0.5 text-red-500/80 hover:bg-[#FDF2F2] hover:text-[#B42318]"
+                      className="cursor-pointer rounded p-0.5 text-[#B42318]/80 hover:bg-[#FDF2F2] hover:text-[#B42318]"
                     >
                       <X className="size-2.5" />
                     </button>
@@ -627,7 +627,7 @@ export function AdminCategoryManager({
                 <p className="text-[11px] font-medium text-[#332725]">
                   Drag &amp; drop thumbnail image here (auto-WebP)
                 </p>
-                <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#332725] hover:bg-[#FFFFFF]">
+                <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#332725] hover:bg-[#F9ECE8]">
                   <Crop className="size-3.5" />
                   Upload &amp; Crop Thumbnail (4:3)
                   <input

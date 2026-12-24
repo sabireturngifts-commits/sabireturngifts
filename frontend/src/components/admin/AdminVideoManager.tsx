@@ -275,7 +275,7 @@ export function AdminVideoManager({
                   Shown before playback &amp; in story rings
                 </p>
                 <div className="mt-2.5 flex items-center gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#332725] hover:bg-[#FFFFFF]">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#332725] hover:bg-[#F9ECE8]">
                     <ImageIcon className="size-3.5" />
                     Crop &amp; Upload Cover
                     <input

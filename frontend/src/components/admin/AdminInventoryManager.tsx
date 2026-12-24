@@ -241,7 +241,7 @@ export function AdminInventoryManager({
                               [p.sku]: Math.max(0, currentQty - 25),
                             }))
                           }
-                          className="rounded border border-[#EBDCD7] px-2 py-1 text-[11px] font-semibold hover:bg-[#FFFFFF]"
+                          className="rounded border border-[#EBDCD7] px-2 py-1 text-[11px] font-semibold hover:bg-[#F9ECE8]"
                         >
                           -25
                         </button>
@@ -266,7 +266,7 @@ export function AdminInventoryManager({
                               [p.sku]: currentQty + 25,
                             }))
                           }
-                          className="rounded border border-[#EBDCD7] px-2 py-1 text-[11px] font-semibold hover:bg-[#FFFFFF]"
+                          className="rounded border border-[#EBDCD7] px-2 py-1 text-[11px] font-semibold hover:bg-[#F9ECE8]"
                         >
                           +25
                         </button>

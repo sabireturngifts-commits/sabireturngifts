@@ -74,46 +74,55 @@ export async function sendOrderNotificationEmail(params: {
 
   const subject = `[${env.storeName}] Order ${params.order.orderId} (${params.order.source})`;
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #2b1822;">
-      <h2 style="color: #5B1842;">${escapeHtml(env.storeName)} — Order &amp; Inquiry Summary</h2>
-      <p><strong>Reference ID:</strong> ${escapeHtml(params.order.orderId)}</p>
-      <p><strong>Customer:</strong> ${escapeHtml(params.customerName)}</p>
-      ${
-        isRealCustomerEmail(params.customerEmail)
-          ? `<p><strong>Email:</strong> ${escapeHtml(params.customerEmail)}</p>`
-          : ""
-      }
-      ${
-        params.customerPhone
-          ? `<p><strong>Phone / WhatsApp:</strong> ${escapeHtml(params.customerPhone)}</p>`
-          : ""
-      }
-      ${
-        params.order.occasion
-          ? `<p><strong>Occasion / Title:</strong> ${escapeHtml(params.order.occasion)}</p>`
-          : ""
-      }
-      ${
-        params.order.estimatedQuantity
-          ? `<p><strong>Estimated Quantity:</strong> ${params.order.estimatedQuantity}</p>`
-          : ""
-      }
-      <h3>Items</h3>
-      ${itemLinesHtml}
-      ${
-        params.order.totalAmount > 0
-          ? `<p><strong>Total Amount:</strong> ₹${params.order.totalAmount}</p>`
-          : ""
-      }
-      ${
-        params.order.notes
-          ? `<p><strong>Notes:</strong> ${escapeHtml(params.order.notes)}</p>`
-          : ""
-      }
-      <hr style="border: none; border-top: 1px solid #e8ddd7; margin: 20px 0;" />
-      <p style="font-size: 12px; color: #6B7280;">Saved directly to your ${escapeHtml(
-        env.storeName
-      )} customer profile.</p>
+    <div style="background-color: #FFF5F2; padding: 24px 12px; font-family: 'DM Sans', Arial, sans-serif; color: #332725;">
+      <div style="max-width: 600px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid #EBDCD7; border-radius: 10px; overflow: hidden;">
+        <div style="background-color: #593C3B; padding: 22px 26px; border-bottom: 3px solid #D9A69C;">
+          <h2 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 22px; font-weight: 600; color: #FFF5F2;">${escapeHtml(env.storeName)}</h2>
+          <p style="margin: 4px 0 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #D9A69C;">Order &amp; Inquiry Summary</p>
+        </div>
+        <div style="padding: 24px 26px; line-height: 1.55;">
+          <p style="margin: 0 0 8px;"><strong>Reference ID:</strong> ${escapeHtml(params.order.orderId)}</p>
+          <p style="margin: 0 0 8px;"><strong>Customer:</strong> ${escapeHtml(params.customerName)}</p>
+          ${
+            isRealCustomerEmail(params.customerEmail)
+              ? `<p style="margin: 0 0 8px;"><strong>Email:</strong> ${escapeHtml(params.customerEmail)}</p>`
+              : ""
+          }
+          ${
+            params.customerPhone
+              ? `<p style="margin: 0 0 8px;"><strong>Phone / WhatsApp:</strong> ${escapeHtml(params.customerPhone)}</p>`
+              : ""
+          }
+          ${
+            params.order.occasion
+              ? `<p style="margin: 0 0 8px;"><strong>Occasion / Title:</strong> ${escapeHtml(params.order.occasion)}</p>`
+              : ""
+          }
+          ${
+            params.order.estimatedQuantity
+              ? `<p style="margin: 0 0 8px;"><strong>Estimated Quantity:</strong> ${params.order.estimatedQuantity}</p>`
+              : ""
+          }
+          <h3 style="margin: 20px 0 10px; font-family: 'Fraunces', Georgia, serif; font-size: 16px; color: #593C3B;">Items</h3>
+          <div style="background-color: #FFF5F2; border: 1px solid #EBDCD7; border-radius: 6px; padding: 12px 18px;">
+            ${itemLinesHtml}
+          </div>
+          ${
+            params.order.totalAmount > 0
+              ? `<p style="margin: 16px 0 0; font-size: 15px;"><strong>Total Amount:</strong> <span style="color: #593C3B; font-weight: 700;">₹${params.order.totalAmount}</span></p>`
+              : ""
+          }
+          ${
+            params.order.notes
+              ? `<p style="margin: 12px 0 0;"><strong>Notes:</strong> ${escapeHtml(params.order.notes)}</p>`
+              : ""
+          }
+          <hr style="border: none; border-top: 1px solid #EBDCD7; margin: 22px 0 16px;" />
+          <p style="margin: 0; font-size: 12px; color: #6F5A56;">Saved directly to your ${escapeHtml(
+            env.storeName
+          )} customer profile.</p>
+        </div>
+      </div>
     </div>
   `;
 

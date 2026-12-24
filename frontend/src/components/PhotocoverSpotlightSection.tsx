@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, MessageCircle, Share2, ShoppingCart } from "lucide-react";
 import { motion } from "motion/react";
 import type { MainCategory, Product } from "@/types/catalog";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { PandaRopeButton } from "@/components/mascot/PandaRopeButton";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
@@ -209,24 +210,33 @@ export function PhotocoverSpotlightSection({
                     className="group flex h-full flex-col justify-between"
                   >
                     <div className="flex flex-col">
-                      <button
-                        type="button"
-                        onClick={() => onOpenProduct(product.slug)}
-                        className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFF5F2] focus:outline-none"
-                      >
-                        <ProductVisual
-                          imageUrl={product.imageUrl}
-                          secondaryImageUrl={product.secondaryImageUrl}
-                          images={product.images}
-                          alt={product.name}
-                          className="h-full w-full rounded-none border-0 bg-[#F9ECE8]"
+                      <div className="relative overflow-visible">
+                        <ChocolateMelt
+                          drips={4}
+                          length={22}
+                          barHeight={15}
+                          cornerRadius={8}
+                          fallingDrops={false}
                         />
-                        {product.badgeText && (
-                          <span className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#593C3B] sm:text-[10px]">
-                            {product.badgeText}
-                          </span>
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenProduct(product.slug)}
+                          className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFF5F2] focus:outline-none"
+                        >
+                          <ProductVisual
+                            imageUrl={product.imageUrl}
+                            secondaryImageUrl={product.secondaryImageUrl}
+                            images={product.images}
+                            alt={product.name}
+                            className="h-full w-full rounded-none border-0 bg-[#F9ECE8]"
+                          />
+                          {product.badgeText && (
+                            <span className="absolute bottom-2.5 left-2.5 z-[3] rounded-sm bg-[#FFFFFF]/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#593C3B] sm:text-[10px]">
+                              {product.badgeText}
+                            </span>
+                          )}
+                        </button>
+                      </div>
 
                       <button
                         type="button"

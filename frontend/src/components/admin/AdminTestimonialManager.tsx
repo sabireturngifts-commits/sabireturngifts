@@ -298,7 +298,7 @@ export function AdminTestimonialManager({
                   <div className="text-[11px] text-[#6F5A56]">4:3 Rectangle (Auto-WebP)</div>
                 </div>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#332725] hover:bg-[#FFFFFF]">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#332725] hover:bg-[#F9ECE8]">
                 <ImageIcon className="size-3.5" />
                 Upload
                 <input

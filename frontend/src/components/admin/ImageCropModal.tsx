@@ -258,7 +258,7 @@ export function ImageCropModal({
               width: `min(100%, ${Math.round((340 * preset.width) / preset.height)}px)`,
             }}
             className={cn(
-              "relative mx-auto cursor-grab overflow-hidden rounded-md border-2 border-[#25364A] select-none active:cursor-grabbing",
+              "relative mx-auto cursor-grab overflow-hidden rounded-md border-2 border-[#593C3B] select-none active:cursor-grabbing",
               viewportType === "product" || viewportType === "category"
                 ? "bg-[#FFF5F2]"
                 : "bg-[#FFFFFF]"
@@ -290,7 +290,7 @@ export function ImageCropModal({
               ))}
             </div>
 
-            <div className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-[#1D2938]/80 px-2 py-1 text-[10px] font-medium text-white">
+            <div className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-[#332725]/80 px-2 py-1 text-[10px] font-medium text-white">
               <Move className="size-3" />
               Drag or use sliders to choose exact area
             </div>

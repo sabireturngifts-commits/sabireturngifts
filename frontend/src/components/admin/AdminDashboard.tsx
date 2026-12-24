@@ -465,7 +465,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                     "flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-left text-xs font-semibold transition-colors",
                     active
                       ? "bg-[#593C3B] text-[#FFF5F2]"
-                      : "text-[#564441] hover:bg-[#FFFFFF] hover:text-[#332725]"
+                      : "text-[#564441] hover:bg-[#F9ECE8] hover:text-[#332725]"
                   )}
                 >
                   <span className="flex items-center gap-2.5">
@@ -893,7 +893,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                                   disabled={fullIdx <= 0}
                                   onClick={() => void handleMoveProduct(fullIdx, -1)}
                                   aria-label={`Move ${p.name} up`}
-                                  className="rounded border border-[#EBDCD7] p-0.5 text-[#332725] hover:bg-[#FFFFFF] disabled:opacity-30"
+                                  className="rounded border border-[#EBDCD7] p-0.5 text-[#332725] hover:bg-[#F9ECE8] disabled:opacity-30"
                                 >
                                   <ArrowUp className="size-3" />
                                 </button>
@@ -902,7 +902,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                                   disabled={fullIdx >= products.length - 1}
                                   onClick={() => void handleMoveProduct(fullIdx, 1)}
                                   aria-label={`Move ${p.name} down`}
-                                  className="rounded border border-[#EBDCD7] p-0.5 text-[#332725] hover:bg-[#FFFFFF] disabled:opacity-30"
+                                  className="rounded border border-[#EBDCD7] p-0.5 text-[#332725] hover:bg-[#F9ECE8] disabled:opacity-30"
                                 >
                                   <ArrowDown className="size-3" />
                                 </button>

@@ -508,7 +508,7 @@ export function AdminComboManager({
                       }}
                     />
                   </label>
-                  <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#EBDCD7] bg-[#FFFFFF] px-2.5 py-1 font-semibold text-[#332725] hover:bg-[#FFFFFF]">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#EBDCD7] bg-[#FFFFFF] px-2.5 py-1 font-semibold text-[#332725] hover:bg-[#F9ECE8]">
                     <Crop className="size-3" />
                     Crop 4:3
                     <input
@@ -583,7 +583,7 @@ export function AdminComboManager({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#EBDCD7] px-2 py-1 text-[10px] font-semibold text-[#332725] hover:bg-[#FFFFFF]">
+                        <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#EBDCD7] px-2 py-1 text-[10px] font-semibold text-[#332725] hover:bg-[#F9ECE8]">
                           <Crop className="size-3" />
                           Photo
                           <input

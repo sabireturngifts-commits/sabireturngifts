@@ -378,7 +378,7 @@ export function AdminProductDialog({
                     }}
                   />
                 </label>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#332725] hover:bg-[#FFFFFF]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#332725] hover:bg-[#F9ECE8]">
                   <Crop className="size-3.5" />
                   Crop &amp; Add
                   <input
