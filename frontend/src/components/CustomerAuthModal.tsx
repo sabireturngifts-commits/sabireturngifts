@@ -3,6 +3,7 @@ import { CheckCircle2, Tag } from "lucide-react";
 import type { CustomerUser } from "@/types/catalog";
 import { api } from "@/lib/api";
 import { getRuntimeEnv } from "@/lib/runtimeEnv";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -158,8 +159,16 @@ export function CustomerAuthModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <div className="flex items-center gap-2">
+      <DialogContent className="relative max-w-md pt-12">
+        <ChocolateMelt
+          drips={8}
+          length={14}
+          barHeight={10}
+          cornerRadius={6}
+          fallingDrops={false}
+          className="!z-[15]"
+        />
+        <div className="relative z-[3] flex items-center gap-2">
           <Badge variant="gold" className="gap-1">
             <Tag className="size-3" />
             {memberDiscountPercent}% Member Discount
@@ -334,7 +343,12 @@ export function CustomerAuthModal({
             </div>
           )}
 
-          <Button type="submit" className="w-full" disabled={submitting}>
+          <Button
+            type="submit"
+            variant="outline"
+            className="w-full border-[#593C3B]/75 bg-[#FFF5F2] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
+            disabled={submitting}
+          >
             {submitting
               ? "Please wait..."
               : mode === "signin"

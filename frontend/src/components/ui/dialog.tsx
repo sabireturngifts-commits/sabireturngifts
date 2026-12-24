@@ -41,7 +41,7 @@ function DialogContent({
         {children}
         <DialogPrimitive.Close
           aria-label="Close modal"
-          className="absolute top-4 right-4 cursor-pointer rounded-sm p-1.5 text-[#6F5A56] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B]"
+          className="absolute top-4 right-4 z-20 cursor-pointer rounded-sm bg-white/90 p-1.5 text-[#6F5A56] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B]"
         >
           <X className="size-4" />
         </DialogPrimitive.Close>
