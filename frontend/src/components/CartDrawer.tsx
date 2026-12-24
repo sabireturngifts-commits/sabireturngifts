@@ -128,7 +128,7 @@ export function CartDrawer({
                           type="button"
                           onClick={() => void onRemoveItem(item.id)}
                           aria-label={`Remove ${item.name}`}
-                          className="text-[#6F5A56] transition-colors hover:text-red-400"
+                          className="text-[#6F5A56] transition-colors hover:text-[#B42318]"
                         >
                           <Trash2 className="size-3.5" />
                         </button>

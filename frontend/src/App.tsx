@@ -16,6 +16,11 @@ import { Footer } from "@/components/Footer";
 import { GiftChatbot } from "@/components/GiftChatbot";
 import { GiftPreloader } from "@/components/GiftPreloader";
 import { Header } from "@/components/Header";
+import {
+  BudgetAndComboSection,
+  HomeReviewsAndDelivery,
+  HowItWorksSection,
+} from "@/components/HomeEditorialSections";
 import { HeroBannerCarousel } from "@/components/HeroBannerCarousel";
 import { PhotocoverSpotlightSection } from "@/components/PhotocoverSpotlightSection";
 import { ProductDetailView } from "@/components/ProductDetailView";
@@ -671,20 +676,15 @@ export function App() {
           />
         ) : (
           <>
+            {/* 1. Hero Banner (Clean Typographic or Full-Bleed Art) */}
             <HeroBannerCarousel
               banners={homeData.banners}
-              signatureProduct={
-                homeData.signatureProduct?.imageUrl
-                  ? homeData.signatureProduct
-                  : homeData.featuredProducts.find((p) => Boolean(p.imageUrl)) ??
-                    homeData.signatureProduct
-              }
               memberDiscountPercent={homeData.config.memberDiscountPercent}
               onNavigateTarget={handleNavigateTarget}
               onOpenSignIn={() => setAuthModalOpen(true)}
             />
 
-            {/* First section right below banner: Photocover (MAX 4 cards + View More) */}
+            {/* 2. Signature Photocover (MAX 4 cards + View More) */}
             <PhotocoverSpotlightSection
               categories={homeData.categories}
               products={homeData.featuredProducts}
@@ -695,20 +695,37 @@ export function App() {
               onOpenWhatsApp={handleOpenWhatsApp}
             />
 
-            {/* Second section: Shop by Category (MAX 4 cards + View More) */}
+            {/* 3. Shop by Category (MAX 4 cards + View More) */}
             <CategoryDirectory
               categories={homeData.categories}
               activeCategorySlug={activeCategorySlug}
               onOpenCategoryPage={handleOpenCategoryPage}
             />
 
-            {/* Studio Reels */}
+            {/* 4. How Custom Gifting Works */}
+            <HowItWorksSection />
+
+            {/* 5. Shop by Budget & Build a Combo Callout */}
+            <BudgetAndComboSection
+              onSelectBudget={handleSelectBudget}
+              onOpenComboPage={handleOpenComboPage}
+              onOpenSupportPage={handleOpenSupportPage}
+            />
+
+            {/* 6. Studio Reels */}
             <VideoReelsSection
               videos={homeData.videos}
               products={homeData.featuredProducts}
               onOpenProduct={handleOpenProductPage}
               onSelectCategory={handleOpenCategoryPage}
               onOpenWhatsApp={handleOpenWhatsApp}
+            />
+
+            {/* 7. Customer Love & Pan-India Dispatch */}
+            <HomeReviewsAndDelivery
+              testimonials={homeData.testimonials}
+              onOpenAboutPage={handleOpenAboutPage}
+              onOpenSupportPage={handleOpenSupportPage}
             />
           </>
         )}

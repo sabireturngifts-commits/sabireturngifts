@@ -162,7 +162,7 @@ export function AdminCustomerManager({
         </div>
 
         {statusMessage && (
-          <div className="mt-3 rounded-md border border-[#178E46]/30 bg-[#12261C] px-3 py-2 text-xs font-medium text-[#593C3B]">
+          <div className="mt-3 rounded-md border border-[#B8DEC8] bg-[#ECF7F0] px-3 py-2 text-xs font-medium text-[#1B6B3A]">
             {statusMessage}
           </div>
         )}

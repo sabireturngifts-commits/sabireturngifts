@@ -30,7 +30,6 @@ export function AdminVideoManager({
   const [editing, setEditing] = useState<VideoReel | null>(null);
 
   const [title, setTitle] = useState("");
-  const [subtitle, setSubtitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [instagramUrl, setInstagramUrl] = useState("");
@@ -49,7 +48,6 @@ export function AdminVideoManager({
   const openCreate = () => {
     setEditing(null);
     setTitle("");
-    setSubtitle("");
     setVideoUrl("");
     setThumbnailUrl("");
     setInstagramUrl("");
@@ -64,7 +62,6 @@ export function AdminVideoManager({
   const openEdit = (reel: VideoReel) => {
     setEditing(reel);
     setTitle(reel.title);
-    setSubtitle(reel.subtitle);
     setVideoUrl(reel.videoUrl ?? "");
     setThumbnailUrl(reel.thumbnailUrl ?? "");
     setInstagramUrl(reel.instagramUrl ?? "");
@@ -96,7 +93,7 @@ export function AdminVideoManager({
     try {
       const payload: Partial<VideoReel> = {
         title: title.trim(),
-        subtitle: subtitle.trim(),
+        subtitle: "",
         videoUrl: videoUrl.trim() || undefined,
         thumbnailUrl: thumbnailUrl.trim() || undefined,
         instagramUrl: instagramUrl.trim() || undefined,
@@ -154,7 +151,7 @@ export function AdminVideoManager({
                 </span>
               </div>
 
-              <div className="mt-3 aspect-[9/12] overflow-hidden rounded-md border border-[#EBDCD7] bg-[#141311]">
+              <div className="mt-3 aspect-[9/12] overflow-hidden rounded-md border border-[#EBDCD7] bg-[#332725]">
                 {reel.videoUrl ? (
                   <video
                     src={reel.videoUrl}
@@ -179,7 +176,6 @@ export function AdminVideoManager({
               <h3 className="mt-3 font-heading text-base font-bold text-[#332725]">
                 {reel.title}
               </h3>
-              <p className="mt-0.5 text-xs text-[#6F5A56]">{reel.subtitle}</p>
             </div>
 
             <div className="mt-4 flex gap-2 border-t border-[#EBDCD7] pt-3">
@@ -190,7 +186,7 @@ export function AdminVideoManager({
               <Button
                 variant="outline"
                 size="icon-sm"
-                className="text-red-400 hover:bg-[#2A1515]"
+                className="text-[#B42318] hover:bg-[#FDF2F2]"
                 onClick={async () => {
                   await api.deleteVideoReel(reel.id);
                   await onRefresh();
@@ -335,20 +331,6 @@ export function AdminVideoManager({
               </div>
             </div>
 
-            <div>
-              <label htmlFor="reel-sub" className="block text-xs font-semibold text-[#332725]">
-                Caption / Subtitle *
-              </label>
-              <Input
-                id="reel-sub"
-                required
-                value={subtitle}
-                onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="Short description shown under the active reel"
-                className="mt-1"
-              />
-            </div>
-
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
                 <label htmlFor="reel-prod" className="block text-xs font-semibold text-[#332725]">
@@ -414,7 +396,7 @@ export function AdminVideoManager({
             </div>
 
             {error && (
-              <div className="rounded-md border border-red-500/35 bg-[#2A1515] px-3 py-2 text-xs text-red-300">
+              <div className="rounded-md border border-[#F3CACA] bg-[#FDF2F2] px-3 py-2 text-xs text-[#9B2C2C]">
                 {error}
               </div>
             )}

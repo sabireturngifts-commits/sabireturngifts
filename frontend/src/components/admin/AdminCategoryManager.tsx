@@ -312,8 +312,8 @@ export function AdminCategoryManager({
         <div
           className={`rounded-md border px-4 py-2 text-xs font-medium ${
             statusMsg.type === "ok"
-              ? "border-[#1FA855]/40 bg-[#12261C] text-[#6EE7B7]"
-              : "border-red-500/35 bg-[#2A1515] text-red-300"
+              ? "border-[#B8DEC8] bg-[#ECF7F0] text-[#1B6B3A]"
+              : "border-[#F3CACA] bg-[#FDF2F2] text-[#9B2C2C]"
           }`}
         >
           {statusMsg.text}
@@ -454,7 +454,7 @@ export function AdminCategoryManager({
                     title="Delete Main Category"
                     aria-label={`Delete ${cat.name}`}
                     onClick={() => void handleDeleteMainCategory(cat)}
-                    className="text-red-400 hover:border-red-500/50 hover:bg-[#2A1515]"
+                    className="text-[#B42318] hover:border-red-500/50 hover:bg-[#FDF2F2]"
                   >
                     <Trash2 className="size-3.5" />
                   </Button>
@@ -490,7 +490,7 @@ export function AdminCategoryManager({
                       onClick={() =>
                         void handleDeleteSubcategory(cat.slug, sub.slug, sub.name)
                       }
-                      className="cursor-pointer rounded p-0.5 text-red-500/80 hover:bg-[#2A1515] hover:text-red-400"
+                      className="cursor-pointer rounded p-0.5 text-red-500/80 hover:bg-[#FDF2F2] hover:text-[#B42318]"
                     >
                       <X className="size-2.5" />
                     </button>

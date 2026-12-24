@@ -178,13 +178,13 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
         />
 
         {error && (
-          <div className="mt-3 rounded-md border border-red-500/35 bg-[#2A1515] px-3.5 py-2 text-xs text-red-300">
+          <div className="mt-3 rounded-md border border-[#F3CACA] bg-[#FDF2F2] px-3.5 py-2 text-xs text-[#9B2C2C]">
             {error}
           </div>
         )}
 
         {resultMsg && (
-          <div className="mt-3 flex items-center gap-2 rounded-md border border-[#1FA855]/40 bg-[#12261C] px-3.5 py-2.5 text-xs font-medium text-[#6EE7B7]">
+          <div className="mt-3 flex items-center gap-2 rounded-md border border-[#B8DEC8] bg-[#ECF7F0] px-3.5 py-2.5 text-xs font-medium text-[#1B6B3A]">
             <CheckCircle2 className="size-4 shrink-0" />
             {resultMsg}
           </div>
@@ -210,7 +210,7 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
 
           <div className="mt-3 overflow-x-auto rounded-md border border-[#EBDCD7]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#EBDCD7] bg-[#1E1D1A] text-[#332725]">
+              <thead className="border-b border-[#EBDCD7] bg-[#F9ECE8] text-[#332725]">
                 <tr>
                   <th className="px-3.5 py-2.5 font-semibold">SKU</th>
                   <th className="px-3.5 py-2.5 font-semibold">Product Name</th>

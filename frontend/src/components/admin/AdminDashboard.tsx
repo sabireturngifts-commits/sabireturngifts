@@ -289,7 +289,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-[#6F5A56]">
               Sign in with your administrator credentials configured in{" "}
-              <code className="rounded bg-[#1E1D1A] px-1 py-0.5 text-[#332725]">
+              <code className="rounded bg-[#F9ECE8] px-1 py-0.5 text-[#332725]">
                 backend/.env
               </code>{" "}
               to upload products, manage images, and review bulk inquiries.
@@ -327,7 +327,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             </div>
 
             {authError && (
-              <div className="rounded-md border border-red-500/35 bg-[#2A1515] px-3 py-2 text-xs text-red-300">
+              <div className="rounded-md border border-[#F3CACA] bg-[#FDF2F2] px-3 py-2 text-xs text-[#9B2C2C]">
                 {authError}
               </div>
             )}
@@ -613,7 +613,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
 
         <main className="flex-1 overflow-y-auto p-6">
           {dashboardError && (
-            <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-red-500/35 bg-[#2A1515] px-4 py-2.5 text-xs font-medium text-red-300">
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-[#F3CACA] bg-[#FDF2F2] px-4 py-2.5 text-xs font-medium text-[#9B2C2C]">
               <span>{dashboardError}</span>
               <button
                 type="button"
@@ -861,7 +861,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
 
               <div className="overflow-x-auto rounded-lg border border-[#EBDCD7] bg-[#FFFFFF]">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#EBDCD7] bg-[#1E1D1A] text-[#332725]">
+                  <thead className="border-b border-[#EBDCD7] bg-[#F9ECE8] text-[#332725]">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Order</th>
                       <th className="px-4 py-3 font-semibold">Preview</th>
@@ -976,7 +976,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                               size="icon-sm"
                               aria-label={`Delete ${p.name}`}
                               onClick={() => void handleDeleteProduct(p)}
-                              className="text-red-400 hover:border-red-500/50 hover:bg-[#2A1515]"
+                              className="text-[#B42318] hover:border-red-500/50 hover:bg-[#FDF2F2]"
                             >
                               <Trash2 className="size-3.5" />
                             </Button>
@@ -1051,7 +1051,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           {activeTab === "inquiries" && (
             <div className="overflow-x-auto rounded-lg border border-[#EBDCD7] bg-[#FFFFFF]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#EBDCD7] bg-[#1E1D1A] text-[#332725]">
+                <thead className="border-b border-[#EBDCD7] bg-[#F9ECE8] text-[#332725]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Reference</th>
                     <th className="px-4 py-3 font-semibold">Customer</th>

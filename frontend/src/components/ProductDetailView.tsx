@@ -210,7 +210,7 @@ export function ProductDetailView({
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span className="text-[#6F5A56]">Inclusive of standard packaging</span>
                 <div className="flex gap-1.5">
-                  <Badge variant="outline" className="border-[#1FA855]/40 bg-[#12261C] text-[#593C3B]">
+                  <Badge variant="outline" className="border-[#B8DEC8] bg-[#ECF7F0] text-[#1B6B3A]">
                     In stock
                   </Badge>
                   <Badge variant="pink">MOQ {product.minOrderQty}/design</Badge>

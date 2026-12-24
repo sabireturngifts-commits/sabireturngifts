@@ -360,7 +360,7 @@ export function ComboBuilderStudio({
                           initial={{ opacity: 0, y: -12, scale: 0.9 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: 8 }}
-                          className="mt-2.5 rounded-md bg-[#12261C] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[#593C3B]"
+                          className="mt-2.5 rounded-md border border-[#B8DEC8] bg-[#ECF7F0] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[#1B6B3A]"
                         >
                           Added “{flyingLabel}” to your gift box!
                         </motion.div>
@@ -368,7 +368,7 @@ export function ComboBuilderStudio({
                     </AnimatePresence>
 
                     {sentNotice && (
-                      <div className="mt-2.5 rounded-md border border-[#178E46]/30 bg-[#12261C] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[#593C3B]">
+                      <div className="mt-2.5 rounded-md border border-[#B8DEC8] bg-[#ECF7F0] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[#1B6B3A]">
                         Custom combo saved &amp; opened in WhatsApp!
                       </div>
                     )}
@@ -376,7 +376,7 @@ export function ComboBuilderStudio({
                     {/* Items Inside Gift Box */}
                     <div className="mt-3 max-h-60 space-y-2 overflow-y-auto pr-1">
                       {boxItems.length === 0 ? (
-                        <div className="rounded-lg border border-dashed border-[#593C3B]/40 bg-[#1D1C19] px-4 py-8 text-center">
+                        <div className="rounded-lg border border-dashed border-[#593C3B]/40 bg-[#F9ECE8] px-4 py-8 text-center">
                           <Gift className="mx-auto size-7 text-[#593C3B]/50" />
                           <p className="mt-2 text-xs font-medium text-[#332725]">
                             Your gift box is empty
@@ -444,7 +444,7 @@ export function ComboBuilderStudio({
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateQty(element.id, -quantity)}
-                                  className="ml-0.5 rounded p-1 text-red-400 hover:bg-[#2A1515]"
+                                  className="ml-0.5 rounded p-1 text-[#B42318] hover:bg-[#FDF2F2]"
                                   aria-label={`Remove ${element.name}`}
                                 >
                                   <Trash2 className="size-3" />
@@ -534,7 +534,7 @@ export function ComboBuilderStudio({
                         />
 
                         {error && (
-                          <div className="rounded bg-[#2A1515] px-2.5 py-1.5 text-[11px] text-red-300">
+                          <div className="rounded border border-[#F3CACA] bg-[#FDF2F2] px-2.5 py-1.5 text-[11px] text-[#9B2C2C]">
                             {error}
                           </div>
                         )}

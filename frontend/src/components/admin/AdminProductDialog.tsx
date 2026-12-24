@@ -439,7 +439,7 @@ export function AdminProductDialog({
                             alt={`Product photo ${idx + 1}`}
                             className="h-full w-full object-cover"
                           />
-                          <span className="absolute top-0.5 left-0.5 rounded bg-[#332725]/75 border border-[#593C3B]/35 px-1 py-0.5 text-[9px] font-bold text-[#593C3B]">
+                          <span className="absolute top-0.5 left-0.5 rounded bg-[#332725]/80 px-1.5 py-0.5 text-[9px] font-semibold text-[#FFF5F2]">
                             {isMain ? "Main" : `#${idx + 1}`}
                           </span>
                         </div>
@@ -499,7 +499,7 @@ export function AdminProductDialog({
                               type="button"
                               onClick={() => handleRemoveImage(url)}
                               aria-label={`Remove image ${idx + 1}`}
-                              className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-red-400 hover:underline"
+                              className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-[#B42318] hover:underline"
                             >
                               <Trash2 className="size-3" />
                               Remove
@@ -795,7 +795,7 @@ export function AdminProductDialog({
           </div>
 
           {error && (
-            <div className="rounded-md border border-red-500/35 bg-[#2A1515] px-3 py-2 text-xs text-red-300">
+            <div className="rounded-md border border-[#F3CACA] bg-[#FDF2F2] px-3 py-2 text-xs text-[#9B2C2C]">
               {error}
             </div>
           )}

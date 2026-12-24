@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "motion/react";
 import type { Banner, Product } from "@/types/catalog";
-import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
-import { cn, formatINR, resolveMediaUrl } from "@/lib/utils";
+import { cn, resolveMediaUrl } from "@/lib/utils";
 
 interface HeroBannerCarouselProps {
   banners: Banner[];
-  signatureProduct: Product;
+  signatureProduct?: Product;
   memberDiscountPercent?: number;
   onNavigateTarget: (target: string) => void;
   onOpenSignIn: () => void;
@@ -15,7 +15,6 @@ interface HeroBannerCarouselProps {
 
 export function HeroBannerCarousel({
   banners,
-  signatureProduct,
   memberDiscountPercent = 5,
   onNavigateTarget,
   onOpenSignIn,
@@ -28,7 +27,7 @@ export function HeroBannerCarousel({
     if (activeSlides.length <= 1 || paused) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % activeSlides.length);
-    }, 4200);
+    }, 4500);
     return () => clearInterval(timer);
   }, [activeSlides.length, paused]);
 
@@ -146,23 +145,48 @@ export function HeroBannerCarousel({
                       )}
                     </div>
                   ) : (
-                    /* Authentic Asymmetric Editorial Split Hero (No Generic Banner Template) */
-                    <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
-                      <div className="lg:col-span-7">
-                        <p className="text-[11px] font-semibold tracking-[0.2em] text-[#593C3B] uppercase">
-                          {banner.badgeText || "Est. June 2024 • Pan-India Delivery"}
-                        </p>
-                        <h1 className="mt-3 font-heading text-3xl font-semibold leading-[1.1] text-[#332725] sm:text-5xl lg:text-[54px]">
-                          {banner.title}
-                        </h1>
-                        <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#6F5A56] sm:text-base">
-                          {banner.subtitle ||
-                            "Thoughtfully customised photocover chocolates, traditional tamboolam favours, and curated celebration boxes crafted to order."}
-                        </p>
+                    /* Clean Centered Editorial Typographic Hero (No Raw Product Card) */
+                    <div className="bg-[#FFF5F2]">
+                      <div className="mx-auto flex max-w-4xl flex-col items-center px-4 py-16 text-center sm:px-6 sm:py-22 lg:py-26">
+                        <motion.p
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.45 }}
+                          className="inline-flex items-center gap-3 text-[11px] font-semibold tracking-[0.22em] text-[#593C3B] uppercase"
+                        >
+                          <span className="h-px w-6 bg-[#D9A69C]" />
+                          {banner.badgeText || "Customised Return Gifts · Since 2024"}
+                          <span className="h-px w-6 bg-[#D9A69C]" />
+                        </motion.p>
 
-                        <div className="mt-7 flex flex-wrap items-center gap-5">
+                        <motion.h1
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.5, delay: 0.08 }}
+                          className="mt-5 font-heading text-3xl font-medium leading-[1.12] tracking-tight text-[#332725] sm:text-5xl lg:text-[56px]"
+                        >
+                          {banner.title}
+                        </motion.h1>
+
+                        <motion.p
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.5, delay: 0.16 }}
+                          className="mt-5 max-w-2xl text-sm leading-relaxed text-[#6F5A56] sm:text-base"
+                        >
+                          {banner.subtitle ||
+                            "Thoughtfully personalised photocover chocolates, traditional tamboolam favours, and curated celebration boxes crafted to order and delivered across India."}
+                        </motion.p>
+
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.5, delay: 0.24 }}
+                          className="mt-8 flex flex-wrap items-center justify-center gap-5"
+                        >
                           <Button
                             size="lg"
+                            className="px-7"
                             onClick={() =>
                               isMemberSlide
                                 ? onOpenSignIn()
@@ -172,60 +196,45 @@ export function HeroBannerCarousel({
                             {banner.ctaLabel ||
                               (isMemberSlide
                                 ? `Sign In & Save ${memberDiscountPercent}%`
-                                : "Explore Collection")}
+                                : "Explore Categories")}
                             <ArrowRight className="size-4" />
                           </Button>
 
                           <button
                             type="button"
                             onClick={() => onNavigateTarget("#choco-photocover")}
-                            className="cursor-pointer border-b border-[#593C3B] pb-0.5 text-sm font-medium text-[#593C3B] transition-colors hover:text-[#432C2B]"
+                            className="cursor-pointer border-b border-[#593C3B] pb-0.5 text-sm font-medium text-[#593C3B] transition-opacity hover:opacity-75"
                           >
                             View Photocover Chocolates
                           </button>
-                        </div>
+                        </motion.div>
 
                         {/* Quiet Ruled Trust Metrics */}
-                        <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-[#DEC9C2] pt-5">
+                        <div className="mt-12 grid w-full max-w-2xl grid-cols-3 gap-4 border-t border-[#DEC9C2] pt-6">
                           <div>
-                            <div className="font-heading text-xl font-semibold text-[#593C3B] sm:text-2xl">
+                            <div className="font-heading text-xl font-medium text-[#593C3B] sm:text-2xl">
                               10,000+
                             </div>
-                            <div className="text-[11px] text-[#6F5A56]">Happy Customers</div>
+                            <div className="mt-0.5 text-[11px] text-[#6F5A56]">
+                              Happy Customers
+                            </div>
                           </div>
-                          <div>
-                            <div className="font-heading text-xl font-semibold text-[#593C3B] sm:text-2xl">
+                          <div className="border-x border-[#EBDCD7] px-2">
+                            <div className="font-heading text-xl font-medium text-[#593C3B] sm:text-2xl">
                               2–4 Days
                             </div>
-                            <div className="text-[11px] text-[#6F5A56]">Pan-India Dispatch</div>
+                            <div className="mt-0.5 text-[11px] text-[#6F5A56]">
+                              Pan-India Dispatch
+                            </div>
                           </div>
                           <div>
-                            <div className="font-heading text-xl font-semibold text-[#593C3B] sm:text-2xl">
+                            <div className="font-heading text-xl font-medium text-[#593C3B] sm:text-2xl">
                               {memberDiscountPercent}% Off
                             </div>
-                            <div className="text-[11px] text-[#6F5A56]">Member Pricing</div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="lg:col-span-5">
-                        <div className="bg-[#F9ECE8] p-4 sm:p-5">
-                          <ProductVisual
-                            visualType={signatureProduct?.visualType ?? "photocover-chocolate"}
-                            imageUrl={signatureProduct?.imageUrl}
-                            alt={signatureProduct?.name ?? "Featured Return Gift"}
-                            className="aspect-[4/3] rounded-none border-0 bg-white"
-                          />
-                          {signatureProduct && (
-                            <div className="mt-3 flex items-baseline justify-between gap-2 text-xs">
-                              <span className="truncate font-heading text-sm font-medium text-[#332725]">
-                                {signatureProduct.name}
-                              </span>
-                              <span className="shrink-0 font-semibold text-[#593C3B]">
-                                {formatINR(signatureProduct.price)}
-                              </span>
+                            <div className="mt-0.5 text-[11px] text-[#6F5A56]">
+                              Member Pricing
                             </div>
-                          )}
+                          </div>
                         </div>
                       </div>
                     </div>

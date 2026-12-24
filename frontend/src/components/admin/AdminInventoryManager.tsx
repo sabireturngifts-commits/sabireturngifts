@@ -274,13 +274,13 @@ export function AdminInventoryManager({
                     </td>
                     <td className="px-4 py-3">
                       {currentQty <= 0 ? (
-                        <Badge variant="outline" className="border-red-500/35 bg-[#2A1515] text-red-300">
+                        <Badge variant="outline" className="border-[#F3CACA] bg-[#FDF2F2] text-[#9B2C2C]">
                           Out of Stock
                         </Badge>
                       ) : isLow ? (
                         <Badge variant="gold">Low Stock</Badge>
                       ) : (
-                        <Badge variant="outline" className="border-[#1FA855]/40 bg-[#12261C] text-[#593C3B]">
+                        <Badge variant="outline" className="border-[#B8DEC8] bg-[#ECF7F0] text-[#1B6B3A]">
                           In Stock
                         </Badge>
                       )}

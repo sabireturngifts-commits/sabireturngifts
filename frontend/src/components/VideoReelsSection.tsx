@@ -56,7 +56,6 @@ export function VideoReelsSection({
   if (videos.length === 0) return null;
 
   const safeIdx = activeIndex % videos.length;
-  const activeReel = videos[safeIdx];
 
   const handleViewGift = (reel: VideoReel) => {
     setPopupReel(null);
@@ -291,45 +290,6 @@ export function VideoReelsSection({
             <ChevronRight className="size-4" />
           </button>
         </div>
-
-        {/* Active Reel Action Row */}
-        {activeReel && (
-          <div className="mt-6 flex flex-col items-center justify-center gap-3 border-t border-[#EBDCD7] pt-6 text-center sm:flex-row sm:text-left">
-            <div>
-              <div className="font-heading text-base font-medium text-[#332725]">
-                {activeReel.title}
-              </div>
-              <p className="text-xs text-[#6F5A56]">{activeReel.subtitle}</p>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:ml-4">
-              <Button
-                size="sm"
-                className="rounded-sm"
-                onClick={() => setPopupReel(activeReel)}
-              >
-                <Play className="size-3.5" />
-                Watch Reel
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-sm border-[#DEC9C2]"
-                onClick={() => handleViewGift(activeReel)}
-              >
-                View Gift
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-sm border-[#593C3B]/30 text-[#593C3B] hover:bg-[#F9ECE8]"
-                onClick={() => onOpenWhatsApp(activeReel.title)}
-              >
-                <MessageCircle className="size-3.5" />
-                WhatsApp
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Popup Video Player Modal */}
@@ -343,8 +303,8 @@ export function VideoReelsSection({
               <DialogTitle className="pr-6 font-heading text-lg font-medium text-[#332725]">
                 {popupReel.title}
               </DialogTitle>
-              <DialogDescription className="mt-0.5 text-xs text-[#6F5A56]">
-                {popupReel.subtitle}
+              <DialogDescription className="sr-only">
+                Video reel preview
               </DialogDescription>
 
               <div className="mt-3 aspect-[9/14] max-h-[62vh] w-full overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#332725]">

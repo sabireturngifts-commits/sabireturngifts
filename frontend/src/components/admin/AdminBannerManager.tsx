@@ -282,7 +282,7 @@ export function AdminBannerManager({
                   variant="outline"
                   size="sm"
                   onClick={() => void handleDelete(banner.id)}
-                  className="text-red-400 hover:bg-[#2A1515]"
+                  className="text-[#B42318] hover:bg-[#FDF2F2]"
                 >
                   <Trash2 className="size-3.5" />
                 </Button>
@@ -446,7 +446,7 @@ export function AdminBannerManager({
             </div>
 
             {error && (
-              <div className="rounded-md border border-red-500/35 bg-[#2A1515] px-3 py-2 text-xs text-red-300">
+              <div className="rounded-md border border-[#F3CACA] bg-[#FDF2F2] px-3 py-2 text-xs text-[#9B2C2C]">
                 {error}
               </div>
             )}

@@ -409,13 +409,37 @@ export function Header({
             </button>
           </nav>
 
-          {/* Right: Quiet, Minimal Utility Controls */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Right: Inline Search Bar + Minimal Utility Controls */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            {/* Desktop & Tablet Visible Search Bar */}
+            <div className="relative hidden w-44 md:block lg:w-52 xl:w-64">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#6F5A56]" />
+              <Input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search return gifts..."
+                aria-label="Search return gifts"
+                className="h-9 rounded-full border-[#DEC9C2] bg-white pr-7 pl-8 text-xs placeholder:text-[#8C7773] focus:border-[#593C3B]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-[#6F5A56] hover:text-[#332725]"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Mobile Toggle Button */}
             <button
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-label="Toggle search"
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-sm text-[#332725] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B]"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-sm text-[#332725] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B] md:hidden"
             >
               {searchOpen ? <X className="size-4" /> : <Search className="size-4" />}
             </button>

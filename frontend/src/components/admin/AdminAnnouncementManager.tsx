@@ -136,7 +136,7 @@ export function AdminAnnouncementManager({
       </div>
 
       <div className="overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFFFFF]">
-        <div className="border-b border-[#EBDCD7] bg-[#1E1D1A] px-5 py-3 text-xs font-semibold text-[#332725]">
+        <div className="border-b border-[#EBDCD7] bg-[#F9ECE8] px-5 py-3 text-xs font-semibold text-[#332725]">
           Active &amp; Scheduled Runner Messages ({announcements.length})
         </div>
         <div className="divide-y divide-[#EBDCD7]">
@@ -183,7 +183,7 @@ export function AdminAnnouncementManager({
                   size="icon-sm"
                   variant="outline"
                   aria-label="Delete announcement"
-                  className="text-red-400 hover:bg-[#2A1515]"
+                  className="text-[#B42318] hover:bg-[#FDF2F2]"
                   onClick={() => void handleDelete(item.id)}
                 >
                   <Trash2 className="size-3.5" />
