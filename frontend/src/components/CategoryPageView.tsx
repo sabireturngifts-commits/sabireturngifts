@@ -17,6 +17,7 @@ import { motion } from "motion/react";
 import type { ComboPreset, CustomerUser, MainCategory, Product } from "@/types/catalog";
 import { ComboBuilderStudio } from "@/components/ComboBuilderStudio";
 import { ProductVisual } from "@/components/ProductVisual";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Button } from "@/components/ui/button";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
@@ -283,7 +284,7 @@ export function CategoryPageView({
   const renderFilterPanel = () => (
     <div className="flex h-full flex-col text-xs">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-[#EBDCD7] bg-[#FFFFFF] px-4 py-3.5">
+      <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-[#EBDCD7] bg-[#FFFFFF] px-4 pt-6 pb-3.5 lg:pt-7">
         <span className="font-heading text-base font-medium text-[#332725]">
           Filters
           {activeFilterCount > 0 && (
@@ -629,9 +630,18 @@ export function CategoryPageView({
           {/* Desktop Sticky Scrollable Filter Sidebar */}
           <aside
             aria-label="Product filters"
-            className="hidden w-[264px] shrink-0 overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFFFFF] lg:sticky lg:top-[124px] lg:block lg:max-h-[calc(100vh-148px)]"
+            className="relative hidden w-[264px] shrink-0 overflow-visible lg:sticky lg:top-[124px] lg:block lg:max-h-[calc(100vh-148px)]"
           >
-            {renderFilterPanel()}
+            <ChocolateMelt
+              drips={5}
+              length={18}
+              barHeight={12}
+              cornerRadius={8}
+              fallingDrops={false}
+            />
+            <div className="h-full overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] lg:max-h-[calc(100vh-148px)]">
+              {renderFilterPanel()}
+            </div>
           </aside>
 
           {/* Right Product Listing Column */}

@@ -257,9 +257,16 @@ export function HomeReviewsAndDelivery({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.58, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="flex h-full min-h-[210px] flex-col justify-between border-l-2 border-[#593C3B] bg-[#FFFFFF] p-6"
+                className="relative flex h-full min-h-[210px] flex-col justify-between overflow-visible rounded-md border border-[#EBDCD7] border-l-2 border-l-[#593C3B] bg-[#FFFFFF] px-6 pt-9 pb-6"
               >
-                <div>
+                <ChocolateMelt
+                  drips={4}
+                  length={12}
+                  barHeight={8}
+                  cornerRadius={6}
+                  fallingDrops={false}
+                />
+                <div className="relative z-[3]">
                   <div className="flex items-center gap-0.5 text-[#593C3B]">
                     {Array.from({ length: t.rating }).map((_, i) => (
                       <Star key={i} className="size-3.5 fill-[#593C3B]" aria-hidden="true" />
@@ -269,7 +276,7 @@ export function HomeReviewsAndDelivery({
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
                 </div>
-                <figcaption className="mt-5 flex items-center gap-3">
+                <figcaption className="relative z-[3] mt-5 flex items-center gap-3">
                   {t.avatarUrl && (
                     <img
                       src={resolveMediaUrl(t.avatarUrl)}

@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import type { AnnouncementItem, CustomerUser, MainCategory } from "@/types/catalog";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Marquee } from "@/components/ui/marquee";
@@ -106,9 +107,9 @@ export function Header({
         ];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#FFF5F2]/95 backdrop-blur-sm">
-      {/* Slim Deep Emerald Utility Ticker */}
-      <div className="overflow-hidden bg-[#593C3B] text-[#FFF5F2]">
+    <header className="sticky top-0 z-40 w-full overflow-x-clip bg-[#FFF5F2]/95 backdrop-blur-sm">
+      {/* Slim Deep Cocoa Utility Ticker */}
+      <div className="relative z-[4] overflow-hidden bg-[#593C3B] text-[#FFF5F2]">
         <Marquee
           pauseOnHover
           repeat={3}
@@ -135,9 +136,16 @@ export function Header({
         </Marquee>
       </div>
 
-      {/* Single Clean Editorial Masthead */}
-      <div className="border-b border-[#EBDCD7]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
+      {/* Single Clean Editorial Masthead with Glossy Melting Chocolate Crown */}
+      <div className="relative border-b border-[#EBDCD7]">
+        <ChocolateMelt
+          drips={22}
+          length={42}
+          barHeight={14}
+          cornerRadius={0}
+          fallingDrops={true}
+        />
+        <div className="relative z-[3] mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 pt-3.5 sm:h-[86px] sm:px-6 sm:pt-4 lg:px-8">
           {/* Left: Mobile Trigger + Brand Mark */}
           <div className="flex min-w-0 items-center gap-2.5">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>

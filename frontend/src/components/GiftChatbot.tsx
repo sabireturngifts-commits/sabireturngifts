@@ -7,6 +7,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { cn } from "@/lib/utils";
 
 interface GiftChatbotProps {
@@ -450,22 +451,37 @@ export function GiftChatbot({
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Open Chat & WhatsApp Support"
         className={cn(
-          "relative flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#593C3B] px-4 text-[#FFF5F2] shadow-lg transition-colors hover:bg-[#432C2B]",
-          open && "w-12 justify-center px-0"
+          "relative flex h-12 cursor-pointer items-center gap-2 overflow-visible rounded-full bg-[#593C3B] px-4 pt-1 text-[#FFF5F2] shadow-lg transition-colors hover:bg-[#432C2B]",
+          open && "w-12 justify-center px-0 pt-0"
         )}
       >
         {!open && (
-          <span className="absolute -top-0.5 -right-0.5 flex size-3">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-3.5 left-3.5 z-[2]"
+          >
+            <ChocolateMelt
+              variant="mixed"
+              drips={3}
+              length={9}
+              barHeight={7}
+              cornerRadius={6}
+              fallingDrops={false}
+            />
+          </span>
+        )}
+        {!open && (
+          <span className="absolute -top-0.5 -right-0.5 z-[4] flex size-3">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1A8744] opacity-75" />
             <span className="relative inline-flex size-3 rounded-full border-2 border-[#FFF5F2] bg-[#1A8744]" />
           </span>
         )}
         {open ? (
-          <X className="size-5" />
+          <X className="relative z-[3] size-5" />
         ) : (
           <>
-            <MessageCircle className="size-4.5" />
-            <span className="text-xs font-medium tracking-wide">Chat</span>
+            <MessageCircle className="relative z-[3] size-4.5" />
+            <span className="relative z-[3] text-xs font-medium tracking-wide">Chat</span>
           </>
         )}
       </motion.button>

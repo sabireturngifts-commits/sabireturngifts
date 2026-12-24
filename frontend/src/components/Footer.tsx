@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Mail, MapPin, MessageCircle, Phone, Truck } from "lucide-react";
 import type { MainCategory, StoreInfo } from "@/types/catalog";
 import { api } from "@/lib/api";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -40,8 +41,16 @@ export function Footer({
   };
 
   return (
-    <footer className="bg-[#593C3B] text-[#FFF5F2]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+    <footer className="relative overflow-x-clip bg-[#593C3B] text-[#FFF5F2]">
+      <ChocolateMelt
+        variant="mixed"
+        drips={22}
+        length={44}
+        barHeight={18}
+        cornerRadius={0}
+        fallingDrops={true}
+      />
+      <div className="relative z-[3] mx-auto max-w-7xl px-4 pt-20 pb-14 sm:px-6 sm:pt-24 lg:px-8 lg:pt-24 lg:pb-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4">

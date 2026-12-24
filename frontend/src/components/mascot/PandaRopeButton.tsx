@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
+import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { usePanda } from "@/components/mascot/PandaMascot";
 import { cn } from "@/lib/utils";
 
@@ -38,12 +39,19 @@ export function PandaRopeButton({
         animate={pulling ? { y: [0, 5, -2, 0], scale: [1, 0.97, 1.03, 1] } : { y: 0, scale: 1 }}
         transition={{ duration: 0.45 }}
         className={cn(
-          "inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#593C3B] bg-transparent px-7 py-2.5 text-xs font-semibold tracking-wider text-[#593C3B] uppercase transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]",
+          "relative inline-flex cursor-pointer items-center gap-2 overflow-visible rounded-sm border border-[#593C3B] bg-transparent px-7 pt-3.5 pb-2.5 text-xs font-semibold tracking-wider text-[#593C3B] uppercase transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]",
           className
         )}
       >
-        <span>{label}</span>
-        <ArrowRight className="size-3.5" />
+        <ChocolateMelt
+          drips={4}
+          length={8}
+          barHeight={6}
+          cornerRadius={4}
+          fallingDrops={false}
+        />
+        <span className="relative z-[3]">{label}</span>
+        <ArrowRight className="relative z-[3] size-3.5" />
       </motion.button>
 
       {/* Cute braided tug-rope hanging underneath for the panda to pull! */}
