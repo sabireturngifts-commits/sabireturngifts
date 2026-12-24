@@ -50,7 +50,7 @@ export function HeroBannerCarousel({
       >
         {activeSlides.length > 0 ? (
           <div
-            className="flex w-full items-stretch transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="flex w-full items-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ transform: `translateX(-${safeIndex * 100}%)` }}
           >
             {activeSlides.map((banner) => {
@@ -65,7 +65,7 @@ export function HeroBannerCarousel({
               return (
                 <div key={banner.id} className="w-full shrink-0">
                   {hasAnyImage ? (
-                    <div className="relative w-full overflow-hidden bg-[#F9ECE8]">
+                    <div className="relative flex w-full items-center justify-center overflow-hidden bg-[#F9ECE8]">
                       <img
                         src={resolveMediaUrl(
                           banner.desktopImageUrl ||
@@ -73,7 +73,7 @@ export function HeroBannerCarousel({
                             banner.mobileImageUrl
                         )}
                         alt={banner.title}
-                        className="hidden aspect-[3/1] w-full object-cover lg:block"
+                        className="mx-auto hidden h-auto max-h-[620px] w-full object-contain lg:block"
                       />
                       <img
                         src={resolveMediaUrl(
@@ -82,7 +82,7 @@ export function HeroBannerCarousel({
                             banner.mobileImageUrl
                         )}
                         alt={banner.title}
-                        className="hidden aspect-[1024/440] w-full object-cover md:block lg:hidden"
+                        className="mx-auto hidden h-auto max-h-[500px] w-full object-contain md:block lg:hidden"
                       />
                       <img
                         src={resolveMediaUrl(
@@ -91,7 +91,7 @@ export function HeroBannerCarousel({
                             banner.desktopImageUrl
                         )}
                         alt={banner.title}
-                        className="block aspect-[5/4] w-full object-cover md:hidden"
+                        className="mx-auto block h-auto max-h-[420px] w-full object-contain md:hidden"
                       />
 
                       {showText ? (
