@@ -6,15 +6,28 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const backendDir = path.resolve(__dirname, "..");
 const frontendDir = path.resolve(backendDir, "../frontend");
+const binExt = process.platform === "win32" ? ".cmd" : "";
+const backendTscBin = path.join(backendDir, "node_modules", ".bin", `tsc${binExt}`);
+const frontendViteBin = path.join(frontendDir, "node_modules", ".bin", `vite${binExt}`);
+
+if (!fs.existsSync(backendTscBin)) {
+  console.log("[Build] Installing backend build dependencies (including devDependencies)...");
+  execSync("npm install --include=dev --no-audit --no-fund", {
+    cwd: backendDir,
+    stdio: "inherit",
+  });
+}
 
 console.log("[Build] Compiling backend TypeScript...");
-execSync("npx tsc", { cwd: backendDir, stdio: "inherit" });
+execSync(`"${backendTscBin}"`, { cwd: backendDir, stdio: "inherit" });
 
 if (fs.existsSync(path.join(frontendDir, "package.json"))) {
-  const frontendModules = path.join(frontendDir, "node_modules");
-  if (!fs.existsSync(frontendModules)) {
-    console.log("[Build] Installing frontend dependencies...");
-    execSync("npm install --include=dev", { cwd: frontendDir, stdio: "inherit" });
+  if (!fs.existsSync(frontendViteBin)) {
+    console.log("[Build] Installing frontend build dependencies (including devDependencies)...");
+    execSync("npm install --include=dev --no-audit --no-fund", {
+      cwd: frontendDir,
+      stdio: "inherit",
+    });
   }
   console.log("[Build] Building backend admin dashboard UI bundle...");
   execSync("npm run build", {

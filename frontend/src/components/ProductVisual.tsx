@@ -75,6 +75,8 @@ export function ProductVisual({
               key={`${src}-${idx}`}
               src={src}
               alt={idx === 0 ? alt : `${alt} view ${idx + 1}`}
+              loading="lazy"
+              decoding="async"
               className={cn(
                 "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
                 src === activeMobileSrc ? "opacity-100" : "opacity-0"
@@ -104,6 +106,8 @@ export function ProductVisual({
             <img
               src={resolvedPrimary}
               alt={alt}
+              loading="lazy"
+              decoding="async"
               className={cn(
                 "h-full w-full object-cover transition-all duration-500",
                 resolvedHover
@@ -115,6 +119,8 @@ export function ProductVisual({
               <img
                 src={resolvedHover}
                 alt={`${alt} hover preview`}
+                loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               />
             )}

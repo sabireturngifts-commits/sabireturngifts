@@ -281,6 +281,8 @@ export function HomeReviewsAndDelivery({
                     <img
                       src={resolveMediaUrl(t.avatarUrl)}
                       alt={t.author}
+                      loading="lazy"
+                      decoding="async"
                       className="size-9 shrink-0 rounded-full border border-[#DEC9C2] object-cover"
                     />
                   )}

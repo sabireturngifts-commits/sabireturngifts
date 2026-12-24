@@ -113,7 +113,7 @@ export async function findStoredMediaAsset(
   rawFilename: string
 ): Promise<{ data: Buffer; contentType: string } | null> {
   const safeName = path.basename(rawFilename);
-  if (!safeName || safeName !== rawFilename) {
+  if (!safeName || safeName !== rawFilename || !/^[a-zA-Z0-9._-]+$/.test(safeName)) {
     return null;
   }
 

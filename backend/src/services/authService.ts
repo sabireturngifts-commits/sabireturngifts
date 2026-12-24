@@ -16,12 +16,23 @@ function verifyPassword(password: string, stored: string): boolean {
   const [salt, hash] = stored.split(":");
   if (!salt || !hash) return false;
   const candidate = crypto.scryptSync(password, salt, 32).toString("hex");
-  return crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(candidate));
+  const hashBuf = Buffer.from(hash, "utf8");
+  const candBuf = Buffer.from(candidate, "utf8");
+  if (hashBuf.length !== candBuf.length) return false;
+  return crypto.timingSafeEqual(hashBuf, candBuf);
 }
 
+const CUSTOMER_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+
 function signCustomerToken(user: CustomerUser): string {
+  const now = Date.now();
   const payload = Buffer.from(
-    JSON.stringify({ id: user.id, email: user.email, iat: Date.now() }),
+    JSON.stringify({
+      id: user.id,
+      email: user.email,
+      iat: now,
+      exp: now + CUSTOMER_TOKEN_TTL_MS,
+    }),
     "utf8"
   ).toString("base64url");
   const sig = crypto
@@ -35,18 +46,27 @@ export function verifyCustomerToken(token: string): { id: string; email: string 
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [payload, sig] = parts;
+  if (!payload || !sig) return null;
   const expected = crypto
     .createHmac("sha256", env.customerAuthSecret)
     .update(payload)
     .digest("base64url");
-  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expBuf = Buffer.from(expected, "utf8");
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return null;
   }
   try {
-    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
-      id: string;
-      email: string;
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      id?: string;
+      email?: string;
+      exp?: number;
     };
+    if (!parsed.id || !parsed.email) return null;
+    if (typeof parsed.exp === "number" && Date.now() > parsed.exp) {
+      return null;
+    }
+    return { id: parsed.id, email: parsed.email };
   } catch {
     return null;
   }

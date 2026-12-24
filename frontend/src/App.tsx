@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import type { Cart, CustomerUser, HomePayload, Product } from "@/types/catalog";
 import { api, setStoredCustomerToken } from "@/lib/api";
 import { getRuntimeEnv } from "@/lib/runtimeEnv";
-import { AboutPageView } from "@/components/AboutPageView";
-import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { applyRouteSeo } from "@/lib/seo";
+import { resolveMediaUrl } from "@/lib/utils";
 import { BulkInquiryModal } from "@/components/BulkInquiryModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CategoryDirectory } from "@/components/CategoryDirectory";
-import { CategoryPageView } from "@/components/CategoryPageView";
 import { ChocoButtonController } from "@/components/ChocoButtonController";
 import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { ComboBuilderModal } from "@/components/ComboBuilderModal";
@@ -27,11 +26,47 @@ import {
 } from "@/components/HomeEditorialSections";
 import { HeroBannerCarousel } from "@/components/HeroBannerCarousel";
 import { PhotocoverSpotlightSection } from "@/components/PhotocoverSpotlightSection";
-import { ProductDetailView } from "@/components/ProductDetailView";
-import { SupportPageView } from "@/components/SupportPageView";
 import { VideoReelsSection } from "@/components/VideoReelsSection";
 import { WhatsAppModal } from "@/components/WhatsAppModal";
 import { Button } from "@/components/ui/button";
+
+// Code-split heavy secondary views & admin dashboard so initial storefront load stays fast
+const AdminDashboard = lazy(() =>
+  import("@/components/admin/AdminDashboard").then((m) => ({
+    default: m.AdminDashboard,
+  }))
+);
+const CategoryPageView = lazy(() =>
+  import("@/components/CategoryPageView").then((m) => ({
+    default: m.CategoryPageView,
+  }))
+);
+const AboutPageView = lazy(() =>
+  import("@/components/AboutPageView").then((m) => ({
+    default: m.AboutPageView,
+  }))
+);
+const SupportPageView = lazy(() =>
+  import("@/components/SupportPageView").then((m) => ({
+    default: m.SupportPageView,
+  }))
+);
+const ProductDetailView = lazy(() =>
+  import("@/components/ProductDetailView").then((m) => ({
+    default: m.ProductDetailView,
+  }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="flex min-h-[45vh] items-center justify-center bg-[#FFF5F2] px-4 py-16">
+      <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.14em] text-[#593C3B] uppercase">
+        <span className="size-2 animate-pulse rounded-full bg-[#593C3B]" />
+        Loading collection...
+      </div>
+    </div>
+  );
+}
 
 type AppMode = "admin" | "storefront" | "all";
 
@@ -250,14 +285,7 @@ export function App() {
           sort: sortBy,
         });
         if (!cancelled) {
-          let filtered = res.products;
-          if (budgetFilter.min !== undefined) {
-            filtered = filtered.filter((p) => p.price >= budgetFilter.min!);
-          }
-          if (budgetFilter.max !== undefined) {
-            filtered = filtered.filter((p) => p.price <= budgetFilter.max!);
-          }
-          setProducts(filtered);
+          setProducts(res.products);
         }
       } catch {
         // Keep existing list on transient hiccup
@@ -274,15 +302,21 @@ export function App() {
     activeCategorySlug,
     activeSubcategorySlug,
     activeOccasionSlug,
-    budgetFilter,
     searchQuery,
     sortBy,
   ]);
 
-  const handleOpenCategoryPage = (categorySlug: string, subcategorySlug?: string) => {
+  const handleOpenCategoryPage = (
+    categorySlug: string,
+    subcategorySlug?: string,
+    preserveBudget = false
+  ) => {
     setActiveCategorySlug(categorySlug);
     setActiveSubcategorySlug(subcategorySlug);
     setActiveOccasionSlug("all");
+    if (!preserveBudget) {
+      setBudgetFilter({ key: "all" });
+    }
     pushPath(`/category/${categorySlug}`, {
       view: "category",
       categorySlug,
@@ -326,7 +360,7 @@ export function App() {
       "above-1000": "Above Rs. 1,000",
     };
     setBudgetFilter({ key, label: labelMap[key], min, max });
-    handleOpenCategoryPage("all");
+    handleOpenCategoryPage("all", undefined, true);
   };
 
   const handleToggleWishlist = (productId: string) => {
@@ -467,6 +501,95 @@ export function App() {
     }
   };
 
+  // Dynamic per-route SEO title, meta description, canonical URL & Product JSON-LD
+  useEffect(() => {
+    if (route.view === "admin") {
+      applyRouteSeo({
+        title: "Admin Dashboard | Sabi Return Gifts",
+        description: "Store administration console.",
+        path: "/admin",
+        noindex: true,
+      });
+      return;
+    }
+
+    if (route.view === "category") {
+      const cat = homeData?.categories.find((c) => c.slug === route.categorySlug);
+      applyRouteSeo({
+        title: cat
+          ? `${cat.name} | Sabi Return Gifts`
+          : "All Return Gifts & Custom Hampers | Sabi Return Gifts",
+        description:
+          cat?.tagline ||
+          "Browse customised return gifts, photo-cover chocolates, tamboolam sets, kids favours, and bulk corporate hampers across India.",
+        path: `/category/${route.categorySlug}`,
+        image: resolveMediaUrl(cat?.imageUrl) || undefined,
+      });
+      return;
+    }
+
+    if (route.view === "product") {
+      const prod =
+        homeData?.featuredProducts.find((p) => p.slug === route.productSlug) ??
+        products.find((p) => p.slug === route.productSlug) ??
+        homeData?.signatureProduct;
+      if (prod) {
+        const imgUrl = resolveMediaUrl(prod.imageUrl) || undefined;
+        applyRouteSeo({
+          title: `${prod.name} | Sabi Return Gifts`,
+          description:
+            prod.shortDescription ||
+            `Customised ${prod.name} starting at ₹${prod.price}. Delivered across Tamil Nadu & India.`,
+          path: `/products/${prod.slug}`,
+          image: imgUrl,
+          productJsonLd: {
+            name: prod.name,
+            description: prod.shortDescription || prod.name,
+            price: prod.price,
+            inStock: prod.inStock,
+            image: imgUrl,
+            sku: prod.sku,
+            rating: prod.rating,
+            url: `https://sabireturngifts.com/products/${prod.slug}`,
+          },
+        });
+      }
+      return;
+    }
+
+    if (route.view === "combo") {
+      applyRouteSeo({
+        title: "Build a Custom Return Gift Combo Box | Sabi Return Gifts",
+        description:
+          "Mix chocolates, keepsakes, and traditional favours into your own customised return gift combo box and send directly on WhatsApp.",
+        path: "/build-a-combo",
+      });
+      return;
+    }
+
+    if (route.view === "about") {
+      applyRouteSeo({
+        title: "About Sabi Return Gifts | Crafted in Chennai Since June 2024",
+        description:
+          "Discover the story behind Sabi Return Gifts — thoughtful customised return gifts and photocover chocolates trusted by 10,000+ families.",
+        path: "/about",
+      });
+      return;
+    }
+
+    if (route.view === "support") {
+      applyRouteSeo({
+        title: "Support & Bulk Return Gift Quotes | Sabi Return Gifts",
+        description:
+          "Request bulk wedding, birthday, or corporate return gift quotes, track timelines, or connect directly on WhatsApp (+91 93634 38753).",
+        path: "/support",
+      });
+      return;
+    }
+
+    applyRouteSeo({ path: "/" });
+  }, [route, homeData, products]);
+
   if (route.view === "admin") {
     const handleBackToStorefront =
       APP_MODE === "admin"
@@ -480,7 +603,11 @@ export function App() {
             void loadInitialData();
           };
 
-    return <AdminDashboard onBackToStorefront={handleBackToStorefront} />;
+    return (
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <AdminDashboard onBackToStorefront={handleBackToStorefront} />
+      </Suspense>
+    );
   }
 
   if (initialLoading && !homeData) {
@@ -609,6 +736,7 @@ export function App() {
       />
 
       <main className="flex-1">
+        <Suspense fallback={<RouteLoadingFallback />}>
         {route.view === "category" ? (
           <CategoryPageView
             category={activeCategoryObj}
@@ -617,11 +745,17 @@ export function App() {
             comboPresets={homeData.comboPresets}
             customer={customer}
             activeSubcategorySlug={activeSubcategorySlug}
+            activeBudgetKey={
+              budgetFilter.key && budgetFilter.key !== "all"
+                ? budgetFilter.key
+                : undefined
+            }
             sortBy={sortBy}
             wishlistIds={wishlistIds}
             memberDiscountPercent={homeData.config.memberDiscountPercent}
             onBackHome={handleGoHome}
             onSelectCategory={handleOpenCategoryPage}
+            onClearBudgetFilter={() => setBudgetFilter({ key: "all" })}
             onSortChange={setSortBy}
             onOpenProduct={handleOpenProductPage}
             onAddToCart={handleAddToCart}
@@ -747,6 +881,7 @@ export function App() {
             />
           </>
         )}
+        </Suspense>
       </main>
 
       <Footer

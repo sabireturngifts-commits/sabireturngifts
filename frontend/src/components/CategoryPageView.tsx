@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -59,11 +59,13 @@ interface CategoryPageViewProps {
   comboPresets?: ComboPreset[];
   customer?: CustomerUser | null;
   activeSubcategorySlug?: string;
+  activeBudgetKey?: string;
   sortBy: string;
   wishlistIds: string[];
   memberDiscountPercent?: number;
   onBackHome: () => void;
   onSelectCategory: (slug: string, subSlug?: string) => void;
+  onClearBudgetFilter?: () => void;
   onSortChange: (sort: string) => void;
   onOpenProduct: (slug: string) => void;
   onAddToCart: (product: Product, qty: number) => Promise<boolean | void>;
@@ -79,11 +81,13 @@ export function CategoryPageView({
   comboPresets = [],
   customer = null,
   activeSubcategorySlug,
+  activeBudgetKey,
   sortBy,
   wishlistIds,
   memberDiscountPercent = 5,
   onBackHome,
   onSelectCategory,
+  onClearBudgetFilter,
   onSortChange,
   onOpenProduct,
   onAddToCart,
@@ -94,7 +98,11 @@ export function CategoryPageView({
   const [selectedSubs, setSelectedSubs] = useState<string[]>(
     activeSubcategorySlug ? [activeSubcategorySlug] : []
   );
-  const [selectedPriceKeys, setSelectedPriceKeys] = useState<string[]>([]);
+  const [selectedPriceKeys, setSelectedPriceKeys] = useState<string[]>(
+    activeBudgetKey && PRICE_BUCKETS.some((b) => b.key === activeBudgetKey)
+      ? [activeBudgetKey]
+      : []
+  );
   const [minCustomPrice, setMinCustomPrice] = useState("");
   const [maxCustomPrice, setMaxCustomPrice] = useState("");
   const [selectedOccasions, setSelectedOccasions] = useState<string[]>([]);
@@ -122,6 +130,22 @@ export function CategoryPageView({
     setSelectedSubs(activeSubcategorySlug ? [activeSubcategorySlug] : []);
     setPage(1);
   }, [category?.slug, activeSubcategorySlug]);
+
+  // Sync Shop by Budget selection from Home / Chatbot into the visible Price filter
+  const prevBudgetKeyRef = useRef<string | undefined>(activeBudgetKey);
+  useEffect(() => {
+    const prev = prevBudgetKeyRef.current;
+    prevBudgetKeyRef.current = activeBudgetKey;
+    if (activeBudgetKey && PRICE_BUCKETS.some((b) => b.key === activeBudgetKey)) {
+      setSelectedPriceKeys([activeBudgetKey]);
+      setMinCustomPrice("");
+      setMaxCustomPrice("");
+      setOpenSections((p) => ({ ...p, price: true }));
+      setPage(1);
+    } else if (prev && !activeBudgetKey) {
+      setSelectedPriceKeys((curr) => curr.filter((k) => k !== prev));
+    }
+  }, [activeBudgetKey]);
 
   useEffect(() => {
     setPage(1);
@@ -160,6 +184,7 @@ export function CategoryPageView({
   const clearAllFilters = () => {
     setSelectedSubs([]);
     setSelectedPriceKeys([]);
+    onClearBudgetFilter?.();
     setMinCustomPrice("");
     setMaxCustomPrice("");
     setSelectedOccasions([]);
@@ -169,6 +194,16 @@ export function CategoryPageView({
     setOnlyInStock(false);
     if (activeSubcategorySlug && category) {
       onSelectCategory(category.slug);
+    }
+  };
+
+  const togglePriceKey = (key: string) => {
+    const removing = selectedPriceKeys.includes(key);
+    setSelectedPriceKeys((prev) =>
+      prev.includes(key) ? prev.filter((i) => i !== key) : [...prev, key]
+    );
+    if (removing && key === activeBudgetKey) {
+      onClearBudgetFilter?.();
     }
   };
 
@@ -431,9 +466,7 @@ export function CategoryPageView({
                 <input
                   type="checkbox"
                   checked={selectedPriceKeys.includes(bucket.key)}
-                  onChange={() =>
-                    toggleItem(selectedPriceKeys, setSelectedPriceKeys, bucket.key)
-                  }
+                  onChange={() => togglePriceKey(bucket.key)}
                   className="size-3.5 rounded-sm border-[#DEC9C2] accent-[#593C3B]"
                 />
                 <span>{bucket.label}</span>
@@ -734,9 +767,7 @@ export function CategoryPageView({
                       <button
                         key={`chip-price-${pk}`}
                         type="button"
-                        onClick={() =>
-                          setSelectedPriceKeys((prev) => prev.filter((x) => x !== pk))
-                        }
+                        onClick={() => togglePriceKey(pk)}
                         className="inline-flex cursor-pointer items-center gap-1 rounded-sm bg-[#F9ECE8] px-2 py-0.5 text-[11px] font-medium text-[#593C3B]"
                       >
                         {b?.label ?? pk}

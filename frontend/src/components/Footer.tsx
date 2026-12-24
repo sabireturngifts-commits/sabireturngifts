@@ -57,8 +57,10 @@ export function Footer({
             <div className="inline-flex items-center gap-2.5">
               <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D9A69C]/60 bg-[#0e0b09] p-0.5">
                 <img
-                  src="/images/logo-sr-gold.jpg"
+                  src="/images/logo-sr-gold.webp"
                   alt="SR Gold Monogram"
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>

@@ -257,8 +257,9 @@ export function Header({
             >
               <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#593C3B]/30 bg-[#0e0b09] p-0.5 sm:size-9">
                 <img
-                  src="/images/logo-sr-gold.jpg"
+                  src="/images/logo-sr-gold.webp"
                   alt="SR Monogram"
+                  decoding="async"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>

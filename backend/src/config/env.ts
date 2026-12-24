@@ -33,3 +33,16 @@ export const env = {
     process.env.CUSTOMER_AUTH_SECRET ?? "sabi-return-gifts-member-secret-2026",
   googleClientId: rawGoogleClientId.startsWith("GOCSPX-") ? "" : rawGoogleClientId,
 };
+
+if (env.nodeEnv === "production") {
+  if (env.adminPassword === "SabiAdmin@2026") {
+    console.warn(
+      "[Security] Using default ADMIN_PASSWORD in production. Set a strong ADMIN_PASSWORD in Render environment variables."
+    );
+  }
+  if (env.customerAuthSecret === "sabi-return-gifts-member-secret-2026") {
+    console.warn(
+      "[Security] Using default CUSTOMER_AUTH_SECRET in production. Set a random 32+ char secret in Render environment variables."
+    );
+  }
+}

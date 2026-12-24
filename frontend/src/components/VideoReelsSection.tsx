@@ -244,6 +244,8 @@ export function VideoReelsSection({
                     <img
                       src={resolveMediaUrl(reel.thumbnailUrl)}
                       alt={reel.title}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   ) : (
