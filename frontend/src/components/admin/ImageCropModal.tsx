@@ -239,7 +239,7 @@ export function ImageCropModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogTitle className="flex items-center gap-2">
-          <Crop className="size-4 text-[#25364A]" />
+          <Crop className="size-4 text-[#D4AF6A]" />
           Crop {preset.label}
         </DialogTitle>
         <DialogDescription className="mt-1">
@@ -260,8 +260,8 @@ export function ImageCropModal({
             className={cn(
               "relative mx-auto cursor-grab overflow-hidden rounded-md border-2 border-[#25364A] select-none active:cursor-grabbing",
               viewportType === "product" || viewportType === "category"
-                ? "bg-[#FDFBF7]"
-                : "bg-[#F5E9EC]"
+                ? "bg-[#111111]"
+                : "bg-[#252525]"
             )}
           >
             {imageSrc && (
@@ -296,10 +296,10 @@ export function ImageCropModal({
             </div>
           </div>
 
-          <div className="space-y-3 rounded-md border border-[#E2E5E8] bg-[#FAF9F6] px-4 py-3">
+          <div className="space-y-3 rounded-md border border-[#34302A] bg-[#161616] px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-[200px] flex-1 items-center gap-2.5">
-                <ZoomOut className="size-4 shrink-0 text-[#58636D]" />
+                <ZoomOut className="size-4 shrink-0 text-[#A6A6A6]" />
                 <input
                   type="range"
                   min={0.35}
@@ -308,10 +308,10 @@ export function ImageCropModal({
                   value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value))}
                   aria-label="Zoom image"
-                  className="w-full accent-[#5B1842]"
+                  className="w-full accent-[#D4AF6A]"
                 />
-                <ZoomIn className="size-4 shrink-0 text-[#58636D]" />
-                <span className="min-w-11 text-right text-xs font-semibold text-[#1D2938]">
+                <ZoomIn className="size-4 shrink-0 text-[#A6A6A6]" />
+                <span className="min-w-11 text-right text-xs font-semibold text-[#F7F4ED]">
                   {Math.round(zoom * 100)}%
                 </span>
               </div>
@@ -335,8 +335,8 @@ export function ImageCropModal({
             </div>
 
             {/* Position Sliders to pick exact rectangular crop slice */}
-            <div className="grid grid-cols-1 gap-3 border-t border-[#E2E5E8] pt-2.5 sm:grid-cols-2">
-              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#58636D]">
+            <div className="grid grid-cols-1 gap-3 border-t border-[#34302A] pt-2.5 sm:grid-cols-2">
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#A6A6A6]">
                 <span className="w-16 shrink-0">Horizontal</span>
                 <input
                   type="range"
@@ -348,10 +348,10 @@ export function ImageCropModal({
                     setOffset((prev) => ({ ...prev, x: Number(e.target.value) }))
                   }
                   aria-label="Horizontal crop position"
-                  className="w-full accent-[#25364A]"
+                  className="w-full accent-[#D4AF6A]"
                 />
               </label>
-              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#58636D]">
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#A6A6A6]">
                 <span className="w-14 shrink-0">Vertical</span>
                 <input
                   type="range"
@@ -363,14 +363,14 @@ export function ImageCropModal({
                     setOffset((prev) => ({ ...prev, y: Number(e.target.value) }))
                   }
                   aria-label="Vertical crop position"
-                  className="w-full accent-[#25364A]"
+                  className="w-full accent-[#D4AF6A]"
                 />
               </label>
             </div>
           </div>
 
           {error && (
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            <div className="rounded-md border border-red-500/35 bg-[#2A1515] px-3 py-2 text-xs text-red-300">
               {error}
             </div>
           )}

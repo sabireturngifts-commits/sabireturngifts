@@ -102,22 +102,22 @@ export function WhatsAppModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
-        <DialogTitle className="font-heading text-2xl font-bold text-[#461133]">
+        <DialogTitle className="font-heading text-2xl font-bold text-[#F7F4ED]">
           Chat with us on WhatsApp
         </DialogTitle>
-        <DialogDescription className="mt-1 text-xs text-[#6B7280]">
+        <DialogDescription className="mt-1 text-xs text-[#A6A6A6]">
           3 quick taps so we reply with the right gift options (+91 93634 38753)
         </DialogDescription>
 
         {contextLabel && (
-          <div className="mt-3 rounded-md border border-[#E8DDD7] bg-[#F8ECE8] px-3.5 py-2 text-xs font-medium text-[#461133]">
+          <div className="mt-3 rounded-md border border-[#34302A] bg-[#252525] px-3.5 py-2 text-xs font-medium text-[#F7F4ED]">
             You are looking at: <strong className="font-semibold">{contextLabel}</strong>
           </div>
         )}
 
         <form onSubmit={handleSend} className="mt-4 space-y-4">
           <div>
-            <div className="text-xs font-semibold text-[#461133]">Occasion *</div>
+            <div className="text-xs font-semibold text-[#F7F4ED]">Occasion *</div>
             <div className="mt-2 flex flex-wrap gap-2">
               {OCCASION_OPTIONS.map((opt) => (
                 <button
@@ -127,8 +127,8 @@ export function WhatsAppModal({
                   className={cn(
                     "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                     occasion === opt
-                      ? "border-[#5B1842] bg-[#5B1842] text-white"
-                      : "border-[#E8DDD7] bg-white text-[#374151] hover:border-[#5B1842]/40 hover:bg-[#F8ECE8]"
+                      ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
+                      : "border-[#34302A] bg-[#252525] text-[#DDD8CE] hover:border-[#D4AF6A]/40 hover:bg-[#252525]"
                   )}
                 >
                   {opt}
@@ -138,8 +138,8 @@ export function WhatsAppModal({
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-[#461133]">
-              Quantity * <span className="font-normal text-[#6B7280]">(minimum 25)</span>
+            <div className="text-xs font-semibold text-[#F7F4ED]">
+              Quantity * <span className="font-normal text-[#A6A6A6]">(minimum 25)</span>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
               {QUANTITY_OPTIONS.map((opt) => (
@@ -150,8 +150,8 @@ export function WhatsAppModal({
                   className={cn(
                     "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                     quantity === opt
-                      ? "border-[#5B1842] bg-[#5B1842] text-white"
-                      : "border-[#E8DDD7] bg-white text-[#374151] hover:border-[#5B1842]/40 hover:bg-[#F8ECE8]"
+                      ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
+                      : "border-[#34302A] bg-[#252525] text-[#DDD8CE] hover:border-[#D4AF6A]/40 hover:bg-[#252525]"
                   )}
                 >
                   {opt}
@@ -161,9 +161,9 @@ export function WhatsAppModal({
           </div>
 
           <div>
-            <label htmlFor="wa-city" className="block text-xs font-semibold text-[#461133]">
+            <label htmlFor="wa-city" className="block text-xs font-semibold text-[#F7F4ED]">
               Delivery city or pincode *{" "}
-              <span className="font-normal text-[#6B7280]">(date optional)</span>
+              <span className="font-normal text-[#A6A6A6]">(date optional)</span>
             </label>
             <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <Input
@@ -195,7 +195,7 @@ export function WhatsAppModal({
             <button
               type="button"
               onClick={() => setShowPreview((p) => !p)}
-              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#461133] hover:underline"
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#F7F4ED] hover:underline"
             >
               {showPreview ? (
                 <ChevronUp className="size-3.5" />
@@ -205,7 +205,7 @@ export function WhatsAppModal({
               Preview your WhatsApp message
             </button>
             {showPreview && (
-              <pre className="mt-2 rounded-md border border-[#E8DDD7] bg-[#FDFBF7] p-3 font-sans text-xs whitespace-pre-wrap text-[#374151]">
+              <pre className="mt-2 rounded-md border border-[#34302A] bg-[#111111] p-3 font-sans text-xs whitespace-pre-wrap text-[#DDD8CE]">
                 {builtMessage}
               </pre>
             )}

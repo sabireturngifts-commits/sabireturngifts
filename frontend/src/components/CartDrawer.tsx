@@ -73,7 +73,7 @@ export function CartDrawer({
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
           {!customer && items.length > 0 && (
-            <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-[#D4A437]/40 bg-[#FEF3C7] px-3.5 py-2.5 text-xs text-[#78350F]">
+            <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-[#D4AF6A]/40 bg-[#D4AF6A]/15 px-3.5 py-2.5 text-xs text-[#E6C98E]">
               <span className="flex items-center gap-1.5 font-semibold">
                 <Tag className="size-3.5" />
                 Sign in to save {memberDiscountPercent}% (
@@ -94,13 +94,13 @@ export function CartDrawer({
 
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-              <div className="flex size-12 items-center justify-center rounded-full bg-[#F8ECE8] text-[#5B1842]">
+              <div className="flex size-12 items-center justify-center rounded-full bg-[#252525] text-[#D4AF6A]">
                 <ShoppingBag className="size-6" />
               </div>
-              <h3 className="mt-4 font-heading text-lg font-bold text-[#461133]">
+              <h3 className="mt-4 font-heading text-lg font-bold text-[#F7F4ED]">
                 Your gift cart is empty
               </h3>
-              <p className="mt-1 max-w-xs text-xs text-[#6B7280]">
+              <p className="mt-1 max-w-xs text-xs text-[#A6A6A6]">
                 Browse our photocover chocolates, traditional tamboolam sets, or personalised gifts
                 to build your celebration order.
               </p>
@@ -110,7 +110,7 @@ export function CartDrawer({
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex gap-3.5 rounded-lg border border-[#E8DDD7] bg-white p-3.5"
+                  className="flex gap-3.5 rounded-lg border border-[#34302A] bg-[#252525] p-3.5"
                 >
                   <div className="w-20 shrink-0">
                     <ProductVisual
@@ -121,51 +121,51 @@ export function CartDrawer({
                   <div className="flex flex-1 flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-heading text-sm font-bold leading-snug text-[#461133]">
+                        <h4 className="font-heading text-sm font-bold leading-snug text-[#F7F4ED]">
                           {item.name}
                         </h4>
                         <button
                           type="button"
                           onClick={() => void onRemoveItem(item.id)}
                           aria-label={`Remove ${item.name}`}
-                          className="text-[#6B7280] transition-colors hover:text-red-600"
+                          className="text-[#A6A6A6] transition-colors hover:text-red-400"
                         >
                           <Trash2 className="size-3.5" />
                         </button>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-[#6B7280]">
+                      <div className="mt-0.5 text-[11px] text-[#A6A6A6]">
                         {formatINR(item.unitPrice)} {item.unitLabel}
                       </div>
                       {item.customisationNote && (
-                        <div className="mt-1.5 rounded-sm bg-[#F8ECE8] px-2 py-1 text-[11px] font-medium text-[#461133]">
+                        <div className="mt-1.5 rounded-sm bg-[#252525] px-2 py-1 text-[11px] font-medium text-[#F7F4ED]">
                           {item.customisationNote}
                         </div>
                       )}
                     </div>
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center rounded-md border border-[#E8DDD7] bg-[#FDFBF7]">
+                      <div className="inline-flex items-center rounded-md border border-[#34302A] bg-[#111111]">
                         <button
                           type="button"
                           onClick={() => void onUpdateQuantity(item.id, item.quantity - 5)}
                           aria-label="Decrease quantity"
-                          className="p-1.5 text-[#374151] hover:bg-[#F8ECE8]"
+                          className="p-1.5 text-[#DDD8CE] hover:bg-[#252525]"
                         >
                           <Minus className="size-3" />
                         </button>
-                        <span className="min-w-9 text-center text-xs font-semibold text-[#461133]">
+                        <span className="min-w-9 text-center text-xs font-semibold text-[#F7F4ED]">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => void onUpdateQuantity(item.id, item.quantity + 5)}
                           aria-label="Increase quantity"
-                          className="p-1.5 text-[#374151] hover:bg-[#F8ECE8]"
+                          className="p-1.5 text-[#DDD8CE] hover:bg-[#252525]"
                         >
                           <Plus className="size-3" />
                         </button>
                       </div>
-                      <span className="font-heading text-base font-bold text-[#461133]">
+                      <span className="font-heading text-base font-bold text-[#F7F4ED]">
                         {formatINR(item.unitPrice * item.quantity)}
                       </span>
                     </div>
@@ -177,21 +177,21 @@ export function CartDrawer({
         </div>
 
         {items.length > 0 && (
-          <div className="space-y-3 border-t border-[#E8DDD7] bg-white p-6">
+          <div className="space-y-3 border-t border-[#34302A] bg-[#252525] p-6">
             <div className="space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-[#6B7280]">
+              <div className="flex items-center justify-between text-[#A6A6A6]">
                 <span>Subtotal</span>
                 <span>{formatINR(rawSubtotal)}</span>
               </div>
               {customer && (
-                <div className="flex items-center justify-between font-semibold text-[#178E46]">
+                <div className="flex items-center justify-between font-semibold text-[#4ADE80]">
                   <span>{memberDiscountPercent}% Member Discount</span>
                   <span>- {formatINR(memberDiscount)}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between border-t border-[#E8DDD7] pt-2 text-sm">
-                <span className="font-semibold text-[#461133]">Estimated Total</span>
-                <span className="font-heading text-xl font-bold text-[#461133]">
+              <div className="flex items-center justify-between border-t border-[#34302A] pt-2 text-sm">
+                <span className="font-semibold text-[#F7F4ED]">Estimated Total</span>
+                <span className="font-heading text-xl font-bold text-[#F7F4ED]">
                   {formatINR(finalTotal)}
                 </span>
               </div>

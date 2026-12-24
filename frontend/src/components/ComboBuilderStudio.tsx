@@ -193,7 +193,7 @@ export function ComboBuilderStudio({
           </Badge>
           {isDialog ? (
             <>
-              <DialogTitle className="mt-2 font-heading text-xl font-bold text-[#461133] sm:text-2xl">
+              <DialogTitle className="mt-2 font-heading text-xl font-bold text-[#F7F4ED] sm:text-2xl">
                 Custom Gift Box Studio
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-xs">
@@ -203,10 +203,10 @@ export function ComboBuilderStudio({
             </>
           ) : (
             <>
-              <h2 className="mt-2 font-heading text-xl font-bold text-[#461133] sm:text-2xl">
+              <h2 className="mt-2 font-heading text-xl font-bold text-[#F7F4ED] sm:text-2xl">
                 Custom Gift Box Studio
               </h2>
-              <p className="mt-0.5 text-xs text-[#6B7280]">
+              <p className="mt-0.5 text-xs text-[#A6A6A6]">
                 Choose a combo box category below, click gift items to pack them into your box,
                 and send your custom combo straight to our WhatsApp.
               </p>
@@ -228,8 +228,8 @@ export function ComboBuilderStudio({
                   className={cn(
                     "shrink-0 cursor-pointer rounded-full border px-3.5 py-2 text-xs font-semibold transition-all",
                     isSelected
-                      ? "border-[#5B1842] bg-[#5B1842] text-white shadow-xs"
-                      : "border-[#E8DDD7] bg-[#FDFBF7] text-[#461133] hover:bg-[#F8ECE8]"
+                      ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111] shadow-xs"
+                      : "border-[#34302A] bg-[#111111] text-[#F7F4ED] hover:bg-[#252525]"
                   )}
                 >
                   {combo.title}
@@ -242,15 +242,15 @@ export function ComboBuilderStudio({
             <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
               {/* Left: Selectable Combo Items */}
               <div className="space-y-3 lg:col-span-7">
-                <div className="rounded-lg border border-[#E8DDD7] bg-[#FDFBF7] px-4 py-3">
+                <div className="rounded-lg border border-[#34302A] bg-[#111111] px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-heading text-base font-bold text-[#461133]">
+                    <h3 className="font-heading text-base font-bold text-[#F7F4ED]">
                       {activeCombo.title}
                     </h3>
                     <Badge variant="outline">Min {activeCombo.minBoxQty} boxes</Badge>
                   </div>
                   {activeCombo.subtitle && (
-                    <p className="mt-1 text-xs text-[#6B7280]">{activeCombo.subtitle}</p>
+                    <p className="mt-1 text-xs text-[#A6A6A6]">{activeCombo.subtitle}</p>
                   )}
                 </div>
 
@@ -265,21 +265,21 @@ export function ComboBuilderStudio({
                         whileHover={{ y: -2 }}
                         onClick={() => handleAddElement(el)}
                         className={cn(
-                          "group relative flex cursor-pointer flex-col justify-between rounded-xl border bg-white p-2.5 text-left shadow-xs transition-colors",
+                          "group relative flex cursor-pointer flex-col justify-between rounded-xl border bg-[#252525] p-2.5 text-left shadow-xs transition-colors",
                           inBox
-                            ? "border-[#5B1842] ring-1 ring-[#5B1842]/20"
-                            : "border-[#E8DDD7] hover:border-[#5B1842]/50"
+                            ? "border-[#D4AF6A] ring-1 ring-[#D4AF6A]/30"
+                            : "border-[#34302A] hover:border-[#D4AF6A]/50"
                         )}
                       >
                         {inBox && (
-                          <span className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#5B1842] px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                          <span className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#1A1814] px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
                             <Check className="size-2.5" />
                             ×{inBox.quantity}
                           </span>
                         )}
 
                         <div>
-                          <div className="aspect-[4/3] w-full overflow-hidden rounded-md border border-[#E8DDD7] bg-[#FDFBF7]">
+                          <div className="aspect-[4/3] w-full overflow-hidden rounded-md border border-[#34302A] bg-[#111111]">
                             {el.imageUrl ? (
                               <img
                                 src={resolveMediaUrl(el.imageUrl)}
@@ -287,27 +287,27 @@ export function ComboBuilderStudio({
                                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                               />
                             ) : (
-                              <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#F8ECE8] to-[#FDFBF7] text-[#5B1842]">
+                              <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#221F19] to-[#111111] text-[#D4AF6A]">
                                 <Gift className="size-7 opacity-75" />
                               </div>
                             )}
                           </div>
 
-                          <div className="mt-2 font-heading text-xs font-bold leading-snug text-[#461133]">
+                          <div className="mt-2 font-heading text-xs font-bold leading-snug text-[#F7F4ED]">
                             {el.name}
                           </div>
                           {el.description && (
-                            <p className="mt-0.5 line-clamp-2 text-[10px] text-[#6B7280]">
+                            <p className="mt-0.5 line-clamp-2 text-[10px] text-[#A6A6A6]">
                               {el.description}
                             </p>
                           )}
                         </div>
 
-                        <div className="mt-2 flex items-center justify-between border-t border-[#F3EAE5] pt-2">
-                          <span className="text-xs font-bold text-[#461133]">
+                        <div className="mt-2 flex items-center justify-between border-t border-[#2D2A24] pt-2">
+                          <span className="text-xs font-bold text-[#F7F4ED]">
                             {formatINR(el.price)}
                           </span>
-                          <span className="inline-flex items-center gap-1 rounded bg-[#5B1842] px-2 py-0.5 text-[10px] font-semibold text-white group-hover:bg-[#461133]">
+                          <span className="inline-flex items-center gap-1 rounded bg-[#1A1814] px-2 py-0.5 text-[10px] font-semibold text-white group-hover:bg-[#E5C689]">
                             <Plus className="size-2.5" />
                             Add
                           </span>
@@ -325,10 +325,10 @@ export function ComboBuilderStudio({
                   initial={pulseCount > 0 ? { scale: 0.98 } : false}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                  className="sticky top-4 flex flex-col justify-between rounded-xl border-2 border-[#D4A437]/70 bg-gradient-to-b from-[#FDFBF7] to-white p-4 shadow-sm"
+                  className="sticky top-4 flex flex-col justify-between rounded-xl border-2 border-[#D4AF6A]/70 bg-gradient-to-b from-[#1A1A1A] to-[#1E1E1E] p-4 shadow-sm"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 border-b border-[#E8DDD7] pb-3">
+                    <div className="flex items-center justify-between gap-2 border-b border-[#34302A] pb-3">
                       <div className="flex items-center gap-2">
                         <motion.div
                           animate={
@@ -337,15 +337,15 @@ export function ComboBuilderStudio({
                               : {}
                           }
                           transition={{ duration: 0.45 }}
-                          className="flex size-9 items-center justify-center rounded-lg bg-[#5B1842] text-[#FDE68A]"
+                          className="flex size-9 items-center justify-center rounded-lg bg-[#1A1814] text-[#D4AF6A]"
                         >
                           <PackageCheck className="size-5" />
                         </motion.div>
                         <div>
-                          <h4 className="font-heading text-sm font-bold text-[#461133]">
+                          <h4 className="font-heading text-sm font-bold text-[#F7F4ED]">
                             Your Gift Box
                           </h4>
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="text-[11px] text-[#A6A6A6]">
                             {totalPiecesPerBox} item{totalPiecesPerBox === 1 ? "" : "s"} per box
                           </p>
                         </div>
@@ -360,7 +360,7 @@ export function ComboBuilderStudio({
                           initial={{ opacity: 0, y: -12, scale: 0.9 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: 8 }}
-                          className="mt-2.5 rounded-md bg-[#ECFDF5] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[#178E46]"
+                          className="mt-2.5 rounded-md bg-[#12261C] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[#4ADE80]"
                         >
                           Added “{flyingLabel}” to your gift box!
                         </motion.div>
@@ -368,7 +368,7 @@ export function ComboBuilderStudio({
                     </AnimatePresence>
 
                     {sentNotice && (
-                      <div className="mt-2.5 rounded-md border border-[#178E46]/30 bg-[#ECFDF5] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[#178E46]">
+                      <div className="mt-2.5 rounded-md border border-[#178E46]/30 bg-[#12261C] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[#4ADE80]">
                         Custom combo saved &amp; opened in WhatsApp!
                       </div>
                     )}
@@ -376,12 +376,12 @@ export function ComboBuilderStudio({
                     {/* Items Inside Gift Box */}
                     <div className="mt-3 max-h-60 space-y-2 overflow-y-auto pr-1">
                       {boxItems.length === 0 ? (
-                        <div className="rounded-lg border border-dashed border-[#C995A2] bg-[#FAF6F4] px-4 py-8 text-center">
-                          <Gift className="mx-auto size-7 text-[#5B1842]/50" />
-                          <p className="mt-2 text-xs font-medium text-[#461133]">
+                        <div className="rounded-lg border border-dashed border-[#D4AF6A]/45 bg-[#1D1C19] px-4 py-8 text-center">
+                          <Gift className="mx-auto size-7 text-[#D4AF6A]/50" />
+                          <p className="mt-2 text-xs font-medium text-[#F7F4ED]">
                             Your gift box is empty
                           </p>
-                          <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                          <p className="mt-0.5 text-[11px] text-[#A6A6A6]">
                             Tap any gift item on the left to pack it inside this box!
                           </p>
                         </div>
@@ -395,10 +395,10 @@ export function ComboBuilderStudio({
                               animate={{ opacity: 1, scale: 1, y: 0 }}
                               exit={{ opacity: 0, scale: 0.8, x: 24 }}
                               transition={{ type: "spring", stiffness: 360, damping: 26 }}
-                              className="flex items-center justify-between gap-2 rounded-lg border border-[#E8DDD7] bg-white p-2 shadow-2xs"
+                              className="flex items-center justify-between gap-2 rounded-lg border border-[#34302A] bg-[#252525] p-2 shadow-2xs"
                             >
                               <div className="flex min-w-0 items-center gap-2">
-                                <div className="size-9 shrink-0 overflow-hidden rounded border border-[#E8DDD7] bg-[#FDFBF7]">
+                                <div className="size-9 shrink-0 overflow-hidden rounded border border-[#34302A] bg-[#111111]">
                                   {element.imageUrl ? (
                                     <img
                                       src={resolveMediaUrl(element.imageUrl)}
@@ -406,16 +406,16 @@ export function ComboBuilderStudio({
                                       className="h-full w-full object-cover"
                                     />
                                   ) : (
-                                    <div className="flex h-full items-center justify-center text-[#5B1842]">
+                                    <div className="flex h-full items-center justify-center text-[#D4AF6A]">
                                       <Gift className="size-4" />
                                     </div>
                                   )}
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="truncate text-xs font-semibold text-[#461133]">
+                                  <div className="truncate text-xs font-semibold text-[#F7F4ED]">
                                     {element.name}
                                   </div>
-                                  <div className="text-[10px] text-[#6B7280]">
+                                  <div className="text-[10px] text-[#A6A6A6]">
                                     {formatINR(element.price)} each
                                   </div>
                                 </div>
@@ -425,7 +425,7 @@ export function ComboBuilderStudio({
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateQty(element.id, -1)}
-                                  className="rounded border border-[#E8DDD7] p-1 text-[#461133] hover:bg-[#F8ECE8]"
+                                  className="rounded border border-[#34302A] p-1 text-[#F7F4ED] hover:bg-[#252525]"
                                   aria-label={`Decrease ${element.name}`}
                                 >
                                   <Minus className="size-2.5" />
@@ -436,7 +436,7 @@ export function ComboBuilderStudio({
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateQty(element.id, 1)}
-                                  className="rounded border border-[#E8DDD7] p-1 text-[#461133] hover:bg-[#F8ECE8]"
+                                  className="rounded border border-[#34302A] p-1 text-[#F7F4ED] hover:bg-[#252525]"
                                   aria-label={`Increase ${element.name}`}
                                 >
                                   <Plus className="size-2.5" />
@@ -444,7 +444,7 @@ export function ComboBuilderStudio({
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateQty(element.id, -quantity)}
-                                  className="ml-0.5 rounded p-1 text-red-600 hover:bg-red-50"
+                                  className="ml-0.5 rounded p-1 text-red-400 hover:bg-[#2A1515]"
                                   aria-label={`Remove ${element.name}`}
                                 >
                                   <Trash2 className="size-3" />
@@ -458,9 +458,9 @@ export function ComboBuilderStudio({
                   </div>
 
                   {/* Quantity + Totals + Name/Mobile WhatsApp Checkout */}
-                  <div className="mt-4 space-y-3 border-t border-[#E8DDD7] pt-3">
+                  <div className="mt-4 space-y-3 border-t border-[#34302A] pt-3">
                     <div className="flex items-center justify-between gap-3 text-xs">
-                      <label htmlFor="combo-boxes-qty" className="font-semibold text-[#461133]">
+                      <label htmlFor="combo-boxes-qty" className="font-semibold text-[#F7F4ED]">
                         Number of Combo Boxes:
                       </label>
                       <Input
@@ -475,12 +475,12 @@ export function ComboBuilderStudio({
                       />
                     </div>
 
-                    <div className="rounded-lg bg-[#F8ECE8]/70 px-3 py-2 text-xs">
-                      <div className="flex items-center justify-between text-[#58636D]">
+                    <div className="rounded-lg bg-[#1C1A16] px-3 py-2 text-xs">
+                      <div className="flex items-center justify-between text-[#A6A6A6]">
                         <span>Per Box Cost</span>
                         <span>{formatINR(perBoxPrice)}</span>
                       </div>
-                      <div className="mt-1 flex items-center justify-between font-heading text-base font-bold text-[#461133]">
+                      <div className="mt-1 flex items-center justify-between font-heading text-base font-bold text-[#F7F4ED]">
                         <span>Total ({boxQuantity} boxes)</span>
                         <span>{formatINR(totalEstimate)}</span>
                       </div>
@@ -509,7 +509,7 @@ export function ComboBuilderStudio({
                       </Button>
                     ) : (
                       <form onSubmit={handleSendComboToWhatsApp} className="space-y-2.5">
-                        <div className="text-[11px] font-semibold text-[#461133]">
+                        <div className="text-[11px] font-semibold text-[#F7F4ED]">
                           Enter your Name &amp; Mobile Number to send this custom combo:
                         </div>
                         <Input
@@ -534,7 +534,7 @@ export function ComboBuilderStudio({
                         />
 
                         {error && (
-                          <div className="rounded bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700">
+                          <div className="rounded bg-[#2A1515] px-2.5 py-1.5 text-[11px] text-red-300">
                             {error}
                           </div>
                         )}
@@ -567,7 +567,7 @@ export function ComboBuilderStudio({
           )}
         </>
       ) : (
-        <div className="py-10 text-center text-xs text-[#6B7280]">
+        <div className="py-10 text-center text-xs text-[#A6A6A6]">
           No combo sets configured yet. Add combo sets in Admin → Build a Combo.
         </div>
       )}

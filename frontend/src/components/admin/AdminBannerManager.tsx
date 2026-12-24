@@ -168,28 +168,28 @@ export function AdminBannerManager({
         }}
         className={`rounded-md border p-3.5 transition-colors ${
           dragViewport === viewport
-            ? "border-[#5B1842] bg-[#F8ECE8]"
-            : "border-[#E2E5E8] bg-[#FAF9F6]"
+            ? "border-[#D4AF6A] bg-[#252525]"
+            : "border-[#34302A] bg-[#161616]"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#1D2938]">
-            <Icon className="size-4 text-[#25364A]" />
+          <div className="flex items-center gap-2 text-xs font-bold text-[#F7F4ED]">
+            <Icon className="size-4 text-[#D4AF6A]" />
             <span>{preset.label}</span>
           </div>
-          <span className="text-[11px] font-medium text-[#58636D]">
+          <span className="text-[11px] font-medium text-[#A6A6A6]">
             {preset.width} × {preset.height} px
           </span>
         </div>
 
         <div
           style={{ aspectRatio: `${preset.width} / ${preset.height}` }}
-          className="mt-2.5 flex w-full items-center justify-center overflow-hidden rounded border border-dashed border-[#C995A2] bg-white"
+          className="mt-2.5 flex w-full items-center justify-center overflow-hidden rounded border border-dashed border-[#D4AF6A]/45 bg-[#252525]"
         >
           {url ? (
             <img src={url} alt={preset.label} className="h-full w-full object-cover" />
           ) : (
-            <div className="flex flex-col items-center gap-1 p-3 text-center text-[11px] text-[#58636D]">
+            <div className="flex flex-col items-center gap-1 p-3 text-center text-[11px] text-[#A6A6A6]">
               <ImageIcon className="size-5 text-[#C995A2]" />
               <span>Drag &amp; drop or upload {viewport} image</span>
             </div>
@@ -197,7 +197,7 @@ export function AdminBannerManager({
         </div>
 
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#25364A] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#1D2938]">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#D4AF6A] px-3 py-1.5 text-[11px] font-semibold text-[#111111] hover:bg-[#E5C689]">
             <UploadCloud className="size-3.5" />
             {url ? "Re-crop / Replace" : "Upload & Crop"}
             <input
@@ -223,13 +223,13 @@ export function AdminBannerManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E2E5E8] bg-white p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#34302A] bg-[#252525] p-5 sm:flex-row sm:items-center">
         <div>
           <Badge variant="pink">Home First Section</Badge>
-          <h2 className="mt-2 font-heading text-lg font-bold text-[#1D2938]">
+          <h2 className="mt-2 font-heading text-lg font-bold text-[#F7F4ED]">
             Responsive Promotional Banners (Desktop, Tablet &amp; Mobile)
           </h2>
-          <p className="mt-1 text-xs text-[#58636D]">
+          <p className="mt-1 text-xs text-[#A6A6A6]">
             Upload and crop tailored banner images for Desktop (1440×480), Tablet (1024×440), and
             Mobile (750×600), and assign where clicking each banner navigates.
           </p>
@@ -245,9 +245,9 @@ export function AdminBannerManager({
         {banners.map((banner) => (
           <div
             key={banner.id}
-            className="rounded-lg border border-[#E2E5E8] bg-white p-5 shadow-xs"
+            className="rounded-lg border border-[#34302A] bg-[#252525] p-5 shadow-xs"
           >
-            <div className="flex flex-col justify-between gap-4 border-b border-[#E2E5E8] pb-4 sm:flex-row sm:items-start">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#34302A] pb-4 sm:flex-row sm:items-start">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={banner.isActive ? "default" : "outline"}>
@@ -256,11 +256,11 @@ export function AdminBannerManager({
                   <Badge variant="secondary">Slide #{banner.displayOrder}</Badge>
                   {banner.badgeText && <Badge variant="pink">{banner.badgeText}</Badge>}
                 </div>
-                <h3 className="mt-2 font-heading text-base font-bold text-[#1D2938]">
+                <h3 className="mt-2 font-heading text-base font-bold text-[#F7F4ED]">
                   {banner.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#58636D]">{banner.subtitle}</p>
-                <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#25364A]">
+                <p className="mt-1 text-xs text-[#A6A6A6]">{banner.subtitle}</p>
+                <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#D4AF6A]">
                   <ExternalLink className="size-3.5" />
                   <span>Navigates to: {banner.navigationTarget}</span>
                 </div>
@@ -282,7 +282,7 @@ export function AdminBannerManager({
                   variant="outline"
                   size="sm"
                   onClick={() => void handleDelete(banner.id)}
-                  className="text-red-600 hover:bg-red-50"
+                  className="text-red-400 hover:bg-[#2A1515]"
                 >
                   <Trash2 className="size-3.5" />
                 </Button>
@@ -291,10 +291,10 @@ export function AdminBannerManager({
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#58636D]">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#A6A6A6]">
                   <Monitor className="size-3.5" /> Desktop (1440×480)
                 </div>
-                <div className="aspect-[3/1] overflow-hidden rounded border border-[#E2E5E8] bg-[#F5E9EC]">
+                <div className="aspect-[3/1] overflow-hidden rounded border border-[#34302A] bg-[#252525]">
                   {banner.desktopImageUrl ? (
                     <img
                       src={banner.desktopImageUrl}
@@ -302,7 +302,7 @@ export function AdminBannerManager({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[11px] text-[#58636D]">
+                    <div className="flex h-full items-center justify-center text-[11px] text-[#A6A6A6]">
                       Editorial Fallback Banner
                     </div>
                   )}
@@ -310,10 +310,10 @@ export function AdminBannerManager({
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#58636D]">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#A6A6A6]">
                   <Tablet className="size-3.5" /> Tablet (1024×440)
                 </div>
-                <div className="aspect-[1024/440] overflow-hidden rounded border border-[#E2E5E8] bg-[#F5E9EC]">
+                <div className="aspect-[1024/440] overflow-hidden rounded border border-[#34302A] bg-[#252525]">
                   {banner.tabletImageUrl ? (
                     <img
                       src={banner.tabletImageUrl}
@@ -321,7 +321,7 @@ export function AdminBannerManager({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[11px] text-[#58636D]">
+                    <div className="flex h-full items-center justify-center text-[11px] text-[#A6A6A6]">
                       Uses Desktop / Editorial Fallback
                     </div>
                   )}
@@ -329,10 +329,10 @@ export function AdminBannerManager({
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#58636D]">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#A6A6A6]">
                   <Smartphone className="size-3.5" /> Mobile (750×600)
                 </div>
-                <div className="aspect-[5/4] max-h-28 overflow-hidden rounded border border-[#E2E5E8] bg-[#F5E9EC]">
+                <div className="aspect-[5/4] max-h-28 overflow-hidden rounded border border-[#34302A] bg-[#252525]">
                   {banner.mobileImageUrl ? (
                     <img
                       src={banner.mobileImageUrl}
@@ -340,7 +340,7 @@ export function AdminBannerManager({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[11px] text-[#58636D]">
+                    <div className="flex h-full items-center justify-center text-[11px] text-[#A6A6A6]">
                       Editorial Mobile Fallback
                     </div>
                   )}
@@ -371,14 +371,14 @@ export function AdminBannerManager({
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
               <div>
-                <label htmlFor="ban-nav-preset" className="block text-xs font-semibold text-[#1D2938]">
+                <label htmlFor="ban-nav-preset" className="block text-xs font-semibold text-[#F7F4ED]">
                   Quick Navigation Target
                 </label>
                 <select
                   id="ban-nav-preset"
                   value={navigationTarget}
                   onChange={(e) => setNavigationTarget(e.target.value)}
-                  className="mt-1 flex h-10 w-full rounded-md border border-[#E2E5E8] bg-white px-3 text-xs text-[#1D2938]"
+                  className="mt-1 flex h-10 w-full rounded-md border border-[#34302A] bg-[#252525] px-3 text-xs text-[#F7F4ED]"
                 >
                   <option value="#catalog">Featured Catalog (#catalog)</option>
                   <option value="#categories">Category Explorer (#categories)</option>
@@ -393,7 +393,7 @@ export function AdminBannerManager({
               </div>
 
               <div>
-                <label htmlFor="ban-nav-custom" className="block text-xs font-semibold text-[#1D2938]">
+                <label htmlFor="ban-nav-custom" className="block text-xs font-semibold text-[#F7F4ED]">
                   Link / Target Value *
                 </label>
                 <Input
@@ -407,7 +407,7 @@ export function AdminBannerManager({
               </div>
 
               <div>
-                <label htmlFor="ban-cta" className="block text-xs font-semibold text-[#1D2938]">
+                <label htmlFor="ban-cta" className="block text-xs font-semibold text-[#F7F4ED]">
                   CTA Button Label (Optional)
                 </label>
                 <Input
@@ -420,9 +420,9 @@ export function AdminBannerManager({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 rounded-md border border-[#E2E5E8] bg-[#FAF9F6] px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center gap-6 rounded-md border border-[#34302A] bg-[#161616] px-4 py-3 text-xs">
               <div className="flex items-center gap-2">
-                <label htmlFor="ban-order" className="font-semibold text-[#1D2938]">
+                <label htmlFor="ban-order" className="font-semibold text-[#F7F4ED]">
                   Slide Order:
                 </label>
                 <Input
@@ -434,19 +434,19 @@ export function AdminBannerManager({
                   className="h-8 w-20"
                 />
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#1D2938]">
+              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#F7F4ED]">
                 <input
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="size-4 accent-[#5B1842]"
+                  className="size-4 accent-[#D4AF6A]"
                 />
                 Active on Home Page
               </label>
             </div>
 
             {error && (
-              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+              <div className="rounded-md border border-red-500/35 bg-[#2A1515] px-3 py-2 text-xs text-red-300">
                 {error}
               </div>
             )}

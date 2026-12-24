@@ -86,7 +86,7 @@ export function ProductCatalogSection({
   return (
     <section
       id="catalog"
-      className="border-b border-[#E8DDD7] bg-[#FDFBF7] py-12 sm:py-14"
+      className="border-b border-[#34302A] bg-[#111111] py-12 sm:py-14"
       aria-labelledby="catalog-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -94,12 +94,12 @@ export function ProductCatalogSection({
           <div>
             <h2
               id="catalog-heading"
-              className="font-heading text-2xl font-bold text-[#461133] sm:text-3xl"
+              className="font-heading text-2xl font-bold text-[#F7F4ED] sm:text-3xl"
             >
               Featured Return Gifts &amp; Bestsellers
             </h2>
-            <p className="mt-1 text-xs text-[#6B7280] sm:text-sm">
-              Showing <strong className="text-[#461133]">{products.length}</strong> curated
+            <p className="mt-1 text-xs text-[#A6A6A6] sm:text-sm">
+              Showing <strong className="text-[#F7F4ED]">{products.length}</strong> curated
               products
               {activeBudgetLabel && ` • Budget: ${activeBudgetLabel}`}
               {searchQuery.trim() && ` • Matching "${searchQuery.trim()}"`}
@@ -118,7 +118,7 @@ export function ProductCatalogSection({
               aria-label="Sort products"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value)}
-              className="h-9 rounded-md border border-[#E8DDD7] bg-white px-3 text-xs font-medium text-[#461133] focus:outline-none"
+              className="h-9 rounded-md border border-[#34302A] bg-[#252525] px-3 text-xs font-medium text-[#F7F4ED] focus:outline-none"
             >
               <option value="featured">Popular &amp; Bestsellers</option>
               <option value="price-asc">Price: Low to High</option>
@@ -146,8 +146,8 @@ export function ProductCatalogSection({
             className={cn(
               "shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
               activeCategorySlug === "all"
-                ? "border-[#5B1842] bg-[#5B1842] text-white"
-                : "border-[#E8DDD7] bg-white text-[#461133] hover:bg-[#F8ECE8]"
+                ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
+                : "border-[#34302A] bg-[#252525] text-[#F7F4ED] hover:bg-[#252525]"
             )}
           >
             All Categories
@@ -160,8 +160,8 @@ export function ProductCatalogSection({
               className={cn(
                 "shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 activeCategorySlug === cat.slug
-                  ? "border-[#5B1842] bg-[#5B1842] text-white"
-                  : "border-[#E8DDD7] bg-white text-[#461133] hover:bg-[#F8ECE8]"
+                  ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
+                  : "border-[#34302A] bg-[#252525] text-[#F7F4ED] hover:bg-[#252525]"
               )}
             >
               {cat.name}
@@ -174,16 +174,16 @@ export function ProductCatalogSection({
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-80 animate-pulse rounded-xl border border-[#E8DDD7] bg-white p-4"
+                className="h-80 animate-pulse rounded-xl border border-[#34302A] bg-[#252525] p-4"
               />
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-[#E8DDD7] bg-white p-10 text-center">
-            <h3 className="font-heading text-xl font-bold text-[#461133]">
+          <div className="mt-6 rounded-xl border border-[#34302A] bg-[#252525] p-10 text-center">
+            <h3 className="font-heading text-xl font-bold text-[#F7F4ED]">
               No matching products in this filter
             </h3>
-            <p className="mt-1.5 text-xs text-[#6B7280]">
+            <p className="mt-1.5 text-xs text-[#A6A6A6]">
               Reset your filters or send your requirement directly on WhatsApp (+91 93634 38753).
             </p>
             <div className="mt-4 flex justify-center gap-3">
@@ -207,7 +207,7 @@ export function ProductCatalogSection({
               return (
                 <article
                   key={product.id}
-                  className="group flex flex-col justify-between rounded-xl border border-[#E8DDD7] bg-white p-2.5 shadow-[0_1px_4px_rgba(70,17,51,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-3.5"
+                  className="group flex flex-col justify-between rounded-xl border border-[#34302A] bg-[#252525] p-2.5 shadow-[0_1px_4px_rgba(70,17,51,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-3.5"
                 >
                   <div>
                     <div className="relative">
@@ -238,18 +238,18 @@ export function ProductCatalogSection({
                         type="button"
                         onClick={() => onToggleWishlist(product.id)}
                         aria-label={`Shortlist ${product.name}`}
-                        className="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#E8DDD7] bg-white/95 text-[#461133] shadow-xs transition-colors hover:bg-[#F8ECE8] sm:top-2.5 sm:right-2.5 sm:size-8"
+                        className="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#34302A] bg-[#181818]/95 text-[#F7F4ED] shadow-xs transition-colors hover:bg-[#252525] sm:top-2.5 sm:right-2.5 sm:size-8"
                       >
                         <Heart
                           className={cn(
                             "size-3.5 sm:size-4",
-                            isWishlisted && "fill-[#5B1842] text-[#5B1842]"
+                            isWishlisted && "fill-[#5B1842] text-[#D4AF6A]"
                           )}
                         />
                       </button>
                     </div>
 
-                    <h3 className="mt-2.5 line-clamp-2 font-heading text-xs font-bold leading-snug text-[#461133] sm:mt-3 sm:text-base">
+                    <h3 className="mt-2.5 line-clamp-2 font-heading text-xs font-bold leading-snug text-[#F7F4ED] sm:mt-3 sm:text-base">
                       <button
                         type="button"
                         onClick={() => onOpenProduct(product.slug)}
@@ -264,17 +264,17 @@ export function ProductCatalogSection({
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <div className="flex items-baseline gap-1">
                         {product.compareAtPrice && (
-                          <span className="text-[10px] text-[#6B7280] line-through sm:text-[11px]">
+                          <span className="text-[10px] text-[#A6A6A6] line-through sm:text-[11px]">
                             {formatINR(product.compareAtPrice)}
                           </span>
                         )}
-                        <span className="text-xs font-bold text-[#461133] sm:text-sm">
+                        <span className="text-xs font-bold text-[#F7F4ED] sm:text-sm">
                           {formatINR(product.price)}
                         </span>
-                        <span className="text-[10px] text-[#6B7280] sm:text-[11px]">/pc</span>
+                        <span className="text-[10px] text-[#A6A6A6] sm:text-[11px]">/pc</span>
                       </div>
 
-                      <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-bold text-[#78350F] sm:px-2 sm:text-[11px]">
+                      <span className="rounded bg-[#D4AF6A]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#E6C98E] sm:px-2 sm:text-[11px]">
                         Member {formatINR(memberPrice)}
                       </span>
                     </div>

@@ -13,6 +13,8 @@ import { CategoryPageView } from "@/components/CategoryPageView";
 import { ComboBuilderModal } from "@/components/ComboBuilderModal";
 import { CustomerAuthModal } from "@/components/CustomerAuthModal";
 import { Footer } from "@/components/Footer";
+import { GiftChatbot } from "@/components/GiftChatbot";
+import { GiftPreloader } from "@/components/GiftPreloader";
 import { Header } from "@/components/Header";
 import { HeroBannerCarousel } from "@/components/HeroBannerCarousel";
 import { PhotocoverSpotlightSection } from "@/components/PhotocoverSpotlightSection";
@@ -73,6 +75,9 @@ export function App() {
   });
 
   const [initialLoading, setInitialLoading] = useState(true);
+  const [showPreloader, setShowPreloader] = useState<boolean>(
+    () => APP_MODE !== "admin" && parseRouteFromLocation().view !== "admin"
+  );
   const [productsLoading, setProductsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -130,9 +135,16 @@ export function App() {
     void loadInitialData();
   }, [loadInitialData]);
 
-  // Show welcome Sign In / Sign Up popup (with Close button) once per browser session on store entry
+  // Show welcome Sign In / Sign Up popup (with Close button) once per browser session AFTER the 3s preloader finishes
   useEffect(() => {
-    if (initialLoading || !homeData || customer || APP_MODE === "admin" || route.view === "admin") {
+    if (
+      showPreloader ||
+      initialLoading ||
+      !homeData ||
+      customer ||
+      APP_MODE === "admin" ||
+      route.view === "admin"
+    ) {
       return;
     }
     try {
@@ -146,9 +158,9 @@ export function App() {
         "Sign in or create an account to save your cart, place orders, and send WhatsApp inquiries — or close this popup to browse products first."
       );
       setAuthModalOpen(true);
-    }, 450);
+    }, 350);
     return () => clearTimeout(timer);
-  }, [initialLoading, homeData, customer, route.view]);
+  }, [showPreloader, initialLoading, homeData, customer, route.view]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -424,59 +436,64 @@ export function App() {
 
   if (initialLoading) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#FDFBF7]">
+      <>
+        {showPreloader && (
+          <GiftPreloader durationMs={3000} onFinish={() => setShowPreloader(false)} />
+        )}
+        <div className="flex min-h-screen flex-col bg-[#111111]">
         {/* Instant Storefront Header Shell (no blocking splash screen) */}
-        <header className="sticky top-0 z-30 border-b border-[#E8DDD7] bg-white">
+        <header className="sticky top-0 z-30 border-b border-[#34302A] bg-[#252525]">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2">
-              <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4A437] bg-[#0e0b09] p-0.5">
+              <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4AF6A] bg-[#0e0b09] p-0.5">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Gold Monogram"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
-              <span className="font-heading text-lg font-bold tracking-tight text-[#461133] sm:text-xl">
+              <span className="font-heading text-lg font-bold tracking-tight text-[#F7F4ED] sm:text-xl">
                 Sabi Return Gifts
               </span>
             </div>
-            <div className="hidden h-9 max-w-md flex-1 rounded-full bg-[#F8ECE8]/80 md:block" />
+            <div className="hidden h-9 max-w-md flex-1 rounded-full bg-[#1E1B16] md:block" />
             <div className="flex items-center gap-2">
-              <div className="h-8 w-20 rounded-md bg-[#F8ECE8]" />
-              <div className="size-8 rounded-full bg-[#F8ECE8]" />
+              <div className="h-8 w-20 rounded-md bg-[#252525]" />
+              <div className="size-8 rounded-full bg-[#252525]" />
             </div>
           </div>
-          <div className="h-10 bg-[#5B1842]" />
+          <div className="h-10 bg-[#1A1814]" />
         </header>
 
-        <div className="h-[260px] w-full animate-pulse bg-[#F8ECE8]/70 sm:h-[340px]" />
+        <div className="h-[260px] w-full animate-pulse bg-[#1C1A16] sm:h-[340px]" />
 
         <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="mx-auto h-7 w-48 animate-pulse rounded bg-[#F8ECE8]" />
+          <div className="mx-auto h-7 w-48 animate-pulse rounded bg-[#252525]" />
           <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {[0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-[#E8DDD7] bg-white p-3"
+                className="rounded-xl border border-[#34302A] bg-[#252525] p-3"
               >
-                <div className="aspect-[4/3] w-full animate-pulse rounded-lg bg-[#F8ECE8]/70" />
-                <div className="mx-auto mt-3 h-4 w-28 animate-pulse rounded bg-[#F8ECE8]" />
-                <div className="mx-auto mt-1.5 h-3 w-16 animate-pulse rounded bg-[#F8ECE8]/70" />
+                <div className="aspect-[4/3] w-full animate-pulse rounded-lg bg-[#1C1A16]" />
+                <div className="mx-auto mt-3 h-4 w-28 animate-pulse rounded bg-[#252525]" />
+                <div className="mx-auto mt-1.5 h-3 w-16 animate-pulse rounded bg-[#1C1A16]" />
               </div>
             ))}
           </div>
         </div>
       </div>
+      </>
     );
   }
 
   if (loadError || !homeData) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FDFBF7] px-4 text-center">
-        <h1 className="font-heading text-2xl font-bold text-[#461133]">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#111111] px-4 text-center">
+        <h1 className="font-heading text-2xl font-bold text-[#F7F4ED]">
           Storefront API Unavailable
         </h1>
-        <p className="mt-2 max-w-md text-xs text-[#6B7280]">
+        <p className="mt-2 max-w-md text-xs text-[#A6A6A6]">
           {loadError ?? "Could not reach the backend service."}
         </p>
         <Button className="mt-5" onClick={() => void loadInitialData()}>
@@ -514,7 +531,10 @@ export function App() {
     : [];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FDFBF7] text-[#374151]">
+    <div className="flex min-h-screen flex-col bg-[#111111] text-[#F7F4ED]">
+      {showPreloader && (
+        <GiftPreloader durationMs={3000} onFinish={() => setShowPreloader(false)} />
+      )}
       <Header
         categories={homeData.categories}
         announcements={homeData.announcements}
@@ -684,16 +704,24 @@ export function App() {
         }
       />
 
-      {/* Floating Scroll Top & WhatsApp Quick Button */}
-      <div className="fixed right-5 bottom-5 z-30 flex flex-col gap-2.5">
+      {/* Floating Scroll Top, Gift Concierge Chatbot & WhatsApp Quick Button */}
+      <div className="fixed right-4 bottom-5 z-30 flex flex-col items-end gap-2.5 sm:right-5">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Scroll to top"
-          className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#E8DDD7] bg-white text-[#461133] shadow-md transition-colors hover:bg-[#5B1842] hover:text-white"
+          className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#D4AF6A]/35 bg-[#1B1B1B] text-[#F7F4ED] shadow-md transition-colors hover:bg-[#D4AF6A] hover:text-[#111111]"
         >
           <ArrowUp className="size-4" />
         </button>
+        <GiftChatbot
+          memberDiscountPercent={homeData.config.memberDiscountPercent}
+          onOpenCategoryPage={handleOpenCategoryPage}
+          onSelectBudget={handleSelectBudget}
+          onOpenComboBuilder={() => setComboModalOpen(true)}
+          onOpenBulkQuote={handleOpenBulkQuote}
+          onOpenWhatsApp={handleOpenWhatsApp}
+        />
         <button
           type="button"
           onClick={() => handleOpenWhatsApp("Quick Return Gift Chat")}

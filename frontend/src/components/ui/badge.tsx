@@ -3,15 +3,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-sm border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase whitespace-nowrap transition-colors",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-sm border px-2.5 py-0.5 text-[10px] font-bold tracking-[0.06em] uppercase whitespace-nowrap transition-colors",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-[#5B1842] text-white",
-        pink: "border-[#5B1842]/20 bg-[#F8ECE8] text-[#461133]",
-        gold: "border-[#D4A437]/40 bg-[#FEF3C7] text-[#78350F]",
-        secondary: "border-[#E8DDD7] bg-[#F8ECE8]/60 text-[#461133]",
-        outline: "border-[#E8DDD7] bg-white text-[#6B7280]",
+        default: "border-transparent bg-[#D4AF6A] text-[#111111]",
+        pink: "border-[#D4AF6A]/35 bg-[#D4AF6A]/15 text-[#E6C98E]",
+        gold: "border-[#D4AF6A]/60 bg-[#D4AF6A]/20 text-[#F4DDA8]",
+        secondary: "border-[#3B362E] bg-[#1E1D1A] text-[#F7F4ED]",
+        outline: "border-[#3A352C] bg-transparent text-[#A6A6A6]",
       },
     },
     defaultVariants: {

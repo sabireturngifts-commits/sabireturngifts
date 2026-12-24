@@ -63,21 +63,21 @@ export function AdminAnnouncementManager({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-[#E2E5E8] bg-white p-5">
+      <div className="rounded-lg border border-[#34302A] bg-[#252525] p-5">
         <div className="flex items-center gap-2">
-          <Megaphone className="size-4 text-[#25364A]" />
-          <h2 className="font-heading text-lg font-bold text-[#1D2938]">
+          <Megaphone className="size-4 text-[#D4AF6A]" />
+          <h2 className="font-heading text-lg font-bold text-[#F7F4ED]">
             Top Announcement Runner Bar
           </h2>
         </div>
-        <p className="mt-1 text-xs text-[#58636D]">
+        <p className="mt-1 text-xs text-[#A6A6A6]">
           Messages added here scroll continuously across the midnight-navy announcement runner bar
           at the very top of the website.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
           <div className="sm:col-span-5">
-            <label htmlFor="ann-text" className="block text-xs font-semibold text-[#461133]">
+            <label htmlFor="ann-text" className="block text-xs font-semibold text-[#F7F4ED]">
               Runner Message *
             </label>
             <Input
@@ -90,7 +90,7 @@ export function AdminAnnouncementManager({
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="ann-cta" className="block text-xs font-semibold text-[#461133]">
+            <label htmlFor="ann-cta" className="block text-xs font-semibold text-[#F7F4ED]">
               Pill Label
             </label>
             <Input
@@ -102,7 +102,7 @@ export function AdminAnnouncementManager({
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="ann-link" className="block text-xs font-semibold text-[#461133]">
+            <label htmlFor="ann-link" className="block text-xs font-semibold text-[#F7F4ED]">
               Click Target
             </label>
             <Input
@@ -135,11 +135,11 @@ export function AdminAnnouncementManager({
         </form>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-[#E2E5E8] bg-white">
-        <div className="border-b border-[#E2E5E8] bg-[#EEF0F2] px-5 py-3 text-xs font-semibold text-[#1D2938]">
+      <div className="overflow-hidden rounded-lg border border-[#34302A] bg-[#252525]">
+        <div className="border-b border-[#34302A] bg-[#1E1D1A] px-5 py-3 text-xs font-semibold text-[#F7F4ED]">
           Active &amp; Scheduled Runner Messages ({announcements.length})
         </div>
-        <div className="divide-y divide-[#E2E5E8]">
+        <div className="divide-y divide-[#34302A]">
           {announcements.map((item) => (
             <div
               key={item.id}
@@ -151,12 +151,12 @@ export function AdminAnnouncementManager({
                     {item.isActive ? "Live" : "Hidden"}
                   </Badge>
                   {item.linkTarget && (
-                    <span className="text-[11px] font-medium text-[#58636D]">
+                    <span className="text-[11px] font-medium text-[#A6A6A6]">
                       Target: {item.linkTarget}
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-sm font-medium text-[#1D2938]">{item.text}</p>
+                <p className="mt-1.5 text-sm font-medium text-[#F7F4ED]">{item.text}</p>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
@@ -183,7 +183,7 @@ export function AdminAnnouncementManager({
                   size="icon-sm"
                   variant="outline"
                   aria-label="Delete announcement"
-                  className="text-red-600 hover:bg-red-50"
+                  className="text-red-400 hover:bg-[#2A1515]"
                   onClick={() => void handleDelete(item.id)}
                 >
                   <Trash2 className="size-3.5" />

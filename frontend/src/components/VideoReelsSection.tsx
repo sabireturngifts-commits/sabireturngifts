@@ -94,7 +94,7 @@ export function VideoReelsSection({
   return (
     <section
       id="videos"
-      className="overflow-hidden border-y border-[#E8DDD7] bg-gradient-to-b from-[#FDFBF7] via-[#F8ECE8] to-[#FDFBF7] py-12 sm:py-14"
+      className="overflow-hidden border-y border-[#34302A] bg-gradient-to-b from-[#1A1A1A] via-[#F8ECE8] to-[#111111] py-12 sm:py-14"
       aria-labelledby="videos-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -102,11 +102,11 @@ export function VideoReelsSection({
           <div>
             <h2
               id="videos-heading"
-              className="font-heading text-2xl font-bold text-[#461133] sm:text-3xl"
+              className="font-heading text-2xl font-bold text-[#F7F4ED] sm:text-3xl"
             >
               See Our Return Gifts in Motion
             </h2>
-            <p className="mt-1 text-xs text-[#6B7280] sm:text-sm">
+            <p className="mt-1 text-xs text-[#A6A6A6] sm:text-sm">
               Real products from our Chennai studio, dispatched across Tamil Nadu &amp; India.
             </p>
           </div>
@@ -136,8 +136,8 @@ export function VideoReelsSection({
                   className={cn(
                     "size-13 overflow-hidden rounded-full border-2 p-0.5 transition-all sm:size-14",
                     isSelected
-                      ? "scale-105 border-[#5B1842] ring-2 ring-[#D4A437]"
-                      : "border-[#E8DDD7] opacity-80 hover:opacity-100"
+                      ? "scale-105 border-[#D4AF6A] ring-2 ring-[#D4A437]"
+                      : "border-[#34302A] opacity-80 hover:opacity-100"
                   )}
                 >
                   {reel.thumbnailUrl ? (
@@ -147,7 +147,7 @@ export function VideoReelsSection({
                       className="h-full w-full rounded-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-full bg-white">
+                    <div className="flex h-full w-full items-center justify-center rounded-full bg-[#252525]">
                       <ProductVisual
                         visualType={getVisualForReel(reel)}
                         className="aspect-square border-0 p-1"
@@ -155,7 +155,7 @@ export function VideoReelsSection({
                     </div>
                   )}
                 </div>
-                <span className="line-clamp-1 w-full text-[11px] font-medium text-[#461133]">
+                <span className="line-clamp-1 w-full text-[11px] font-medium text-[#F7F4ED]">
                   {reel.title}
                 </span>
               </button>
@@ -173,7 +173,7 @@ export function VideoReelsSection({
             type="button"
             onClick={() => setActiveIndex((prev) => (prev - 1 + videos.length) % videos.length)}
             aria-label="Previous video"
-            className="absolute left-1 z-40 flex size-8 items-center justify-center rounded-full border border-[#E8DDD7] bg-white text-[#461133] shadow-md transition-colors hover:bg-[#5B1842] hover:text-white sm:left-8 sm:size-10"
+            className="absolute left-1 z-40 flex size-8 items-center justify-center rounded-full border border-[#34302A] bg-[#252525] text-[#F7F4ED] shadow-md transition-colors hover:bg-[#D4AF6A] hover:text-[#111111] sm:left-8 sm:size-10"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -212,7 +212,7 @@ export function VideoReelsSection({
                   }}
                   className={cn(
                     "absolute h-[290px] w-[180px] cursor-pointer overflow-hidden rounded-2xl border bg-[#360E28] shadow-[0_14px_34px_rgba(42,13,32,0.32)] sm:h-[370px] sm:w-[228px]",
-                    isCenter ? "border-[#D4A437]" : "border-white/25",
+                    isCenter ? "border-[#D4AF6A]" : "border-white/25",
                     !isVisible && "pointer-events-none"
                   )}
                 >
@@ -223,8 +223,8 @@ export function VideoReelsSection({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#5B1842] to-[#2A0D20] p-3">
-                      <div className="w-full rounded-lg bg-white p-1.5 shadow-sm">
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#25221C] to-[#0E0D0B] p-3">
+                      <div className="w-full rounded-lg bg-[#252525] p-1.5 shadow-sm">
                         <ProductVisual
                           visualType={getVisualForReel(reel)}
                           className="aspect-[4/3] border-0"
@@ -239,7 +239,7 @@ export function VideoReelsSection({
                       "absolute inset-0 transition-colors duration-300",
                       isCenter
                         ? "bg-gradient-to-t from-black/75 via-transparent to-black/15"
-                        : "bg-[#2A0D20]/40"
+                        : "bg-[#111111]/45"
                     )}
                   />
 
@@ -255,7 +255,7 @@ export function VideoReelsSection({
                     }}
                     aria-label={`Play ${reel.title}`}
                     className={cn(
-                      "absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#461133] shadow-lg transition-transform hover:scale-110",
+                      "absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#181818]/95 text-[#F7F4ED] shadow-lg transition-transform hover:scale-110",
                       isCenter ? "size-12" : "size-10"
                     )}
                   >
@@ -268,8 +268,8 @@ export function VideoReelsSection({
                   </button>
 
                   {isCenter && (
-                    <div className="absolute top-2.5 right-3 left-3 h-1 overflow-hidden rounded-full bg-white/30">
-                      <div className="h-full w-2/3 rounded-full bg-white" />
+                    <div className="absolute top-2.5 right-3 left-3 h-1 overflow-hidden rounded-full bg-[#252525]/30">
+                      <div className="h-full w-2/3 rounded-full bg-[#252525]" />
                     </div>
                   )}
 
@@ -287,7 +287,7 @@ export function VideoReelsSection({
             type="button"
             onClick={() => setActiveIndex((prev) => (prev + 1) % videos.length)}
             aria-label="Next video"
-            className="absolute right-1 z-40 flex size-8 items-center justify-center rounded-full border border-[#E8DDD7] bg-white text-[#461133] shadow-md transition-colors hover:bg-[#5B1842] hover:text-white sm:right-8 sm:size-10"
+            className="absolute right-1 z-40 flex size-8 items-center justify-center rounded-full border border-[#34302A] bg-[#252525] text-[#F7F4ED] shadow-md transition-colors hover:bg-[#D4AF6A] hover:text-[#111111] sm:right-8 sm:size-10"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -297,10 +297,10 @@ export function VideoReelsSection({
         {activeReel && (
           <div className="mt-5 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:text-left">
             <div>
-              <div className="font-heading text-base font-bold text-[#461133]">
+              <div className="font-heading text-base font-bold text-[#F7F4ED]">
                 {activeReel.title}
               </div>
-              <p className="text-xs text-[#6B7280]">{activeReel.subtitle}</p>
+              <p className="text-xs text-[#A6A6A6]">{activeReel.subtitle}</p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Button size="sm" onClick={() => setPopupReel(activeReel)}>
@@ -325,17 +325,17 @@ export function VideoReelsSection({
 
       {/* Popup Video Player Modal (Opens Above Page When Video Plays) */}
       <Dialog open={Boolean(popupReel)} onOpenChange={(open) => !open && setPopupReel(null)}>
-        <DialogContent className="max-w-md border-[#5B1842]/20 bg-white p-4 sm:p-5">
+        <DialogContent className="max-w-md border-[#D4AF6A]/20 bg-[#252525] p-4 sm:p-5">
           {popupReel && (
             <div>
-              <DialogTitle className="pr-6 font-heading text-lg font-bold text-[#461133]">
+              <DialogTitle className="pr-6 font-heading text-lg font-bold text-[#F7F4ED]">
                 {popupReel.title}
               </DialogTitle>
-              <DialogDescription className="mt-0.5 text-xs text-[#6B7280]">
+              <DialogDescription className="mt-0.5 text-xs text-[#A6A6A6]">
                 {popupReel.subtitle}
               </DialogDescription>
 
-              <div className="mt-3 aspect-[9/14] max-h-[62vh] w-full overflow-hidden rounded-xl border border-[#E8DDD7] bg-[#2A0D20]">
+              <div className="mt-3 aspect-[9/14] max-h-[62vh] w-full overflow-hidden rounded-xl border border-[#D4AF6A]/35 bg-[#111111]">
                 {popupReel.videoUrl ? (
                   <video
                     src={resolveMediaUrl(popupReel.videoUrl)}
@@ -353,13 +353,13 @@ export function VideoReelsSection({
                   />
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center text-white">
-                    <div className="w-56 rounded-xl bg-white p-3">
+                    <div className="w-56 rounded-xl bg-[#252525] p-3">
                       <ProductVisual
                         visualType={getVisualForReel(popupReel)}
                         className="aspect-[4/3] border-0"
                       />
                     </div>
-                    <p className="text-xs text-[#F8ECE8]">
+                    <p className="text-xs text-[#F7F4ED]">
                       Upload an MP4/WEBM studio reel in Admin Dashboard &rarr; Video Reels to
                       play video directly inside this popup.
                     </p>

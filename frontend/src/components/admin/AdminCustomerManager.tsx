@@ -110,13 +110,13 @@ export function AdminCustomerManager({
           return (
             <div
               key={card.label}
-              className="rounded-lg border border-[#E2E5E8] bg-white p-4"
+              className="rounded-lg border border-[#34302A] bg-[#252525] p-4"
             >
-              <div className="flex items-center justify-between text-xs font-medium text-[#58636D]">
+              <div className="flex items-center justify-between text-xs font-medium text-[#A6A6A6]">
                 <span>{card.label}</span>
-                <Icon className="size-4 text-[#25364A]" />
+                <Icon className="size-4 text-[#D4AF6A]" />
               </div>
-              <div className="mt-2 font-heading text-xl font-bold text-[#1D2938]">
+              <div className="mt-2 font-heading text-xl font-bold text-[#F7F4ED]">
                 {card.value}
               </div>
             </div>
@@ -124,10 +124,10 @@ export function AdminCustomerManager({
         })}
       </div>
 
-      <div className="rounded-lg border border-[#E2E5E8] bg-white p-4">
+      <div className="rounded-lg border border-[#34302A] bg-[#252525] p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 sm:max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#58636D]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#A6A6A6]" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -151,8 +151,8 @@ export function AdminCustomerManager({
                 className={cn(
                   "cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors",
                   filter === tab.id
-                    ? "border-[#5B1842] bg-[#5B1842] text-white"
-                    : "border-[#E2E5E8] bg-[#FAF9F6] text-[#1D2938] hover:bg-[#F8ECE8]"
+                    ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
+                    : "border-[#34302A] bg-[#161616] text-[#F7F4ED] hover:bg-[#252525]"
                 )}
               >
                 {tab.label}
@@ -162,15 +162,15 @@ export function AdminCustomerManager({
         </div>
 
         {statusMessage && (
-          <div className="mt-3 rounded-md border border-[#178E46]/30 bg-[#ECFDF5] px-3 py-2 text-xs font-medium text-[#178E46]">
+          <div className="mt-3 rounded-md border border-[#178E46]/30 bg-[#12261C] px-3 py-2 text-xs font-medium text-[#4ADE80]">
             {statusMessage}
           </div>
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-[#E2E5E8] bg-white">
+      <div className="overflow-x-auto rounded-lg border border-[#34302A] bg-[#252525]">
         <table className="w-full min-w-[980px] text-left text-xs">
-          <thead className="border-b border-[#E2E5E8] bg-[#FAF9F6] text-[11px] font-semibold uppercase tracking-wider text-[#58636D]">
+          <thead className="border-b border-[#34302A] bg-[#161616] text-[11px] font-semibold uppercase tracking-wider text-[#A6A6A6]">
             <tr>
               <th className="px-4 py-3">Customer</th>
               <th className="px-4 py-3">Contact &amp; Sessions</th>
@@ -180,11 +180,11 @@ export function AdminCustomerManager({
               <th className="px-4 py-3">Last Activity</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E2E5E8]">
+          <tbody className="divide-y divide-[#34302A]">
             {filteredCustomers.map((cust) => {
               const isGuest = cust.authProvider === "guest";
               return (
-                <tr key={cust.id} className="align-top hover:bg-[#FAF9F6]/60">
+                <tr key={cust.id} className="align-top hover:bg-[#161616]/60">
                   {/* Column 1: Customer */}
                   <td className="px-4 py-3.5">
                     <div className="flex items-start gap-2.5">
@@ -192,16 +192,16 @@ export function AdminCustomerManager({
                         <img
                           src={cust.avatarUrl}
                           alt={cust.name}
-                          className="size-8 shrink-0 rounded-full border border-[#E2E5E8] object-cover"
+                          className="size-8 shrink-0 rounded-full border border-[#34302A] object-cover"
                         />
                       ) : (
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#F8ECE8] font-bold text-[#461133]">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#252525] font-bold text-[#F7F4ED]">
                           {cust.name.slice(0, 1).toUpperCase()}
                         </div>
                       )}
                       <div>
-                        <div className="font-semibold text-[#1D2938]">{cust.name}</div>
-                        <div className="break-all text-[11px] text-[#58636D]">
+                        <div className="font-semibold text-[#F7F4ED]">{cust.name}</div>
+                        <div className="break-all text-[11px] text-[#A6A6A6]">
                           {isGuest && cust.email.endsWith("@guest.sabireturngifts.local")
                             ? "Guest browser session"
                             : cust.email}
@@ -219,7 +219,7 @@ export function AdminCustomerManager({
                           >
                             {cust.authProvider || "email"}
                           </Badge>
-                          <span className="text-[10px] text-[#58636D]">{cust.id}</span>
+                          <span className="text-[10px] text-[#A6A6A6]">{cust.id}</span>
                         </div>
                       </div>
                     </div>
@@ -227,10 +227,10 @@ export function AdminCustomerManager({
 
                   {/* Column 2: Contact */}
                   <td className="px-4 py-3.5">
-                    <div className="font-medium text-[#1D2938]">
+                    <div className="font-medium text-[#F7F4ED]">
                       {cust.phone || "No phone"}
                     </div>
-                    <div className="mt-1 text-[11px] text-[#58636D]">
+                    <div className="mt-1 text-[11px] text-[#A6A6A6]">
                       {cust.cartSessionIds.length} session
                       {cust.cartSessionIds.length === 1 ? "" : "s"}
                     </div>
@@ -239,10 +239,10 @@ export function AdminCustomerManager({
                   {/* Column 3: Active Cart */}
                   <td className="px-4 py-3.5">
                     {cust.activeCart.totalItems === 0 ? (
-                      <span className="text-[11px] text-[#6B7280]">Empty cart</span>
+                      <span className="text-[11px] text-[#A6A6A6]">Empty cart</span>
                     ) : (
                       <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 font-semibold text-[#461133]">
+                        <div className="flex items-center gap-2 font-semibold text-[#F7F4ED]">
                           <span>{cust.activeCart.totalItems} pcs</span>
                           <span>•</span>
                           <span>{formatINR(cust.activeCart.subtotal)}</span>
@@ -251,14 +251,14 @@ export function AdminCustomerManager({
                           {cust.activeCart.items.map((item) => (
                             <li
                               key={item.id}
-                              className="rounded border border-[#E8DDD7] bg-[#FDFBF7] px-2 py-1 text-[11px] text-[#374151]"
+                              className="rounded border border-[#34302A] bg-[#111111] px-2 py-1 text-[11px] text-[#DDD8CE]"
                             >
-                              <span className="font-medium text-[#1D2938]">
+                              <span className="font-medium text-[#F7F4ED]">
                                 {item.name}
                               </span>{" "}
                               × {item.quantity} ({formatINR(item.unitPrice * item.quantity)})
                               {item.customisationNote && (
-                                <div className="text-[10px] text-[#5B1842]">
+                                <div className="text-[10px] text-[#D4AF6A]">
                                   Note: {item.customisationNote}
                                 </div>
                               )}
@@ -272,7 +272,7 @@ export function AdminCustomerManager({
                   {/* Column 4: Purchases / Orders */}
                   <td className="px-4 py-3.5">
                     {cust.orders.length === 0 ? (
-                      <span className="text-[11px] text-[#6B7280]">No purchases yet</span>
+                      <span className="text-[11px] text-[#A6A6A6]">No purchases yet</span>
                     ) : (
                       <div className="space-y-2">
                         {cust.orders.map((order) => {
@@ -280,14 +280,14 @@ export function AdminCustomerManager({
                           return (
                             <div
                               key={order.orderId}
-                              className="rounded-md border border-[#E2E5E8] bg-[#FAF9F6] p-2.5"
+                              className="rounded-md border border-[#34302A] bg-[#161616] p-2.5"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                  <span className="font-mono text-[11px] font-bold text-[#461133]">
+                                  <span className="font-mono text-[11px] font-bold text-[#F7F4ED]">
                                     {order.orderId}
                                   </span>
-                                  <span className="ml-1.5 text-[10px] text-[#58636D]">
+                                  <span className="ml-1.5 text-[10px] text-[#A6A6A6]">
                                     {order.source === "whatsapp-checkout"
                                       ? "WhatsApp Order"
                                       : order.source === "combo-builder"
@@ -307,7 +307,7 @@ export function AdminCustomerManager({
                                       e.target.value as CustomerOrderRecord["status"]
                                     )
                                   }
-                                  className="h-7 rounded border border-[#E2E5E8] bg-white px-2 text-[11px] font-semibold text-[#1D2938]"
+                                  className="h-7 rounded border border-[#34302A] bg-[#252525] px-2 text-[11px] font-semibold text-[#F7F4ED]"
                                 >
                                   <option value="received">Received</option>
                                   <option value="quoted">Quoted</option>
@@ -317,13 +317,13 @@ export function AdminCustomerManager({
                               </div>
 
                               {order.occasion && (
-                                <div className="mt-1 text-[11px] font-medium text-[#1D2938]">
+                                <div className="mt-1 text-[11px] font-medium text-[#F7F4ED]">
                                   Occasion: {order.occasion} ({order.estimatedQuantity} pcs)
                                 </div>
                               )}
 
                               {order.items.length > 0 && (
-                                <div className="mt-1 space-y-0.5 text-[11px] text-[#58636D]">
+                                <div className="mt-1 space-y-0.5 text-[11px] text-[#A6A6A6]">
                                   {order.items.map((it, idx) => (
                                     <div key={`${order.orderId}-${idx}`}>
                                       {it.name} × {it.quantity} ({formatINR(it.lineTotal)})
@@ -332,13 +332,13 @@ export function AdminCustomerManager({
                                 </div>
                               )}
 
-                              <div className="mt-1.5 flex items-center justify-between text-[11px] font-semibold text-[#1D2938]">
+                              <div className="mt-1.5 flex items-center justify-between text-[11px] font-semibold text-[#F7F4ED]">
                                 <span>
                                   {order.totalAmount > 0
                                     ? formatINR(order.totalAmount)
                                     : `${order.estimatedQuantity} pcs`}
                                 </span>
-                                <span className="font-normal text-[#58636D]">
+                                <span className="font-normal text-[#A6A6A6]">
                                   {new Date(order.createdAt).toLocaleString("en-IN", {
                                     dateStyle: "short",
                                     timeStyle: "short",
@@ -354,16 +354,16 @@ export function AdminCustomerManager({
 
                   {/* Column 5: Totals */}
                   <td className="px-4 py-3.5 whitespace-nowrap">
-                    <div className="font-heading text-sm font-bold text-[#1D2938]">
+                    <div className="font-heading text-sm font-bold text-[#F7F4ED]">
                       {formatINR(cust.totalPurchasedValue)}
                     </div>
-                    <div className="text-[11px] text-[#58636D]">
+                    <div className="text-[11px] text-[#A6A6A6]">
                       {cust.totalOrdersCount} order{cust.totalOrdersCount === 1 ? "" : "s"}
                     </div>
                   </td>
 
                   {/* Column 6: Last Activity */}
-                  <td className="px-4 py-3.5 whitespace-nowrap text-[11px] text-[#58636D]">
+                  <td className="px-4 py-3.5 whitespace-nowrap text-[11px] text-[#A6A6A6]">
                     {new Date(cust.lastActivityAt).toLocaleString("en-IN", {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -374,7 +374,7 @@ export function AdminCustomerManager({
             })}
             {filteredCustomers.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-[#58636D]">
+                <td colSpan={6} className="px-4 py-10 text-center text-[#A6A6A6]">
                   No customer records match this filter yet. Cart activity and purchases
                   will appear here automatically.
                 </td>

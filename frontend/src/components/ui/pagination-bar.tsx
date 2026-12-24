@@ -30,10 +30,10 @@ export function PaginationBar({
   }
 
   return (
-    <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-lg border border-[#E8DDD7] bg-white px-4 py-3 text-xs sm:flex-row">
-      <div className="text-[#58636D]">
-        Showing <strong className="text-[#1D2938]">{start}–{end}</strong> of{" "}
-        <strong className="text-[#1D2938]">{totalItems}</strong> {itemLabel} (Page{" "}
+    <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-lg border border-[#34302A] bg-[#252525] px-4 py-3 text-xs sm:flex-row">
+      <div className="text-[#A6A6A6]">
+        Showing <strong className="text-[#F7F4ED]">{start}–{end}</strong> of{" "}
+        <strong className="text-[#F7F4ED]">{totalItems}</strong> {itemLabel} (Page{" "}
         {safePage} of {totalPages})
       </div>
 
@@ -57,8 +57,8 @@ export function PaginationBar({
             className={cn(
               "flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors",
               num === safePage
-                ? "border-[#5B1842] bg-[#5B1842] text-white"
-                : "border-[#E8DDD7] bg-[#FDFBF7] text-[#461133] hover:bg-[#F8ECE8]"
+                ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
+                : "border-[#34302A] bg-[#111111] text-[#F7F4ED] hover:bg-[#252525]"
             )}
           >
             {num}

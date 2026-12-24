@@ -72,13 +72,13 @@ export function ShopByBudgetAndGuides({
   return (
     <>
       {/* Shop by Budget */}
-      <section className="border-b border-[#E8DDD7] bg-[#FDFBF7] py-12">
+      <section className="border-b border-[#34302A] bg-[#111111] py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h2 className="font-heading text-2xl font-bold text-[#461133] sm:text-3xl">
+            <h2 className="font-heading text-2xl font-bold text-[#F7F4ED] sm:text-3xl">
               Shop by Budget
             </h2>
-            <p className="mt-1 text-xs text-[#6B7280] sm:text-sm">
+            <p className="mt-1 text-xs text-[#A6A6A6] sm:text-sm">
               Filter return gifts tailored to your per-guest celebration budget
             </p>
           </div>
@@ -92,17 +92,17 @@ export function ShopByBudgetAndGuides({
                   type="button"
                   onClick={() => onSelectBudget(band.key, band.min, band.max)}
                   className={cn(
-                    "cursor-pointer rounded-lg border p-4 text-center transition-all hover:border-[#5B1842] hover:shadow-sm",
+                    "cursor-pointer rounded-lg border p-4 text-center transition-all hover:border-[#D4AF6A] hover:shadow-sm",
                     active
-                      ? "border-[#5B1842] bg-[#5B1842] text-white"
-                      : "border-[#E8DDD7] bg-white text-[#461133]"
+                      ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
+                      : "border-[#34302A] bg-[#252525] text-[#F7F4ED]"
                   )}
                 >
                   <div className="font-heading text-base font-bold">{band.label}</div>
                   <div
                     className={cn(
                       "mt-1 text-[11px]",
-                      active ? "text-[#F8ECE8]" : "text-[#6B7280]"
+                      active ? "text-[#F7F4ED]" : "text-[#A6A6A6]"
                     )}
                   >
                     {band.subtitle}
@@ -115,13 +115,13 @@ export function ShopByBudgetAndGuides({
           {/* Direct Wholesale CTA Card */}
           <div className="mt-10 flex flex-col justify-between gap-4 rounded-lg border border-[#D1E7DD] bg-[#F3FAF6] p-6 sm:flex-row sm:items-center">
             <div>
-              <Badge variant="outline" className="border-[#1FA855]/30 bg-white text-[#178E46]">
+              <Badge variant="outline" className="border-[#1FA855]/30 bg-[#252525] text-[#4ADE80]">
                 Direct Wholesale Pricing
               </Badge>
-              <h3 className="mt-2 font-heading text-xl font-bold text-[#461133]">
+              <h3 className="mt-2 font-heading text-xl font-bold text-[#F7F4ED]">
                 Wholesale Catalogue &amp; Custom Combo Quote
               </h3>
-              <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#374151]">
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#DDD8CE]">
                 Planning an order of 50 to 500+ pieces? Get our complete product catalogue with
                 wholesale slabs sent directly to your WhatsApp (+91 93634 38753).
               </p>
@@ -154,24 +154,24 @@ export function ShopByBudgetAndGuides({
       {/* Delivery Cities & Gift Buying Guides */}
       <section
         id="guides"
-        className="border-b border-[#E8DDD7] bg-[#FDFBF7] py-12"
+        className="border-b border-[#34302A] bg-[#111111] py-12"
         aria-labelledby="guides-heading"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h3 className="font-heading text-xl font-bold text-[#461133] sm:text-2xl">
+            <h3 className="font-heading text-xl font-bold text-[#F7F4ED] sm:text-2xl">
               Return Gifts Delivered Across Tamil Nadu &amp; India
             </h3>
-            <p className="mt-1 text-xs text-[#6B7280]">
+            <p className="mt-1 text-xs text-[#A6A6A6]">
               Carefully packed at our studio and shipped reliably across major cities and towns.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {DELIVERY_CITIES.map((city) => (
                 <span
                   key={city}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#5B1842]/25 bg-white px-3.5 py-1 text-xs font-medium text-[#461133]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#D4AF6A]/25 bg-[#252525] px-3.5 py-1 text-xs font-medium text-[#F7F4ED]"
                 >
-                  <MapPin className="size-3 text-[#5B1842]" aria-hidden="true" />
+                  <MapPin className="size-3 text-[#D4AF6A]" aria-hidden="true" />
                   {city}
                 </span>
               ))}
@@ -182,11 +182,11 @@ export function ShopByBudgetAndGuides({
             <div className="text-center">
               <h2
                 id="guides-heading"
-                className="font-heading text-2xl font-bold text-[#461133]"
+                className="font-heading text-2xl font-bold text-[#F7F4ED]"
               >
                 Gift Buying Guides
               </h2>
-              <p className="mt-1 text-xs text-[#6B7280]">
+              <p className="mt-1 text-xs text-[#A6A6A6]">
                 Practical guidance on budget planning, traditional ceremonies, and photocover
                 customisation.
               </p>
@@ -196,21 +196,21 @@ export function ShopByBudgetAndGuides({
               {GUIDES.map((g) => (
                 <div
                   key={g.title}
-                  className="flex flex-col justify-between rounded-lg border border-[#E8DDD7] bg-white p-5 shadow-xs"
+                  className="flex flex-col justify-between rounded-lg border border-[#34302A] bg-[#252525] p-5 shadow-xs"
                 >
                   <div>
-                    <BookOpen className="size-4 text-[#5B1842]" aria-hidden="true" />
-                    <h3 className="mt-2.5 font-heading text-base font-bold text-[#461133]">
+                    <BookOpen className="size-4 text-[#D4AF6A]" aria-hidden="true" />
+                    <h3 className="mt-2.5 font-heading text-base font-bold text-[#F7F4ED]">
                       {g.title}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#6B7280]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#A6A6A6]">
                       {g.summary}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onSelectCategory(g.targetCategory)}
-                    className="mt-4 cursor-pointer text-left text-xs font-semibold text-[#5B1842] hover:underline"
+                    className="mt-4 cursor-pointer text-left text-xs font-semibold text-[#D4AF6A] hover:underline"
                   >
                     Explore Guide Collection &rarr;
                   </button>

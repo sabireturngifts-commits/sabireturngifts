@@ -108,14 +108,14 @@ export function AdminInventoryManager({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-[#E8DDD7] bg-white p-5">
+      <div className="rounded-lg border border-[#34302A] bg-[#252525] p-5">
         <div className="flex items-center gap-2">
-          <Boxes className="size-4 text-[#5B1842]" />
-          <h2 className="font-heading text-xl font-bold text-[#461133]">
+          <Boxes className="size-4 text-[#D4AF6A]" />
+          <h2 className="font-heading text-xl font-bold text-[#F7F4ED]">
             Inventory &amp; Stock Management by SKU
           </h2>
         </div>
-        <p className="mt-1 text-xs text-[#6B7280]">
+        <p className="mt-1 text-xs text-[#A6A6A6]">
           Update exact available product counts and stock availability directly using SKU codes.
           Setting stock to `0` automatically marks the item Out of Stock.
         </p>
@@ -123,10 +123,10 @@ export function AdminInventoryManager({
         {/* Quick Update by SKU Form */}
         <form
           onSubmit={handleQuickSkuSubmit}
-          className="mt-4 grid grid-cols-1 gap-3 rounded-md border border-[#E8DDD7] bg-[#FDFBF7] p-4 sm:grid-cols-12"
+          className="mt-4 grid grid-cols-1 gap-3 rounded-md border border-[#34302A] bg-[#111111] p-4 sm:grid-cols-12"
         >
           <div className="sm:col-span-5">
-            <label htmlFor="inv-sku" className="block text-xs font-semibold text-[#461133]">
+            <label htmlFor="inv-sku" className="block text-xs font-semibold text-[#F7F4ED]">
               Enter SKU Code *
             </label>
             <Input
@@ -139,7 +139,7 @@ export function AdminInventoryManager({
             />
           </div>
           <div className="sm:col-span-4">
-            <label htmlFor="inv-qty" className="block text-xs font-semibold text-[#461133]">
+            <label htmlFor="inv-qty" className="block text-xs font-semibold text-[#F7F4ED]">
               New Stock Count (pcs) *
             </label>
             <Input
@@ -160,18 +160,18 @@ export function AdminInventoryManager({
         </form>
 
         {feedback && (
-          <div className="mt-3 flex items-center gap-2 rounded-md border border-[#E8DDD7] bg-[#F8ECE8] px-3.5 py-2 text-xs font-semibold text-[#461133]">
-            <CheckCircle2 className="size-4 shrink-0 text-[#5B1842]" />
+          <div className="mt-3 flex items-center gap-2 rounded-md border border-[#34302A] bg-[#252525] px-3.5 py-2 text-xs font-semibold text-[#F7F4ED]">
+            <CheckCircle2 className="size-4 shrink-0 text-[#D4AF6A]" />
             <span>{feedback}</span>
           </div>
         )}
       </div>
 
       {/* Search & Live SKU Inventory Table */}
-      <div className="rounded-lg border border-[#E8DDD7] bg-white p-4">
+      <div className="rounded-lg border border-[#34302A] bg-[#252525] p-4">
         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1 sm:max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6B7280]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#A6A6A6]" />
             <Input
               value={skuSearch}
               onChange={(e) => setSkuSearch(e.target.value)}
@@ -179,14 +179,14 @@ export function AdminInventoryManager({
               className="h-9 pl-9 text-xs"
             />
           </div>
-          <span className="text-xs font-semibold text-[#6B7280]">
+          <span className="text-xs font-semibold text-[#A6A6A6]">
             {filtered.length} SKUs listed
           </span>
         </div>
 
-        <div className="overflow-x-auto rounded-md border border-[#E8DDD7]">
+        <div className="overflow-x-auto rounded-md border border-[#34302A]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#E8DDD7] bg-[#F8ECE8] text-[#461133]">
+            <thead className="border-b border-[#34302A] bg-[#252525] text-[#F7F4ED]">
               <tr>
                 <th className="px-4 py-3 font-semibold">SKU</th>
                 <th className="px-4 py-3 font-semibold">Product</th>
@@ -196,20 +196,20 @@ export function AdminInventoryManager({
                 <th className="px-4 py-3 text-right font-semibold">Quick Update</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E8DDD7] bg-white">
+            <tbody className="divide-y divide-[#34302A] bg-[#252525]">
               {filtered.map((p) => {
                 const currentQty = stockDrafts[p.sku] ?? p.stockQty ?? 250;
                 const currentPrice = priceDrafts[p.sku] ?? p.price;
                 const isLow = currentQty > 0 && currentQty <= p.minOrderQty * 2;
 
                 return (
-                  <tr key={p.id} className="hover:bg-[#FDFBF7]">
-                    <td className="px-4 py-3 font-mono font-bold text-[#461133]">
+                  <tr key={p.id} className="hover:bg-[#111111]">
+                    <td className="px-4 py-3 font-mono font-bold text-[#F7F4ED]">
                       {p.sku}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-[#461133]">{p.name}</div>
-                      <div className="text-[11px] text-[#6B7280]">
+                      <div className="font-semibold text-[#F7F4ED]">{p.name}</div>
+                      <div className="text-[11px] text-[#A6A6A6]">
                         MOQ {p.minOrderQty} pcs
                       </div>
                     </td>
@@ -227,7 +227,7 @@ export function AdminInventoryManager({
                         }
                         className="h-8 w-24 text-xs"
                       />
-                      <span className="mt-0.5 block text-[10px] text-[#6B7280]">
+                      <span className="mt-0.5 block text-[10px] text-[#A6A6A6]">
                         {formatINR(currentPrice)}
                       </span>
                     </td>
@@ -241,7 +241,7 @@ export function AdminInventoryManager({
                               [p.sku]: Math.max(0, currentQty - 25),
                             }))
                           }
-                          className="rounded border border-[#E8DDD7] px-2 py-1 text-[11px] font-semibold hover:bg-[#F8ECE8]"
+                          className="rounded border border-[#34302A] px-2 py-1 text-[11px] font-semibold hover:bg-[#252525]"
                         >
                           -25
                         </button>
@@ -266,7 +266,7 @@ export function AdminInventoryManager({
                               [p.sku]: currentQty + 25,
                             }))
                           }
-                          className="rounded border border-[#E8DDD7] px-2 py-1 text-[11px] font-semibold hover:bg-[#F8ECE8]"
+                          className="rounded border border-[#34302A] px-2 py-1 text-[11px] font-semibold hover:bg-[#252525]"
                         >
                           +25
                         </button>
@@ -274,13 +274,13 @@ export function AdminInventoryManager({
                     </td>
                     <td className="px-4 py-3">
                       {currentQty <= 0 ? (
-                        <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">
+                        <Badge variant="outline" className="border-red-500/35 bg-[#2A1515] text-red-300">
                           Out of Stock
                         </Badge>
                       ) : isLow ? (
                         <Badge variant="gold">Low Stock</Badge>
                       ) : (
-                        <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">
+                        <Badge variant="outline" className="border-[#1FA855]/40 bg-[#12261C] text-[#4ADE80]">
                           In Stock
                         </Badge>
                       )}
@@ -303,15 +303,15 @@ export function AdminInventoryManager({
       </div>
 
       {/* Bulk SKU Stock CSV Updater */}
-      <div className="rounded-lg border border-[#E8DDD7] bg-white p-5">
-        <h3 className="font-heading text-base font-bold text-[#461133]">
+      <div className="rounded-lg border border-[#34302A] bg-[#252525] p-5">
+        <h3 className="font-heading text-base font-bold text-[#F7F4ED]">
           Bulk SKU Stock Update (CSV: sku,stockQty,optionalPrice)
         </h3>
         <textarea
           rows={4}
           value={bulkCsv}
           onChange={(e) => setBulkCsv(e.target.value)}
-          className="mt-2 w-full rounded-md border border-[#E8DDD7] bg-[#FDFBF7] p-3 font-mono text-xs text-[#461133] focus:border-[#5B1842] focus:outline-none"
+          className="mt-2 w-full rounded-md border border-[#34302A] bg-[#111111] p-3 font-mono text-xs text-[#F7F4ED] focus:border-[#D4AF6A] focus:outline-none"
         />
         <div className="mt-3 flex justify-end">
           <Button size="sm" onClick={() => void handleBulkSkuUpdate()}>

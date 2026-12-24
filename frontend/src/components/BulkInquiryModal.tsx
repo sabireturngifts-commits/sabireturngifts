@@ -88,14 +88,14 @@ export function BulkInquiryModal({
       <DialogContent>
         {successRef ? (
           <div className="py-6 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-md bg-[#F5E9EC] text-[#25364A]">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-md bg-[#252525] text-[#D4AF6A]">
               <CheckCircle2 className="size-6" />
             </div>
             <DialogTitle className="mt-4">Quote Request Confirmed</DialogTitle>
             <DialogDescription className="mx-auto mt-2 max-w-md">
               {successRef.message}
             </DialogDescription>
-            <div className="mt-4 inline-block rounded-md border border-[#E2E5E8] bg-[#FAF9F6] px-4 py-2 text-xs font-semibold text-[#1D2938]">
+            <div className="mt-4 inline-block rounded-md border border-[#34302A] bg-[#161616] px-4 py-2 text-xs font-semibold text-[#F7F4ED]">
               Reference ID: {successRef.id}
             </div>
             <div className="mt-6">
@@ -113,7 +113,7 @@ export function BulkInquiryModal({
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="inq-name" className="block text-xs font-semibold text-[#1D2938]">
+                  <label htmlFor="inq-name" className="block text-xs font-semibold text-[#F7F4ED]">
                     Full Name *
                   </label>
                   <Input
@@ -126,7 +126,7 @@ export function BulkInquiryModal({
                   />
                 </div>
                 <div>
-                  <label htmlFor="inq-phone" className="block text-xs font-semibold text-[#1D2938]">
+                  <label htmlFor="inq-phone" className="block text-xs font-semibold text-[#F7F4ED]">
                     Phone / WhatsApp *
                   </label>
                   <Input
@@ -142,7 +142,7 @@ export function BulkInquiryModal({
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="inq-occasion" className="block text-xs font-semibold text-[#1D2938]">
+                  <label htmlFor="inq-occasion" className="block text-xs font-semibold text-[#F7F4ED]">
                     Occasion / Function *
                   </label>
                   <Input
@@ -155,14 +155,14 @@ export function BulkInquiryModal({
                   />
                 </div>
                 <div>
-                  <label htmlFor="inq-category" className="block text-xs font-semibold text-[#1D2938]">
+                  <label htmlFor="inq-category" className="block text-xs font-semibold text-[#F7F4ED]">
                     Preferred Gift Category
                   </label>
                   <select
                     id="inq-category"
                     value={categoryInterest}
                     onChange={(e) => setCategoryInterest(e.target.value)}
-                    className="mt-1 flex h-10 w-full rounded-md border border-[#E2E5E8] bg-white px-3 text-sm text-[#1D2938] focus:border-[#25364A] focus:outline-none"
+                    className="mt-1 flex h-10 w-full rounded-md border border-[#34302A] bg-[#252525] px-3 text-sm text-[#F7F4ED] focus:border-[#D4AF6A] focus:outline-none"
                   >
                     {categories.map((cat) => (
                       <option key={cat.slug} value={cat.name}>
@@ -175,7 +175,7 @@ export function BulkInquiryModal({
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                 <div>
-                  <label htmlFor="inq-qty" className="block text-xs font-semibold text-[#1D2938]">
+                  <label htmlFor="inq-qty" className="block text-xs font-semibold text-[#F7F4ED]">
                     Estimated Quantity
                   </label>
                   <Input
@@ -188,7 +188,7 @@ export function BulkInquiryModal({
                   />
                 </div>
                 <div>
-                  <label htmlFor="inq-budget" className="block text-xs font-semibold text-[#1D2938]">
+                  <label htmlFor="inq-budget" className="block text-xs font-semibold text-[#F7F4ED]">
                     Budget Per Gift
                   </label>
                   <Input
@@ -200,7 +200,7 @@ export function BulkInquiryModal({
                   />
                 </div>
                 <div>
-                  <label htmlFor="inq-date" className="block text-xs font-semibold text-[#1D2938]">
+                  <label htmlFor="inq-date" className="block text-xs font-semibold text-[#F7F4ED]">
                     Event Date
                   </label>
                   <Input
@@ -214,7 +214,7 @@ export function BulkInquiryModal({
               </div>
 
               <div>
-                <label htmlFor="inq-email" className="block text-xs font-semibold text-[#1D2938]">
+                <label htmlFor="inq-email" className="block text-xs font-semibold text-[#F7F4ED]">
                   Email Address (Optional)
                 </label>
                 <Input
@@ -228,7 +228,7 @@ export function BulkInquiryModal({
               </div>
 
               <div>
-                <label htmlFor="inq-notes" className="block text-xs font-semibold text-[#1D2938]">
+                <label htmlFor="inq-notes" className="block text-xs font-semibold text-[#F7F4ED]">
                   Customisation &amp; Delivery Notes
                 </label>
                 <textarea
@@ -237,12 +237,12 @@ export function BulkInquiryModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Mention photo wrapper requirements, city for delivery, or combo preferences..."
-                  className="mt-1 w-full rounded-md border border-[#E2E5E8] bg-white px-3.5 py-2 text-sm text-[#1D2938] placeholder:text-[#58636D] focus:border-[#25364A] focus:ring-2 focus:ring-[#25364A]/15 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-[#34302A] bg-[#252525] px-3.5 py-2 text-sm text-[#F7F4ED] placeholder:text-[#A6A6A6] focus:border-[#D4AF6A] focus:ring-2 focus:ring-[#25364A]/15 focus:outline-none"
                 />
               </div>
 
               {error && (
-                <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                <div className="rounded-md border border-red-500/35 bg-[#2A1515] px-3 py-2 text-xs text-red-300">
                   {error}
                 </div>
               )}

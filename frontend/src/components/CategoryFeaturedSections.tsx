@@ -77,7 +77,7 @@ export function CategoryFeaturedSections({
     return (
       <article
         key={`${keyPrefix}-${product.id}`}
-        className="group flex flex-col justify-between rounded-xl border border-[#E8DDD7] bg-white p-2.5 shadow-[0_1px_4px_rgba(70,17,51,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-3"
+        className="group flex flex-col justify-between rounded-xl border border-[#34302A] bg-[#252525] p-2.5 shadow-[0_1px_4px_rgba(70,17,51,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-3"
       >
         <div>
           <div className="relative">
@@ -108,18 +108,18 @@ export function CategoryFeaturedSections({
               type="button"
               onClick={() => onToggleWishlist(product.id)}
               aria-label={`Shortlist ${product.name}`}
-              className="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#E8DDD7] bg-white/95 text-[#461133] shadow-xs transition-colors hover:bg-[#F8ECE8] sm:top-2 sm:right-2 sm:size-7.5"
+              className="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#34302A] bg-[#181818]/95 text-[#F7F4ED] shadow-xs transition-colors hover:bg-[#252525] sm:top-2 sm:right-2 sm:size-7.5"
             >
               <Heart
                 className={cn(
                   "size-3.5",
-                  isWishlisted && "fill-[#5B1842] text-[#5B1842]"
+                  isWishlisted && "fill-[#5B1842] text-[#D4AF6A]"
                 )}
               />
             </button>
           </div>
 
-          <h3 className="mt-2.5 line-clamp-2 font-heading text-xs font-bold leading-snug text-[#461133] sm:text-sm">
+          <h3 className="mt-2.5 line-clamp-2 font-heading text-xs font-bold leading-snug text-[#F7F4ED] sm:text-sm">
             <button
               type="button"
               onClick={() => onOpenProduct(product.slug)}
@@ -134,17 +134,17 @@ export function CategoryFeaturedSections({
           <div className="flex flex-wrap items-center justify-between gap-1">
             <div className="flex items-baseline gap-1">
               {product.compareAtPrice && (
-                <span className="text-[10px] text-[#6B7280] line-through">
+                <span className="text-[10px] text-[#A6A6A6] line-through">
                   {formatINR(product.compareAtPrice)}
                 </span>
               )}
-              <span className="text-xs font-bold text-[#461133] sm:text-sm">
+              <span className="text-xs font-bold text-[#F7F4ED] sm:text-sm">
                 {formatINR(product.price)}
               </span>
-              <span className="text-[10px] text-[#6B7280]">/pc</span>
+              <span className="text-[10px] text-[#A6A6A6]">/pc</span>
             </div>
 
-            <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-bold text-[#78350F] sm:text-[10px]">
+            <span className="rounded bg-[#D4AF6A]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#E6C98E] sm:text-[10px]">
               Member {formatINR(memberPrice)}
             </span>
           </div>
@@ -201,7 +201,7 @@ export function CategoryFeaturedSections({
   };
 
   return (
-    <div className="border-b border-[#E8DDD7] bg-[#FDFBF7]">
+    <div className="border-b border-[#34302A] bg-[#111111]">
       {/* Desktop & Tablet: Show Only 2 Featured Category Sections + View More Navigation */}
       <div className="hidden md:block">
         <section className="py-10">
@@ -209,22 +209,22 @@ export function CategoryFeaturedSections({
             {visibleTwoSections.map(({ category, items }) => (
               <div
                 key={category.slug}
-                className="flex flex-col justify-between rounded-xl border border-[#E8DDD7] bg-white/80 p-5 shadow-[0_1px_4px_rgba(70,17,51,0.03)]"
+                className="flex flex-col justify-between rounded-xl border border-[#34302A] bg-[#252525]/80 p-5 shadow-[0_1px_4px_rgba(70,17,51,0.03)]"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3 border-b border-[#E8DDD7] pb-3">
+                  <div className="flex items-start justify-between gap-3 border-b border-[#34302A] pb-3">
                     <div className="min-w-0">
-                      <h2 className="truncate font-heading text-xl font-bold text-[#461133]">
+                      <h2 className="truncate font-heading text-xl font-bold text-[#F7F4ED]">
                         {category.name}
                       </h2>
-                      <p className="mt-0.5 truncate text-xs text-[#6B7280]">
+                      <p className="mt-0.5 truncate text-xs text-[#A6A6A6]">
                         {category.tagline}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onOpenCategoryPage(category.slug)}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E8DDD7] bg-white px-3 py-1 text-xs font-semibold text-[#5B1842] transition-colors hover:bg-[#F8ECE8]"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#34302A] bg-[#252525] px-3 py-1 text-xs font-semibold text-[#D4AF6A] transition-colors hover:bg-[#252525]"
                     >
                       View all
                       <ArrowRight className="size-3" />
@@ -243,7 +243,7 @@ export function CategoryFeaturedSections({
             <Button
               size="lg"
               variant="outline"
-              className="rounded-full border-[#5B1842]/40 px-8 font-semibold text-[#461133] hover:bg-[#F8ECE8]"
+              className="rounded-full border-[#D4AF6A]/40 px-8 font-semibold text-[#F7F4ED] hover:bg-[#252525]"
               onClick={() => onOpenCategoryPage("all")}
             >
               <LayoutGrid className="size-4" />
@@ -255,24 +255,24 @@ export function CategoryFeaturedSections({
       </div>
 
       {/* Mobile View: Show Only 2 Category Sections + "View All Categories" Navigation */}
-      <div className="divide-y divide-[#E8DDD7] md:hidden">
+      <div className="divide-y divide-[#34302A] md:hidden">
         {visibleTwoSections.map(({ category, items }, idx) => (
           <section
             key={`mob-${category.slug}`}
-            className={cn("py-7", idx % 2 === 1 ? "bg-[#F8ECE8]/40" : "bg-[#FDFBF7]")}
+            className={cn("py-7", idx % 2 === 1 ? "bg-[#252525]/40" : "bg-[#111111]")}
           >
             <div className="px-3">
               <div className="flex items-end justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="truncate font-heading text-lg font-bold text-[#461133]">
+                  <h2 className="truncate font-heading text-lg font-bold text-[#F7F4ED]">
                     {category.name}
                   </h2>
-                  <p className="truncate text-[11px] text-[#6B7280]">{category.tagline}</p>
+                  <p className="truncate text-[11px] text-[#A6A6A6]">{category.tagline}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onOpenCategoryPage(category.slug)}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-[#5B1842] hover:underline"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-[#D4AF6A] hover:underline"
                 >
                   View all
                   <ArrowRight className="size-3.5" />
@@ -287,7 +287,7 @@ export function CategoryFeaturedSections({
         ))}
 
         {/* Mobile View-All Categories CTA */}
-        <div className="bg-[#F8ECE8]/55 px-4 py-6 text-center">
+        <div className="bg-[#252525]/55 px-4 py-6 text-center">
           <Button
             size="lg"
             className="w-full"
