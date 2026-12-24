@@ -69,7 +69,7 @@ function StorefrontProductCardPreview({
   return (
     <article
       className={cn(
-        "flex flex-col justify-between rounded-xl border border-[#34302A] bg-[#252525] shadow-[0_1px_4px_rgba(70,17,51,0.06)]",
+        "flex flex-col justify-between rounded-xl border border-[#E3E6DC] bg-[#FFFFFF] shadow-[0_1px_4px_rgba(70,17,51,0.06)]",
         compact ? "w-[172px] p-2.5" : "w-[272px] p-3.5"
       )}
     >
@@ -98,7 +98,7 @@ function StorefrontProductCardPreview({
 
           <div
             className={cn(
-              "absolute top-2 right-2 flex items-center justify-center rounded-full border border-[#34302A] bg-[#181818]/95 text-[#F7F4ED]",
+              "absolute top-2 right-2 flex items-center justify-center rounded-full border border-[#E3E6DC] bg-[#FFFFFF]/95 text-[#202820]",
               compact ? "size-7" : "size-8"
             )}
           >
@@ -108,7 +108,7 @@ function StorefrontProductCardPreview({
 
         <h3
           className={cn(
-            "mt-2.5 line-clamp-2 font-heading font-bold leading-snug text-[#F7F4ED]",
+            "mt-2.5 line-clamp-2 font-heading font-bold leading-snug text-[#202820]",
             compact ? "text-xs" : "text-base"
           )}
         >
@@ -120,19 +120,19 @@ function StorefrontProductCardPreview({
         <div className="flex flex-wrap items-center justify-between gap-1">
           <div className="flex items-baseline gap-1">
             {product.compareAtPrice && (
-              <span className="text-[10px] text-[#A6A6A6] line-through">
+              <span className="text-[10px] text-[#5B655B] line-through">
                 {formatINR(product.compareAtPrice)}
               </span>
             )}
-            <span className={cn("font-bold text-[#F7F4ED]", compact ? "text-xs" : "text-sm")}>
+            <span className={cn("font-bold text-[#202820]", compact ? "text-xs" : "text-sm")}>
               {formatINR(product.price)}
             </span>
-            <span className="text-[10px] text-[#A6A6A6]">/pc</span>
+            <span className="text-[10px] text-[#5B655B]">/pc</span>
           </div>
 
           <span
             className={cn(
-              "rounded bg-[#D4AF6A]/15 font-bold text-[#E6C98E]",
+              "rounded bg-[#064E3B]/15 font-bold text-[#064E3B]",
               compact ? "px-1.5 py-0.5 text-[9px]" : "px-2 py-0.5 text-[11px]"
             )}
           >
@@ -196,7 +196,7 @@ export function AdminPreviewModal({
         <div className="flex flex-wrap items-start justify-between gap-3 pr-8">
           <div>
             <DialogTitle className="flex items-center gap-2">
-              <Eye className="size-4 text-[#D4AF6A]" />
+              <Eye className="size-4 text-[#064E3B]" />
               {target.mode === "product"
                 ? `Product Preview — ${target.product.name}`
                 : `Category Preview — ${target.category.name}`}
@@ -208,15 +208,15 @@ export function AdminPreviewModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-[#34302A] bg-[#161616] p-1">
+            <div className="inline-flex rounded-lg border border-[#E3E6DC] bg-[#F8F7F0] p-1">
               <button
                 type="button"
                 onClick={() => setViewport("desktop")}
                 className={cn(
                   "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
                   viewport === "desktop"
-                    ? "bg-[#D4AF6A] text-[#111111]"
-                    : "text-[#A6A6A6] hover:text-[#F7F4ED]"
+                    ? "bg-[#064E3B] text-[#F8F7F0]"
+                    : "text-[#5B655B] hover:text-[#202820]"
                 )}
               >
                 <Monitor className="size-3.5" />
@@ -228,8 +228,8 @@ export function AdminPreviewModal({
                 className={cn(
                   "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
                   viewport === "mobile"
-                    ? "bg-[#D4AF6A] text-[#111111]"
-                    : "text-[#A6A6A6] hover:text-[#F7F4ED]"
+                    ? "bg-[#064E3B] text-[#F8F7F0]"
+                    : "text-[#5B655B] hover:text-[#202820]"
                 )}
               >
                 <Smartphone className="size-3.5" />
@@ -246,7 +246,7 @@ export function AdminPreviewModal({
         {promptingUrl && (
           <form
             onSubmit={handleSaveUrlAndOpen}
-            className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#D4AF6A]/50 bg-[#111111] p-3"
+            className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-[#064E3B]/45 bg-[#F8F7F0] p-3"
           >
             <Input
               value={draftUrl}
@@ -263,20 +263,20 @@ export function AdminPreviewModal({
         {target.mode === "product" && (
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr]">
             {/* Storefront Card Stage */}
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#34302A] bg-[#111111] p-5">
-              <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#A6A6A6]">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-[#E3E6DC] bg-[#F8F7F0] p-5">
+              <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#5B655B]">
                 {isMobile ? "Mobile Grid Card (2-Col)" : "Desktop Grid Card"}
               </div>
               <StorefrontProductCardPreview product={target.product} compact={isMobile} />
               {target.product.secondaryImageUrl && (
-                <p className="mt-3 text-[11px] text-[#D4AF6A]">
+                <p className="mt-3 text-[11px] text-[#064E3B]">
                   Hover over image to preview Image 2 transition
                 </p>
               )}
             </div>
 
             {/* Product Detail Summary */}
-            <div className="space-y-4 rounded-xl border border-[#34302A] bg-[#252525] p-5">
+            <div className="space-y-4 rounded-xl border border-[#E3E6DC] bg-[#FFFFFF] p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="secondary">{target.product.categorySlug}</Badge>
@@ -286,13 +286,13 @@ export function AdminPreviewModal({
                     {target.product.inStock ? "In Stock" : "Out of Stock"}
                   </Badge>
                 </div>
-                <span className="font-mono text-xs text-[#A6A6A6]">
+                <span className="font-mono text-xs text-[#5B655B]">
                   SKU: {target.product.sku}
                 </span>
               </div>
 
               <div>
-                <h3 className="font-heading text-xl font-bold text-[#F7F4ED]">
+                <h3 className="font-heading text-xl font-bold text-[#202820]">
                   {target.product.name}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
@@ -300,25 +300,25 @@ export function AdminPreviewModal({
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded-lg bg-[#111111] p-3.5 text-xs">
+              <div className="grid grid-cols-2 gap-3 rounded-lg bg-[#F8F7F0] p-3.5 text-xs">
                 <div>
-                  <span className="text-[#A6A6A6]">Unit Price</span>
-                  <div className="mt-0.5 font-bold text-[#F7F4ED]">
+                  <span className="text-[#5B655B]">Unit Price</span>
+                  <div className="mt-0.5 font-bold text-[#202820]">
                     {formatINR(target.product.price)} ({target.product.unitLabel})
                   </div>
                 </div>
                 <div>
-                  <span className="text-[#A6A6A6]">Minimum Order</span>
-                  <div className="mt-0.5 font-bold text-[#F7F4ED]">
+                  <span className="text-[#5B655B]">Minimum Order</span>
+                  <div className="mt-0.5 font-bold text-[#202820]">
                     {target.product.minOrderQty} pcs
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Truck className="size-3.5 text-[#D4AF6A]" />
+                  <Truck className="size-3.5 text-[#064E3B]" />
                   <span>{target.product.dispatchDays}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Sparkles className="size-3.5 text-[#D4AF6A]" />
+                  <Sparkles className="size-3.5 text-[#064E3B]" />
                   <span>
                     {target.product.customisable ? "Customisable Gift" : "Ready Stock"}
                   </span>
@@ -327,16 +327,16 @@ export function AdminPreviewModal({
 
               {target.product.customisationOptions.length > 0 && (
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#A6A6A6]">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5B655B]">
                     Customisation Options
                   </div>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {target.product.customisationOptions.map((opt) => (
                       <span
                         key={opt}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#252525] px-2.5 py-1 text-[11px] font-medium text-[#F7F4ED]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#202820]"
                       >
-                        <CheckCircle2 className="size-3 text-[#D4AF6A]" />
+                        <CheckCircle2 className="size-3 text-[#064E3B]" />
                         {opt}
                       </span>
                     ))}
@@ -344,7 +344,7 @@ export function AdminPreviewModal({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 border-t border-[#34302A] pt-3">
+              <div className="flex justify-end gap-2 border-t border-[#E3E6DC] pt-3">
                 {onEditProduct && (
                   <Button
                     type="button"
@@ -370,9 +370,9 @@ export function AdminPreviewModal({
         {target.mode === "category" && (
           <div className="mt-5 space-y-6">
             {/* 1. Category Directory Card Preview */}
-            <div className="rounded-xl border border-[#34302A] bg-[#111111] p-5">
+            <div className="rounded-xl border border-[#E3E6DC] bg-[#F8F7F0] p-5">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A6A6A6]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5B655B]">
                   Shop by Category Card ({isMobile ? "Mobile View" : "Desktop View"})
                 </span>
                 <Badge variant="secondary">Order #{target.category.displayOrder}</Badge>
@@ -381,7 +381,7 @@ export function AdminPreviewModal({
               <div className="flex justify-center">
                 <div
                   className={cn(
-                    "flex flex-col items-center rounded-xl border border-[#34302A] bg-[#252525] p-3 text-center shadow-xs",
+                    "flex flex-col items-center rounded-xl border border-[#E3E6DC] bg-[#FFFFFF] p-3 text-center shadow-xs",
                     isMobile ? "w-[170px]" : "w-[230px]"
                   )}
                 >
@@ -390,13 +390,13 @@ export function AdminPreviewModal({
                       visualType={CATEGORY_VISUAL_MAP[target.category.slug] ?? "combo-set"}
                       imageUrl={target.category.imageUrl}
                       alt={target.category.name}
-                      className="aspect-[4/3] border-0 bg-[#1C1A16]"
+                      className="aspect-[4/3] border-0 bg-[#EFF3EA]"
                     />
                   </div>
-                  <h3 className="mt-2.5 font-heading text-sm font-bold text-[#F7F4ED]">
+                  <h3 className="mt-2.5 font-heading text-sm font-bold text-[#202820]">
                     {target.category.name}
                   </h3>
-                  <span className="mt-0.5 text-[11px] text-[#A6A6A6]">
+                  <span className="mt-0.5 text-[11px] text-[#5B655B]">
                     {target.category.subcategoryCount} styles
                   </span>
                 </div>
@@ -404,18 +404,18 @@ export function AdminPreviewModal({
             </div>
 
             {/* 2. Category Section & Products Preview */}
-            <div className="rounded-xl border border-[#34302A] bg-[#252525] p-5">
-              <div className="border-b border-[#34302A] pb-3">
-                <h3 className="font-heading text-lg font-bold text-[#F7F4ED]">
+            <div className="rounded-xl border border-[#E3E6DC] bg-[#FFFFFF] p-5">
+              <div className="border-b border-[#E3E6DC] pb-3">
+                <h3 className="font-heading text-lg font-bold text-[#202820]">
                   {target.category.name}
                 </h3>
-                <p className="mt-0.5 text-xs text-[#A6A6A6]">{target.category.tagline}</p>
+                <p className="mt-0.5 text-xs text-[#5B655B]">{target.category.tagline}</p>
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {target.category.subcategories.map((sub) => (
                     <span
                       key={sub.slug}
-                      className="rounded-full border border-[#34302A] bg-[#111111] px-2.5 py-0.5 text-[11px] font-medium text-[#F7F4ED]"
+                      className="rounded-full border border-[#E3E6DC] bg-[#F8F7F0] px-2.5 py-0.5 text-[11px] font-medium text-[#202820]"
                     >
                       {sub.name}
                     </span>
@@ -424,12 +424,12 @@ export function AdminPreviewModal({
               </div>
 
               <div className="mt-4">
-                <div className="mb-3 text-xs font-semibold text-[#A6A6A6]">
+                <div className="mb-3 text-xs font-semibold text-[#5B655B]">
                   Products shown in this category ({target.categoryProducts.length})
                 </div>
 
                 {target.categoryProducts.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-[#34302A] py-8 text-center text-xs text-[#A6A6A6]">
+                  <p className="rounded-lg border border-dashed border-[#E3E6DC] py-8 text-center text-xs text-[#5B655B]">
                     No products assigned to this category yet.
                   </p>
                 ) : (

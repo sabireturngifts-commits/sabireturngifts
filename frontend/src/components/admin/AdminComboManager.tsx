@@ -195,13 +195,13 @@ export function AdminComboManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#34302A] bg-[#252525] p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5 sm:flex-row sm:items-center">
         <div>
           <Badge variant="pink">Interactive Gift Box Builder</Badge>
-          <h2 className="mt-2 font-heading text-lg font-bold text-[#F7F4ED]">
+          <h2 className="mt-2 font-heading text-lg font-bold text-[#202820]">
             Manage Combo Box Categories &amp; Selectable Items
           </h2>
-          <p className="mt-1 text-xs text-[#A6A6A6]">
+          <p className="mt-1 text-xs text-[#5B655B]">
             Create custom combo box sets (e.g., Wedding Box, Kids Birthday Box) and add the
             selectable gift elements customers can click to pack into their own combo and send on
             WhatsApp.
@@ -217,10 +217,10 @@ export function AdminComboManager({
         {combos.map((combo) => (
           <div
             key={combo.id}
-            className="flex flex-col justify-between rounded-lg border border-[#34302A] bg-[#252525] p-5 shadow-xs"
+            className="flex flex-col justify-between rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5 shadow-xs"
           >
             <div>
-              <div className="flex items-start justify-between gap-3 border-b border-[#34302A] pb-3.5">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E3E6DC] pb-3.5">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={combo.isActive ? "default" : "outline"}>
@@ -230,12 +230,12 @@ export function AdminComboManager({
                     <Badge variant="outline">Min {combo.minBoxQty} boxes</Badge>
                     {combo.badgeText && <Badge variant="pink">{combo.badgeText}</Badge>}
                   </div>
-                  <h3 className="mt-2 flex items-center gap-2 font-heading text-base font-bold text-[#F7F4ED]">
-                    <Gift className="size-4 text-[#D4AF6A]" />
+                  <h3 className="mt-2 flex items-center gap-2 font-heading text-base font-bold text-[#202820]">
+                    <Gift className="size-4 text-[#064E3B]" />
                     {combo.title}
                   </h3>
                   {combo.subtitle && (
-                    <p className="mt-1 text-xs text-[#A6A6A6]">{combo.subtitle}</p>
+                    <p className="mt-1 text-xs text-[#5B655B]">{combo.subtitle}</p>
                   )}
                 </div>
 
@@ -255,16 +255,16 @@ export function AdminComboManager({
               </div>
 
               <div className="mt-3.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#A6A6A6]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5B655B]">
                   Included Elements ({combo.elements.length})
                 </div>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {combo.elements.map((el) => (
                     <div
                       key={el.id}
-                      className="flex items-center gap-2.5 rounded-md border border-[#34302A] bg-[#111111] p-2"
+                      className="flex items-center gap-2.5 rounded-md border border-[#E3E6DC] bg-[#F8F7F0] p-2"
                     >
-                      <div className="size-10 shrink-0 overflow-hidden rounded border border-[#34302A] bg-[#252525]">
+                      <div className="size-10 shrink-0 overflow-hidden rounded border border-[#E3E6DC] bg-[#FFFFFF]">
                         {el.imageUrl ? (
                           <img
                             src={resolveMediaUrl(el.imageUrl)}
@@ -272,23 +272,23 @@ export function AdminComboManager({
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full items-center justify-center text-[9px] font-bold text-[#D4AF6A]">
+                          <div className="flex h-full items-center justify-center text-[9px] font-bold text-[#064E3B]">
                             GIFT
                           </div>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs font-semibold text-[#F7F4ED]">
+                        <div className="truncate text-xs font-semibold text-[#202820]">
                           {el.name}
                         </div>
-                        <div className="text-[11px] font-bold text-[#D4AF6A]">
+                        <div className="text-[11px] font-bold text-[#064E3B]">
                           {formatINR(el.price)}
                         </div>
                       </div>
                     </div>
                   ))}
                   {combo.elements.length === 0 && (
-                    <p className="col-span-full py-3 text-center text-xs text-[#A6A6A6]">
+                    <p className="col-span-full py-3 text-center text-xs text-[#5B655B]">
                       No items added yet. Click Edit to add combo items.
                     </p>
                   )}
@@ -312,7 +312,7 @@ export function AdminComboManager({
           <form onSubmit={handleSave} className="mt-4 space-y-5">
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
-                <label htmlFor="cmb-title" className="block text-xs font-semibold text-[#F7F4ED]">
+                <label htmlFor="cmb-title" className="block text-xs font-semibold text-[#202820]">
                   Combo Set Title *
                 </label>
                 <Input
@@ -325,7 +325,7 @@ export function AdminComboManager({
                 />
               </div>
               <div>
-                <label htmlFor="cmb-badge" className="block text-xs font-semibold text-[#F7F4ED]">
+                <label htmlFor="cmb-badge" className="block text-xs font-semibold text-[#202820]">
                   Highlight Tag (Optional)
                 </label>
                 <Input
@@ -339,7 +339,7 @@ export function AdminComboManager({
             </div>
 
             <div>
-              <label htmlFor="cmb-sub" className="block text-xs font-semibold text-[#F7F4ED]">
+              <label htmlFor="cmb-sub" className="block text-xs font-semibold text-[#202820]">
                 Short Description
               </label>
               <Input
@@ -353,7 +353,7 @@ export function AdminComboManager({
 
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
               <div>
-                <label htmlFor="cmb-min" className="block text-xs font-semibold text-[#F7F4ED]">
+                <label htmlFor="cmb-min" className="block text-xs font-semibold text-[#202820]">
                   Minimum Boxes
                 </label>
                 <Input
@@ -366,7 +366,7 @@ export function AdminComboManager({
                 />
               </div>
               <div>
-                <label htmlFor="cmb-order" className="block text-xs font-semibold text-[#F7F4ED]">
+                <label htmlFor="cmb-order" className="block text-xs font-semibold text-[#202820]">
                   Display Order
                 </label>
                 <Input
@@ -378,21 +378,21 @@ export function AdminComboManager({
                   className="mt-1"
                 />
               </div>
-              <label className="mt-6 flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#F7F4ED]">
+              <label className="mt-6 flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#202820]">
                 <input
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="size-4 accent-[#D4AF6A]"
+                  className="size-4 accent-[#064E3B]"
                 />
                 Visible on Frontend
               </label>
             </div>
 
             {/* Add Combo Elements Builder */}
-            <div className="space-y-3 rounded-lg border border-[#34302A] bg-[#111111] p-4">
+            <div className="space-y-3 rounded-lg border border-[#E3E6DC] bg-[#F8F7F0] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="font-heading text-sm font-bold text-[#F7F4ED]">
+                <h4 className="font-heading text-sm font-bold text-[#202820]">
                   Combo Elements ({elements.length})
                 </h4>
 
@@ -401,7 +401,7 @@ export function AdminComboManager({
                   onChange={(e) => {
                     if (e.target.value) handleImportCatalogProduct(e.target.value);
                   }}
-                  className="h-8 rounded-md border border-[#34302A] bg-[#252525] px-2.5 text-xs font-medium text-[#F7F4ED]"
+                  className="h-8 rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#202820]"
                 >
                   <option value="">+ Quick-add from Catalog Products...</option>
                   {products.map((p) => (
@@ -426,13 +426,13 @@ export function AdminComboManager({
                   if (file) void handleUploadElementImage(file);
                 }}
                 className={cn(
-                  "rounded-md border border-dashed bg-[#252525] p-3 transition-colors",
-                  dragOver ? "border-[#D4AF6A] bg-[#1C1A16]" : "border-[#D4AF6A]/45"
+                  "rounded-md border border-dashed bg-[#FFFFFF] p-3 transition-colors",
+                  dragOver ? "border-[#064E3B] bg-[#EFF3EA]" : "border-[#064E3B]/40"
                 )}
               >
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end">
                   <div className="sm:col-span-4">
-                    <label className="block text-[11px] font-semibold text-[#F7F4ED]">
+                    <label className="block text-[11px] font-semibold text-[#202820]">
                       Item Name
                     </label>
                     <Input
@@ -443,7 +443,7 @@ export function AdminComboManager({
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-semibold text-[#F7F4ED]">
+                    <label className="block text-[11px] font-semibold text-[#202820]">
                       Price (₹)
                     </label>
                     <Input
@@ -455,7 +455,7 @@ export function AdminComboManager({
                     />
                   </div>
                   <div className="sm:col-span-4">
-                    <label className="block text-[11px] font-semibold text-[#F7F4ED]">
+                    <label className="block text-[11px] font-semibold text-[#202820]">
                       Short Note (Optional)
                     </label>
                     <Input
@@ -479,7 +479,7 @@ export function AdminComboManager({
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-2.5 text-[11px]">
-                  <div className="flex size-10 items-center justify-center overflow-hidden rounded border border-[#34302A] bg-[#111111]">
+                  <div className="flex size-10 items-center justify-center overflow-hidden rounded border border-[#E3E6DC] bg-[#F8F7F0]">
                     {newElImg ? (
                       <img
                         src={resolveMediaUrl(newElImg)}
@@ -487,10 +487,10 @@ export function AdminComboManager({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <ImagePlus className="size-4 text-[#A6A6A6]" />
+                      <ImagePlus className="size-4 text-[#5B655B]" />
                     )}
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#1A1814] px-2.5 py-1 font-semibold text-white hover:bg-[#111111]">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#064E3B] px-2.5 py-1 font-semibold text-[#F8F7F0] hover:bg-[#04392B]">
                     {uploading ? (
                       <Loader2 className="size-3 animate-spin" />
                     ) : (
@@ -508,7 +508,7 @@ export function AdminComboManager({
                       }}
                     />
                   </label>
-                  <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#34302A] bg-[#252525] px-2.5 py-1 font-semibold text-[#F7F4ED] hover:bg-[#252525]">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#E3E6DC] bg-[#FFFFFF] px-2.5 py-1 font-semibold text-[#202820] hover:bg-[#FFFFFF]">
                     <Crop className="size-3" />
                     Crop 4:3
                     <input
@@ -553,12 +553,12 @@ export function AdminComboManager({
                       title="Drag & drop an image onto this item to update its photo"
                       className={`flex flex-wrap items-center justify-between gap-2.5 rounded-md border p-2.5 text-xs transition-colors ${
                         dragOverElId === el.id
-                          ? "border-dashed border-[#D4AF6A] bg-[#252525]"
-                          : "border-[#34302A] bg-[#252525]"
+                          ? "border-dashed border-[#064E3B] bg-[#FFFFFF]"
+                          : "border-[#E3E6DC] bg-[#FFFFFF]"
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="size-11 shrink-0 overflow-hidden rounded border border-[#34302A] bg-[#111111]">
+                        <div className="size-11 shrink-0 overflow-hidden rounded border border-[#E3E6DC] bg-[#F8F7F0]">
                           {el.imageUrl ? (
                             <img
                               src={resolveMediaUrl(el.imageUrl)}
@@ -566,16 +566,16 @@ export function AdminComboManager({
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <div className="flex h-full items-center justify-center text-[9px] text-[#A6A6A6]">
+                            <div className="flex h-full items-center justify-center text-[9px] text-[#5B655B]">
                               No img
                             </div>
                           )}
                         </div>
                         <div>
-                          <div className="font-semibold text-[#F7F4ED]">
+                          <div className="font-semibold text-[#202820]">
                             {idx + 1}. {el.name}
                           </div>
-                          <div className="text-[11px] text-[#A6A6A6]">
+                          <div className="text-[11px] text-[#5B655B]">
                             {formatINR(el.price)}
                             {el.description ? ` • ${el.description}` : ""}
                           </div>
@@ -583,7 +583,7 @@ export function AdminComboManager({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#34302A] px-2 py-1 text-[10px] font-semibold text-[#F7F4ED] hover:bg-[#252525]">
+                        <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#E3E6DC] px-2 py-1 text-[10px] font-semibold text-[#202820] hover:bg-[#FFFFFF]">
                           <Crop className="size-3" />
                           Photo
                           <input

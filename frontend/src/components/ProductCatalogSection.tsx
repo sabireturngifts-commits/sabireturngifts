@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import type { MainCategory, Product } from "@/types/catalog";
 import { ProductVisual } from "@/components/ProductVisual";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { cn, formatINR, getMemberPrice } from "@/lib/utils";
@@ -86,31 +85,42 @@ export function ProductCatalogSection({
   return (
     <section
       id="catalog"
-      className="border-b border-[#34302A] bg-[#111111] py-12 sm:py-14"
+      className="border-b border-[#E3E6DC] bg-[#FFFFFF] py-14 sm:py-20"
       aria-labelledby="catalog-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#064E3B]">
+              Full Catalogue
+            </p>
             <h2
               id="catalog-heading"
-              className="font-heading text-2xl font-bold text-[#F7F4ED] sm:text-3xl"
+              className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#202820] sm:text-3xl"
             >
               Featured Return Gifts &amp; Bestsellers
             </h2>
-            <p className="mt-1 text-xs text-[#A6A6A6] sm:text-sm">
-              Showing <strong className="text-[#F7F4ED]">{products.length}</strong> curated
-              products
-              {activeBudgetLabel && ` • Budget: ${activeBudgetLabel}`}
-              {searchQuery.trim() && ` • Matching "${searchQuery.trim()}"`}
+            <p className="mt-1 text-xs text-[#5B655B] sm:text-sm">
+              Showing{" "}
+              <strong className="font-semibold text-[#202820]">
+                {products.length}
+              </strong>{" "}
+              curated products
+              {activeBudgetLabel && ` · Budget: ${activeBudgetLabel}`}
+              {searchQuery.trim() && ` · Matching "${searchQuery.trim()}"`}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             {hasFilters && (
-              <Button variant="softPink" size="sm" onClick={onClearFilters}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-sm border-[#D6DCCF] text-[#202820]"
+                onClick={onClearFilters}
+              >
                 <FilterX className="size-3.5" />
-                Reset Filters
+                Reset
               </Button>
             )}
 
@@ -118,7 +128,7 @@ export function ProductCatalogSection({
               aria-label="Sort products"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value)}
-              className="h-9 rounded-md border border-[#34302A] bg-[#252525] px-3 text-xs font-medium text-[#F7F4ED] focus:outline-none"
+              className="h-9 rounded-sm border border-[#D6DCCF] bg-[#FFFFFF] px-3 text-xs font-medium text-[#202820] focus:border-[#064E3B] focus:outline-none"
             >
               <option value="featured">Popular &amp; Bestsellers</option>
               <option value="price-asc">Price: Low to High</option>
@@ -127,30 +137,33 @@ export function ProductCatalogSection({
             </select>
 
             {activeCategorySlug !== "all" && (
-              <Button
-                variant="link"
-                size="sm"
+              <button
+                type="button"
                 onClick={() => onOpenCategoryPage(activeCategorySlug)}
+                className="cursor-pointer border-b border-[#064E3B] pb-0.5 text-xs font-semibold text-[#064E3B] hover:opacity-75"
               >
-                Open Full Category Page &rarr;
-              </Button>
+                Full Category &rarr;
+              </button>
             )}
           </div>
         </div>
 
-        {/* Exact 13-Category Quick Filter Strip */}
-        <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-2">
+        {/* Clean Underline Category Filter Strip */}
+        <div className="mt-7 flex items-center gap-6 overflow-x-auto border-b border-[#E3E6DC]">
           <button
             type="button"
             onClick={() => onCategoryChange("all")}
             className={cn(
-              "shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+              "relative shrink-0 cursor-pointer pb-3 text-xs font-semibold transition-colors sm:text-sm",
               activeCategorySlug === "all"
-                ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
-                : "border-[#34302A] bg-[#252525] text-[#F7F4ED] hover:bg-[#252525]"
+                ? "text-[#064E3B]"
+                : "text-[#5B655B] hover:text-[#202820]"
             )}
           >
             All Categories
+            {activeCategorySlug === "all" && (
+              <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#064E3B]" />
+            )}
           </button>
           {categories.map((cat) => (
             <button
@@ -158,188 +171,205 @@ export function ProductCatalogSection({
               type="button"
               onClick={() => onCategoryChange(cat.slug)}
               className={cn(
-                "shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                "relative shrink-0 cursor-pointer pb-3 text-xs font-medium transition-colors sm:text-sm",
                 activeCategorySlug === cat.slug
-                  ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
-                  : "border-[#34302A] bg-[#252525] text-[#F7F4ED] hover:bg-[#252525]"
+                  ? "font-semibold text-[#064E3B]"
+                  : "text-[#5B655B] hover:text-[#202820]"
               )}
             >
               {cat.name}
+              {activeCategorySlug === cat.slug && (
+                <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#064E3B]" />
+              )}
             </button>
           ))}
         </div>
 
         {isLoading ? (
-          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-80 animate-pulse rounded-xl border border-[#34302A] bg-[#252525] p-4"
+                className="aspect-[4/5] animate-pulse rounded-sm border border-[#E3E6DC] bg-[#F8F7F0]"
               />
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-[#34302A] bg-[#252525] p-10 text-center">
-            <h3 className="font-heading text-xl font-bold text-[#F7F4ED]">
+          <div className="mt-10 border border-[#E3E6DC] bg-[#F8F7F0] p-12 text-center">
+            <h3 className="font-heading text-xl font-medium text-[#202820]">
               No matching products in this filter
             </h3>
-            <p className="mt-1.5 text-xs text-[#A6A6A6]">
-              Reset your filters or send your requirement directly on WhatsApp (+91 93634 38753).
+            <p className="mt-1.5 text-xs text-[#5B655B]">
+              Reset your filters or send your requirement directly on WhatsApp
+              (+91 93634 38753).
             </p>
-            <div className="mt-4 flex justify-center gap-3">
-              <Button variant="whatsapp" onClick={() => onOpenWhatsApp("Custom Return Gift")}>
+            <div className="mt-5 flex justify-center gap-3">
+              <Button
+                className="rounded-sm"
+                onClick={() => onOpenWhatsApp("Custom Return Gift")}
+              >
                 <MessageCircle className="size-4" />
                 Ask on WhatsApp
               </Button>
-              <Button variant="outline" onClick={onClearFilters}>
+              <Button
+                variant="outline"
+                className="rounded-sm"
+                onClick={onClearFilters}
+              >
                 Show All Gifts
               </Button>
             </div>
           </div>
         ) : (
           <>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {/* Spacious borderless catalog ledger grid */}
+            <div className="mt-9 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
               {paginatedProducts.map((product) => {
-                const memberPrice = getMemberPrice(product.price, memberDiscountPercent);
-              const isWishlisted = wishlistIds.includes(product.id);
-              const isAdded = addedId === product.id;
+                const memberPrice = getMemberPrice(
+                  product.price,
+                  memberDiscountPercent
+                );
+                const isWishlisted = wishlistIds.includes(product.id);
+                const isAdded = addedId === product.id;
 
-              return (
-                <article
-                  key={product.id}
-                  className="group flex flex-col justify-between rounded-xl border border-[#34302A] bg-[#252525] p-2.5 shadow-[0_1px_4px_rgba(70,17,51,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-3.5"
-                >
-                  <div>
-                    <div className="relative">
-                      <button
-                        type="button"
-                        onClick={() => onOpenProduct(product.slug)}
-                        className="block w-full cursor-pointer text-left focus:outline-none"
-                      >
-                        <ProductVisual
-                          visualType={product.visualType}
-                          imageUrl={product.imageUrl}
-                          secondaryImageUrl={product.secondaryImageUrl}
-                          images={product.images}
-                          alt={product.name}
-                        />
-                      </button>
-
-                      {product.badgeText && (
-                        <Badge
-                          variant="gold"
-                          className="absolute top-1.5 left-1.5 max-w-[calc(100%-2.75rem)] truncate px-1.5 py-0.5 text-[9px] sm:top-2.5 sm:left-2.5 sm:max-w-[calc(100%-3rem)] sm:px-2.5 sm:text-[11px]"
+                return (
+                  <article
+                    key={product.id}
+                    className="group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="relative overflow-hidden rounded-sm border border-[#E3E6DC] bg-[#F8F7F0]">
+                        <button
+                          type="button"
+                          onClick={() => onOpenProduct(product.slug)}
+                          className="block w-full cursor-pointer text-left focus:outline-none"
                         >
-                          {product.badgeText}
-                        </Badge>
-                      )}
+                          <ProductVisual
+                            visualType={product.visualType}
+                            imageUrl={product.imageUrl}
+                            secondaryImageUrl={product.secondaryImageUrl}
+                            images={product.images}
+                            alt={product.name}
+                            className="aspect-[4/3] rounded-none border-0 bg-[#F8F7F0]"
+                          />
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => onToggleWishlist(product.id)}
-                        aria-label={`Shortlist ${product.name}`}
-                        className="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#34302A] bg-[#181818]/95 text-[#F7F4ED] shadow-xs transition-colors hover:bg-[#252525] sm:top-2.5 sm:right-2.5 sm:size-8"
-                      >
-                        <Heart
-                          className={cn(
-                            "size-3.5 sm:size-4",
-                            isWishlisted && "fill-[#5B1842] text-[#D4AF6A]"
-                          )}
-                        />
-                      </button>
-                    </div>
-
-                    <h3 className="mt-2.5 line-clamp-2 font-heading text-xs font-bold leading-snug text-[#F7F4ED] sm:mt-3 sm:text-base">
-                      <button
-                        type="button"
-                        onClick={() => onOpenProduct(product.slug)}
-                        className="cursor-pointer text-left hover:underline"
-                      >
-                        {product.name}
-                      </button>
-                    </h3>
-                  </div>
-
-                  <div className="mt-2.5 space-y-2 pt-1.5 sm:mt-3 sm:space-y-2.5 sm:pt-2">
-                    <div className="flex flex-wrap items-center justify-between gap-1">
-                      <div className="flex items-baseline gap-1">
-                        {product.compareAtPrice && (
-                          <span className="text-[10px] text-[#A6A6A6] line-through sm:text-[11px]">
-                            {formatINR(product.compareAtPrice)}
+                        {product.badgeText && (
+                          <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-3rem)] truncate bg-[#FFFFFF]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#064E3B]">
+                            {product.badgeText}
                           </span>
                         )}
-                        <span className="text-xs font-bold text-[#F7F4ED] sm:text-sm">
-                          {formatINR(product.price)}
-                        </span>
-                        <span className="text-[10px] text-[#A6A6A6] sm:text-[11px]">/pc</span>
+
+                        <button
+                          type="button"
+                          onClick={() => onToggleWishlist(product.id)}
+                          aria-label={`Shortlist ${product.name}`}
+                          className="absolute top-2.5 right-2.5 flex size-7.5 cursor-pointer items-center justify-center rounded-full border border-[#E3E6DC] bg-[#FFFFFF]/95 text-[#202820] transition-colors hover:border-[#064E3B] sm:size-8"
+                        >
+                          <Heart
+                            className={cn(
+                              "size-3.5",
+                              isWishlisted && "fill-[#064E3B] text-[#064E3B]"
+                            )}
+                          />
+                        </button>
                       </div>
 
-                      <span className="rounded bg-[#D4AF6A]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#E6C98E] sm:px-2 sm:text-[11px]">
-                        Member {formatINR(memberPrice)}
-                      </span>
+                      <h3 className="mt-3 line-clamp-2 font-heading text-sm font-medium leading-snug text-[#202820] sm:text-base">
+                        <button
+                          type="button"
+                          onClick={() => onOpenProduct(product.slug)}
+                          className="cursor-pointer text-left transition-colors hover:text-[#064E3B]"
+                        >
+                          {product.name}
+                        </button>
+                      </h3>
                     </div>
 
-                    <div className="flex items-center gap-1 sm:gap-1.5">
-                      <Button
-                        size="sm"
-                        className="h-8 flex-1 px-2 text-[11px] sm:h-8.5 sm:px-3.5 sm:text-xs"
-                        onClick={() => void handleQuickAdd(product)}
-                      >
-                        {isAdded ? (
-                          <>
-                            <Check className="size-3 sm:size-3.5" />
-                            Added
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingCart className="size-3 sm:size-3.5" />
-                            <span>Add</span>
-                            <span className="hidden sm:inline">to cart</span>
-                          </>
-                        )}
-                      </Button>
+                    <div className="mt-3 border-t border-[#E3E6DC] pt-2.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-1">
+                        <div className="flex items-baseline gap-1.5">
+                          {product.compareAtPrice && (
+                            <span className="text-[11px] text-[#5B655B] line-through">
+                              {formatINR(product.compareAtPrice)}
+                            </span>
+                          )}
+                          <span className="font-heading text-sm font-medium text-[#202820] sm:text-base">
+                            {formatINR(product.price)}
+                          </span>
+                          <span className="text-[10px] text-[#5B655B]">
+                            /pc
+                          </span>
+                        </div>
 
-                      <Button
-                        size="icon-sm"
-                        variant="whatsapp"
-                        className="size-8 shrink-0"
-                        aria-label={`Ask on WhatsApp about ${product.name}`}
-                        onClick={() => onOpenWhatsApp(product.name)}
-                      >
-                        <MessageCircle className="size-3.5" />
-                      </Button>
+                        <span className="text-[10px] font-semibold text-[#064E3B]">
+                          Member {formatINR(memberPrice)}
+                        </span>
+                      </div>
 
-                      <Button
-                        size="icon-sm"
-                        variant="outline"
-                        className="hidden size-8 shrink-0 sm:inline-flex"
-                        aria-label={`Share ${product.name}`}
-                        onClick={() => {
-                          if (navigator.clipboard) {
-                            void navigator.clipboard.writeText(
-                              `${product.name} — ${formatINR(product.price)} at Sabi Return Gifts`
-                            );
-                          }
-                        }}
-                      >
-                        <Share2 className="size-3.5" />
-                      </Button>
+                      <div className="mt-2.5 flex items-center gap-1.5">
+                        <Button
+                          size="sm"
+                          className="h-8 flex-1 rounded-sm px-2 text-[11px] sm:text-xs"
+                          onClick={() => void handleQuickAdd(product)}
+                        >
+                          {isAdded ? (
+                            <>
+                              <Check className="size-3.5" />
+                              Added
+                            </>
+                          ) : (
+                            <>
+                              <ShoppingCart className="size-3.5" />
+                              <span>Add</span>
+                              <span className="hidden sm:inline">to cart</span>
+                            </>
+                          )}
+                        </Button>
+
+                        <button
+                          type="button"
+                          aria-label={`Ask on WhatsApp about ${product.name}`}
+                          onClick={() => onOpenWhatsApp(product.name)}
+                          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] text-[#064E3B] transition-colors hover:bg-[#EFF3EA]"
+                        >
+                          <MessageCircle className="size-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          aria-label={`Share ${product.name}`}
+                          onClick={() => {
+                            if (navigator.clipboard) {
+                              void navigator.clipboard.writeText(
+                                `${product.name} — ${formatINR(product.price)} at Sabi Return Gifts`
+                              );
+                            }
+                          }}
+                          className="hidden size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] text-[#5B655B] transition-colors hover:border-[#064E3B] hover:text-[#064E3B] sm:inline-flex"
+                        >
+                          <Share2 className="size-3.5" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })}
             </div>
-            <PaginationBar
-              page={safePage}
-              pageSize={CATALOG_PAGE_SIZE}
-              totalItems={products.length}
-              onPageChange={(nextPage) => {
-                setPage(nextPage);
-                document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              itemLabel="products"
-            />
+            <div className="mt-10">
+              <PaginationBar
+                page={safePage}
+                pageSize={CATALOG_PAGE_SIZE}
+                totalItems={products.length}
+                onPageChange={(nextPage) => {
+                  setPage(nextPage);
+                  document
+                    .getElementById("catalog")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
+                itemLabel="products"
+              />
+            </div>
           </>
         )}
       </div>

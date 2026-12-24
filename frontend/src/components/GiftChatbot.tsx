@@ -6,7 +6,6 @@ import {
   Gift,
   MessageCircle,
   RotateCcw,
-  Sparkles,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -49,7 +48,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     root: {
       id: "root",
       message:
-        "Welcome to Sabi Return Gifts! I'm your personal Gift Concierge. How can I help you plan your celebration today?",
+        "Welcome to Sabi Return Gifts. I'm your Gift Concierge — how can I help you plan your celebration today?",
       options: [
         { label: "Find Gifts by Occasion", nextNodeId: "occasion" },
         { label: "Choco Photocover Pricing", nextNodeId: "photocover" },
@@ -72,7 +71,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     occ_wedding: {
       id: "occ_wedding",
       message:
-        "For Weddings & Muhurthams, couples love our Customised Photocover Chocolates, Silk Potli Bags, Brass Tamboolam Sets, and Engraved Keepsakes. We include free name & date design proofs!",
+        "For Weddings & Muhurthams, couples love our Customised Photocover Chocolates, Silk Potli Bags, Brass Tamboolam Sets, and Engraved Keepsakes. We include free name & date design proofs.",
       options: [
         { label: "Browse Gift Categories", action: { type: "category", slug: "all" } },
         { label: "Request Wedding Bulk Quote", action: { type: "quote", occasion: "Wedding Return Gifts" } },
@@ -86,7 +85,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     occ_baby: {
       id: "occ_baby",
       message:
-        "For Seemantham & Baby Showers, our top picks are Baby Photo Cover Chocolates, Velvet Potlis, Brass Kumkum Holders, and Personalised Magnets with custom baby/family prints.",
+        "For Seemantham & Baby Showers, our top picks are Baby Photo Cover Chocolates, Velvet Potlis, Brass Kumkum Holders, and Personalised Magnets with custom prints.",
       options: [
         { label: "Browse Gift Categories", action: { type: "category", slug: "all" } },
         { label: "Request Seemantham Quote", action: { type: "quote", occasion: "Seemantham / Baby Shower" } },
@@ -99,7 +98,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     occ_birthday: {
       id: "occ_birthday",
       message:
-        "For 1st Birthdays & Kids Events, parents love Photo Cover Dairy Milk / KitKat Bars, 7-in-1 Stationery Kits, and Custom Kids Combo Boxes — bright, fun, and kid-safe!",
+        "For 1st Birthdays & Kids Events, parents love Photo Cover Dairy Milk / KitKat Bars, 7-in-1 Stationery Kits, and Custom Kids Combo Boxes.",
       options: [
         { label: "Explore Photocover & Gifts", action: { type: "category", slug: "all" } },
         { label: "Build Kids Combo Box", action: { type: "combo" } },
@@ -112,7 +111,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     occ_housewarming: {
       id: "occ_housewarming",
       message:
-        "For Housewarmings & Festivals, our stainless steel utility sets, brass diyas, pooja favours, and custom thank-you photo chocolates are perennial guest favourites.",
+        "For Housewarmings & Festivals, our stainless steel utility sets, brass diyas, pooja favours, and custom thank-you photo chocolates are perennial favourites.",
       options: [
         { label: "Browse All Collections", action: { type: "category", slug: "all" } },
         { label: "Get Bulk Quote", action: { type: "quote", occasion: "Housewarming / Pooja" } },
@@ -138,7 +137,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     photocover: {
       id: "photocover",
       message:
-        "Our signature Choco Photocover bars wrap genuine chocolates with high-resolution personalised photo sleeves (name, event date & theme). Which bar style interests you?",
+        "Our signature Choco Photocover bars wrap genuine chocolates with high-resolution personalised photo sleeves. Which bar style interests you?",
       options: [
         { label: "Dairy Milk (₹10 to ₹200 bars)", nextNodeId: "pc_details" },
         { label: "KitKat, 5 Star & Milkybar", nextNodeId: "pc_details" },
@@ -149,7 +148,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     pc_details: {
       id: "pc_details",
       message:
-        "Every Photocover order includes custom design artwork sent to your WhatsApp for approval BEFORE printing. Orders start at low minimums with express pan-India packaging!",
+        "Every Photocover order includes a digital artwork proof sent to your WhatsApp for approval before printing, with pan-India protective packaging.",
       options: [
         { label: "View Photocover Collection", action: { type: "category", slug: "all" } },
         {
@@ -183,7 +182,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     info_delivery: {
       id: "info_delivery",
       message:
-        "We dispatch across India within 2–4 business days after design approval, packed carefully in protective boxes so gifts arrive event-ready.",
+        "We dispatch across India within 2–4 business days after design approval, carefully packed so every gift arrives event-ready.",
       options: [
         { label: "Confirm Delivery for My Date", action: { type: "quote", occasion: "Delivery Date Check" } },
         {
@@ -195,7 +194,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     info_moq: {
       id: "info_moq",
       message:
-        "Most customised return gifts start from 10–25 pieces (and larger ₹100/₹200 chocolate bars from even fewer pcs!). Ordering 50+ or 200+ unlocks wholesale slab rates.",
+        "Most customised return gifts start from 10–25 pieces (and larger chocolate bars from fewer pcs). Ordering 50+ or 200+ unlocks wholesale slab rates.",
       options: [
         { label: "Get Wholesale Slab Quote", action: { type: "quote", occasion: "Wholesale Bulk Order" } },
         {
@@ -207,7 +206,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     info_photo: {
       id: "info_photo",
       message:
-        "1) Pick your gift or chocolate bar\n2) Share photo, name & date on WhatsApp\n3) Review & approve your digital proof\n4) We print, pack & dispatch across India!",
+        "1. Pick your gift or chocolate bar\n2. Share photo, name & date on WhatsApp\n3. Approve your digital proof\n4. We print, pack & dispatch across India.",
       options: [
         {
           label: "Start Custom Design on WhatsApp",
@@ -218,7 +217,7 @@ function buildDecisionTree(memberDiscountPercent: number): Record<string, TreeNo
     },
     info_member: {
       id: "info_member",
-      message: `Sign in with Google or Email to automatically save ${memberDiscountPercent}% on every order, sync your cart across devices, and track quotes & orders under your account.`,
+      message: `Sign in with Google or Email to automatically save ${memberDiscountPercent}% on every order, sync your cart across devices, and track quotes under your account.`,
       options: [
         { label: "Browse All Gifts", action: { type: "category", slug: "all" } },
         { label: "Chat on WhatsApp", action: { type: "whatsapp", context: "Member Offer Inquiry" } },
@@ -269,7 +268,7 @@ export function GiftChatbot({
         },
       ]);
       setTyping(false);
-    }, 320);
+    }, 280);
   };
 
   const handleSelectOption = (option: TreeOption) => {
@@ -334,32 +333,29 @@ export function GiftChatbot({
 
   return (
     <>
-      {/* Chat Panel */}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed right-4 bottom-24 z-50 flex h-[500px] max-h-[72vh] w-[356px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#D4AF6A]/45 bg-[#181818] text-[#F7F4ED] shadow-[0_24px_70px_rgba(0,0,0,0.75)] sm:right-5"
+            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="fixed right-4 bottom-22 z-50 flex h-[490px] max-h-[72vh] w-[352px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-md border border-[#D6DCCF] bg-[#FFFFFF] text-[#202820] shadow-xl sm:right-5"
             role="dialog"
             aria-label="Sabi Return Gifts Concierge Chatbot"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#D4AF6A]/25 bg-gradient-to-r from-[#1E1B16] to-[#252525] px-4 py-3">
+            <div className="flex items-center justify-between bg-[#064E3B] px-4 py-3 text-[#F8F7F0]">
               <div className="flex items-center gap-2.5">
-                <div className="relative flex size-9 items-center justify-center rounded-full border border-[#D4AF6A] bg-[#111111] text-[#D4AF6A]">
+                <div className="flex size-8 items-center justify-center rounded-full bg-[#B6C9A8]/20 text-[#F8F7F0]">
                   <Gift className="size-4" />
-                  <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-[#1E1B16] bg-[#22C55E]" />
                 </div>
                 <div>
-                  <div className="font-heading text-sm font-bold text-[#F7F4ED]">
+                  <div className="font-heading text-sm font-medium leading-tight">
                     Gift Concierge
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] text-[#D4AF6A]">
-                    <Sparkles className="size-2.5" />
-                    Guided Decision Assistant
+                  <div className="text-[10px] text-[#B6C9A8]">
+                    Guided Return Gift Assistant
                   </div>
                 </div>
               </div>
@@ -370,7 +366,7 @@ export function GiftChatbot({
                   onClick={handleRestart}
                   title="Start Over"
                   aria-label="Restart chat"
-                  className="cursor-pointer rounded-md p-1.5 text-[#A6A6A6] transition-colors hover:bg-[#33302A] hover:text-[#D4AF6A]"
+                  className="cursor-pointer rounded p-1.5 text-[#B6C9A8] transition-colors hover:bg-[#04392B] hover:text-[#FFFFFF]"
                 >
                   <RotateCcw className="size-3.5" />
                 </button>
@@ -378,7 +374,7 @@ export function GiftChatbot({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close Gift Concierge"
-                  className="cursor-pointer rounded-md p-1.5 text-[#A6A6A6] transition-colors hover:bg-[#33302A] hover:text-[#F7F4ED]"
+                  className="cursor-pointer rounded p-1.5 text-[#B6C9A8] transition-colors hover:bg-[#04392B] hover:text-[#FFFFFF]"
                 >
                   <X className="size-4" />
                 </button>
@@ -386,7 +382,7 @@ export function GiftChatbot({
             </div>
 
             {/* Messages Thread */}
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3.5">
+            <div className="flex-1 space-y-3 overflow-y-auto bg-[#F8F7F0] px-4 py-4">
               {entries.map((entry, idx) => {
                 const isLatestBot =
                   entry.sender === "bot" && idx === entries.length - 1 && !typing;
@@ -399,13 +395,13 @@ export function GiftChatbot({
                     )}
                   >
                     <motion.div
-                      initial={{ opacity: 0, y: 6 }}
+                      initial={{ opacity: 0, y: 5 }}
                       animate={{ opacity: 1, y: 0 }}
                       className={cn(
-                        "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line",
+                        "max-w-[88%] rounded-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line",
                         entry.sender === "user"
-                          ? "rounded-br-sm bg-[#D4AF6A] font-semibold text-[#111111]"
-                          : "rounded-bl-sm border border-[#34302A] bg-[#252525] text-[#F7F4ED]"
+                          ? "bg-[#064E3B] font-medium text-[#F8F7F0]"
+                          : "border border-[#E3E6DC] bg-[#FFFFFF] text-[#202820]"
                       )}
                     >
                       {entry.text}
@@ -413,9 +409,9 @@ export function GiftChatbot({
 
                     {isLatestBot && entry.options && (
                       <motion.div
-                        initial={{ opacity: 0, y: 6 }}
+                        initial={{ opacity: 0, y: 5 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.08 }}
+                        transition={{ delay: 0.06 }}
                         className="mt-2.5 flex w-full flex-col gap-1.5"
                       >
                         {entry.options.map((opt) => (
@@ -423,10 +419,10 @@ export function GiftChatbot({
                             key={opt.label}
                             type="button"
                             onClick={() => handleSelectOption(opt)}
-                            className="group flex w-full cursor-pointer items-center justify-between rounded-lg border border-[#D4AF6A]/30 bg-[#1F1E1B] px-3 py-2 text-left text-xs font-medium text-[#F7F4ED] transition-all hover:border-[#D4AF6A] hover:bg-[#2A261E] hover:text-[#E6C98E]"
+                            className="group flex w-full cursor-pointer items-center justify-between rounded-sm border border-[#D6DCCF] bg-[#FFFFFF] px-3 py-2 text-left text-xs font-medium text-[#202820] transition-colors hover:border-[#064E3B] hover:bg-[#EFF3EA] hover:text-[#064E3B]"
                           >
                             <span>{opt.label}</span>
-                            <ArrowRight className="size-3.5 shrink-0 text-[#D4AF6A] transition-transform group-hover:translate-x-0.5" />
+                            <ArrowRight className="size-3.5 shrink-0 text-[#064E3B] transition-transform group-hover:translate-x-0.5" />
                           </button>
                         ))}
                       </motion.div>
@@ -437,10 +433,10 @@ export function GiftChatbot({
 
               {typing && (
                 <div className="flex items-start">
-                  <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-sm border border-[#34302A] bg-[#252525] px-3.5 py-2.5">
-                    <span className="size-1.5 animate-bounce rounded-full bg-[#D4AF6A]" />
-                    <span className="size-1.5 animate-bounce rounded-full bg-[#D4AF6A] [animation-delay:120ms]" />
-                    <span className="size-1.5 animate-bounce rounded-full bg-[#D4AF6A] [animation-delay:240ms]" />
+                  <div className="inline-flex items-center gap-1 rounded-sm border border-[#E3E6DC] bg-[#FFFFFF] px-3.5 py-2.5">
+                    <span className="size-1.5 animate-bounce rounded-full bg-[#064E3B]" />
+                    <span className="size-1.5 animate-bounce rounded-full bg-[#064E3B] [animation-delay:120ms]" />
+                    <span className="size-1.5 animate-bounce rounded-full bg-[#064E3B] [animation-delay:240ms]" />
                   </div>
                 </div>
               )}
@@ -449,12 +445,12 @@ export function GiftChatbot({
             </div>
 
             {/* Footer Controls */}
-            <div className="flex items-center justify-between border-t border-[#34302A] bg-[#141414] px-3.5 py-2.5">
+            <div className="flex items-center justify-between border-t border-[#E3E6DC] bg-[#FFFFFF] px-3.5 py-2.5">
               <button
                 type="button"
                 disabled={historyStack.length <= 1}
                 onClick={handleBack}
-                className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold text-[#A6A6A6] transition-colors hover:bg-[#252525] hover:text-[#F7F4ED] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#5B655B] transition-colors hover:bg-[#EFF3EA] hover:text-[#064E3B] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ArrowLeft className="size-3" />
                 Back
@@ -466,30 +462,27 @@ export function GiftChatbot({
                   setOpen(false);
                   onOpenWhatsApp("Gift Concierge Direct Inquiry");
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1FA855] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#178E46]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-[#064E3B] px-3 py-1.5 text-[11px] font-medium text-[#F8F7F0] transition-colors hover:bg-[#04392B]"
               >
                 <MessageCircle className="size-3" />
-                Human WhatsApp
+                WhatsApp Support
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Floating Launcher Button */}
+      {/* Clean Launcher Button */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Open Gift Concierge Chatbot"
         className={cn(
-          "group relative flex size-12 cursor-pointer items-center justify-center rounded-full border-2 border-[#D4AF6A] bg-[#1B1B1B] text-[#D4AF6A] shadow-[0_8px_28px_rgba(212,175,106,0.28)] transition-all hover:scale-105 hover:bg-[#D4AF6A] hover:text-[#111111]",
-          open && "bg-[#D4AF6A] text-[#111111]"
+          "flex size-12 cursor-pointer items-center justify-center rounded-full border border-[#064E3B] bg-[#FFFFFF] text-[#064E3B] shadow-md transition-all hover:bg-[#064E3B] hover:text-[#F8F7F0]",
+          open && "bg-[#064E3B] text-[#F8F7F0]"
         )}
       >
-        {!open && (
-          <span className="pointer-events-none absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-[#111111] bg-[#22C55E]" />
-        )}
-        {open ? <X className="size-5" /> : <Sparkles className="size-5" />}
+        {open ? <X className="size-5" /> : <Gift className="size-5" />}
       </button>
     </>
   );

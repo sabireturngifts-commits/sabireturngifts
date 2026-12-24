@@ -4,25 +4,25 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F7F0] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-[#D4AF6A] text-[#111111] shadow-sm hover:bg-[#E5C689] active:scale-[0.985]",
+          "bg-[#064E3B] text-[#F8F7F0] hover:bg-[#04392B]",
         outline:
-          "border border-[#D4AF6A]/35 bg-[#1B1B1B] text-[#F7F4ED] shadow-xs hover:border-[#D4AF6A] hover:bg-[#252525] hover:text-[#D4AF6A]",
+          "border border-[#C9D2C0] bg-transparent text-[#202820] hover:border-[#064E3B] hover:bg-[#EFF3EA] hover:text-[#064E3B]",
         secondary:
-          "border border-[#34302A] bg-[#252525] text-[#F7F4ED] hover:border-[#D4AF6A]/45 hover:bg-[#2F2A22]",
+          "bg-[#EFF3EA] text-[#064E3B] hover:bg-[#E1E9D9]",
         softPink:
-          "border border-[#D4AF6A]/30 bg-[#D4AF6A]/12 text-[#E6C98E] hover:bg-[#D4AF6A]/22",
+          "border border-[#B6C9A8] bg-[#EFF3EA] text-[#064E3B] hover:bg-[#E1E9D9]",
         gold:
-          "bg-gradient-to-r from-[#C8A158] via-[#E6C98E] to-[#D4AF6A] text-[#111111] font-bold shadow-sm hover:brightness-105 active:scale-[0.985]",
+          "bg-[#064E3B] text-[#F8F7F0] font-semibold hover:bg-[#04392B]",
         whatsapp:
-          "bg-[#1FA855] text-white font-semibold shadow-xs hover:bg-[#178E46] active:scale-[0.985]",
+          "bg-[#1A8744] text-white font-medium hover:bg-[#146C36]",
         ghost:
-          "text-[#F7F4ED] hover:bg-[#252525] hover:text-[#D4AF6A]",
-        link: "text-[#D4AF6A] underline-offset-4 hover:underline",
+          "text-[#202820] hover:bg-[#EFF3EA] hover:text-[#064E3B]",
+        link: "text-[#064E3B] underline underline-offset-4 hover:text-[#04392B]",
       },
       size: {
         default: "h-10 px-5 py-2",

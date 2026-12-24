@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Banner, Product } from "@/types/catalog";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
-import { cn, formatINR, getMemberPrice, resolveMediaUrl } from "@/lib/utils";
+import { cn, formatINR, resolveMediaUrl } from "@/lib/utils";
 
 interface HeroBannerCarouselProps {
   banners: Banner[];
@@ -28,26 +28,20 @@ export function HeroBannerCarousel({
     if (activeSlides.length <= 1 || paused) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % activeSlides.length);
-    }, 2800);
+    }, 4200);
     return () => clearInterval(timer);
   }, [activeSlides.length, paused]);
 
   const safeIndex = activeSlides.length > 0 ? currentIndex % activeSlides.length : 0;
-
-  const goPrev = () => {
-    if (activeSlides.length <= 1) return;
+  const goPrev = () =>
     setCurrentIndex((prev) => (prev - 1 + activeSlides.length) % activeSlides.length);
-  };
-
-  const goNext = () => {
-    if (activeSlides.length <= 1) return;
+  const goNext = () =>
     setCurrentIndex((prev) => (prev + 1) % activeSlides.length);
-  };
 
   return (
     <section
       id="top"
-      className="w-full border-b border-[#34302A] bg-[#111111]"
+      className="w-full border-b border-[#E3E6DC] bg-[#F8F7F0]"
       aria-label="Featured return gift banners"
     >
       <div
@@ -55,13 +49,12 @@ export function HeroBannerCarousel({
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        {activeSlides.length > 0 && (
+        {activeSlides.length > 0 ? (
           <div
-            className="flex w-full items-start transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="flex w-full items-stretch transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ transform: `translateX(-${safeIndex * 100}%)` }}
           >
-            {activeSlides.map((banner, idx) => {
-              const isCurrent = idx === safeIndex;
+            {activeSlides.map((banner) => {
               const hasAnyImage = Boolean(
                 banner.desktopImageUrl || banner.tabletImageUrl || banner.mobileImageUrl
               );
@@ -71,16 +64,9 @@ export function HeroBannerCarousel({
                 banner.title.toLowerCase().includes("5%");
 
               return (
-                <div
-                  key={banner.id}
-                  className={cn(
-                    "w-full shrink-0",
-                    !isCurrent && "overflow-hidden"
-                  )}
-                >
+                <div key={banner.id} className="w-full shrink-0">
                   {hasAnyImage ? (
-                    <div className="relative w-full overflow-hidden bg-[#14120F]">
-                      {/* Responsive Uploaded Background Images matching exact crop aspect ratios */}
+                    <div className="relative w-full overflow-hidden bg-[#EFF3EA]">
                       <img
                         src={resolveMediaUrl(
                           banner.desktopImageUrl ||
@@ -110,53 +96,37 @@ export function HeroBannerCarousel({
                       />
 
                       {showText ? (
-                        /* Clean Scrim + Visible Headline, Subtitle, Badge & CTA Over Image */
-                        <div className="absolute inset-0 flex items-center bg-gradient-to-r from-[#0B0B0B]/88 via-[#1A1610]/68 to-[#0B0B0B]/25 px-10 py-6 sm:px-14 lg:px-16">
-                          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 md:grid-cols-12">
-                            <div className="md:col-span-9">
+                        <div className="absolute inset-0 flex items-center bg-[#064E3B]/55 px-8 py-6 sm:px-14 lg:px-16">
+                          <div className="mx-auto w-full max-w-7xl">
+                            <div className="max-w-xl">
                               {banner.badgeText && (
-                                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#D4AF6A] px-3 py-0.5 text-[10px] font-bold tracking-wider text-[#111111] uppercase sm:text-xs">
-                                  <Sparkles className="size-3" aria-hidden="true" />
-                                  <span>{banner.badgeText}</span>
-                                </div>
+                                <p className="text-[11px] font-semibold tracking-[0.18em] text-[#B6C9A8] uppercase">
+                                  {banner.badgeText}
+                                </p>
                               )}
-                              <h1 className="mt-2 font-heading text-xl font-bold leading-tight text-[#F7F4ED] drop-shadow-sm sm:text-3xl lg:text-[42px]">
+                              <h1 className="mt-2 font-heading text-2xl font-semibold leading-[1.15] text-[#F8F7F0] sm:text-4xl lg:text-[46px]">
                                 {banner.title}
                               </h1>
                               {banner.subtitle && (
-                                <p className="mt-1.5 line-clamp-2 max-w-2xl text-xs leading-relaxed text-[#E3DFD6] sm:line-clamp-none sm:text-sm">
+                                <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#F8F7F0]/90 sm:line-clamp-none sm:text-sm">
                                   {banner.subtitle}
                                 </p>
                               )}
-                              <div className="mt-4 flex flex-wrap items-center gap-3">
+                              <div className="mt-5 flex flex-wrap items-center gap-4">
                                 <Button
-                                  variant="gold"
                                   size="sm"
-                                  className="shadow-md sm:h-10 sm:px-6"
+                                  className="bg-[#F8F7F0] text-[#064E3B] hover:bg-white sm:h-10 sm:px-6"
                                   onClick={() =>
                                     isMemberSlide
                                       ? onOpenSignIn()
                                       : onNavigateTarget(banner.navigationTarget)
                                   }
                                 >
-                                  {banner.ctaLabel || "Explore Offer"}
+                                  {banner.ctaLabel || "Explore Collection"}
                                   <ArrowRight className="size-4" />
                                 </Button>
                               </div>
                             </div>
-
-                            {isMemberSlide && (
-                              <div className="hidden justify-center md:col-span-3 md:flex">
-                                <div className="flex size-28 flex-col items-center justify-center rounded-full border-4 border-[#E6C98E]/60 bg-gradient-to-br from-[#E6C98E] to-[#B9924A] text-[#111111] shadow-xl lg:size-32">
-                                  <span className="font-heading text-3xl font-extrabold leading-none lg:text-4xl">
-                                    {memberDiscountPercent}%
-                                  </span>
-                                  <span className="mt-1 text-[10px] font-bold tracking-widest uppercase">
-                                    Member Off
-                                  </span>
-                                </div>
-                              </div>
-                            )}
                           </div>
                         </div>
                       ) : (
@@ -167,7 +137,7 @@ export function HeroBannerCarousel({
                           aria-label={banner.title}
                         >
                           {banner.ctaLabel && (
-                            <span className="absolute right-4 bottom-8 inline-flex items-center gap-1.5 rounded-md bg-[#1A1814]/95 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md">
+                            <span className="absolute right-6 bottom-6 inline-flex items-center gap-1.5 rounded-sm bg-[#064E3B] px-4 py-2 text-xs font-medium text-[#F8F7F0] shadow-sm">
                               {banner.ctaLabel}
                               <ArrowRight className="size-3.5" />
                             </span>
@@ -175,122 +145,87 @@ export function HeroBannerCarousel({
                         </button>
                       )}
                     </div>
-                  ) : isMemberSlide ? (
-                    <div className="relative w-full border-y border-[#D4AF6A]/20 bg-gradient-to-r from-[#141310] via-[#221D15] to-[#12110E] py-8 text-[#F7F4ED] sm:py-11">
-                      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 px-5 sm:px-10 md:grid-cols-12">
-                        <div className="text-center md:col-span-9 md:text-left">
-                          <div className="text-[11px] font-semibold tracking-[0.18em] text-[#D4AF6A] uppercase">
-                            {banner.badgeText || "FOR SIGNED-IN CUSTOMERS"}
-                          </div>
-                          <h1 className="mt-2 font-heading text-2xl font-bold text-[#F7F4ED] sm:text-4xl">
-                            {banner.title}
-                          </h1>
-                          <div className="mt-2.5 inline-flex items-center gap-2 rounded-full bg-[#D4AF6A] px-3 py-1 text-[11px] font-bold text-[#111111] sm:text-xs">
-                            <Sparkles className="size-3.5" aria-hidden="true" />
-                            <span>
-                              Extra {memberDiscountPercent}% Member Savings on Every Order
-                            </span>
-                          </div>
-                          <div className="mt-4 hidden flex-wrap items-center gap-4 text-xs text-[#DDD8CE] sm:flex">
-                            <span className="inline-flex items-center gap-1.5">
-                              <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#D4AF6A] text-[11px] font-bold text-[#111111]">
-                                1
-                              </span>
-                              Sign in with your account
-                            </span>
-                            <span className="inline-flex items-center gap-1.5">
-                              <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#D4AF6A] text-[11px] font-bold text-[#111111]">
-                                2
-                              </span>
-                              Add return gifts to cart
-                            </span>
-                            <span className="inline-flex items-center gap-1.5">
-                              <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#D4AF6A] text-[11px] font-bold text-[#111111]">
-                                3
-                              </span>
-                              {memberDiscountPercent}% off automatically in cart
-                            </span>
-                          </div>
-                          <div className="mt-5 flex justify-center md:justify-start">
-                            <Button
-                              variant="gold"
-                              size="sm"
-                              onClick={onOpenSignIn}
-                              className="sm:h-10 sm:px-6"
-                            >
-                              {banner.ctaLabel || `Sign in & Save ${memberDiscountPercent}%`}
-                              <ArrowRight className="size-4" />
-                            </Button>
-                          </div>
+                  ) : (
+                    /* Authentic Asymmetric Editorial Split Hero (No Generic Banner Template) */
+                    <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
+                      <div className="lg:col-span-7">
+                        <p className="text-[11px] font-semibold tracking-[0.2em] text-[#064E3B] uppercase">
+                          {banner.badgeText || "Est. June 2024 • Pan-India Delivery"}
+                        </p>
+                        <h1 className="mt-3 font-heading text-3xl font-semibold leading-[1.1] text-[#202820] sm:text-5xl lg:text-[54px]">
+                          {banner.title}
+                        </h1>
+                        <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#5B655B] sm:text-base">
+                          {banner.subtitle ||
+                            "Thoughtfully customised photocover chocolates, traditional tamboolam favours, and curated celebration boxes crafted to order."}
+                        </p>
+
+                        <div className="mt-7 flex flex-wrap items-center gap-5">
+                          <Button
+                            size="lg"
+                            onClick={() =>
+                              isMemberSlide
+                                ? onOpenSignIn()
+                                : onNavigateTarget(banner.navigationTarget)
+                            }
+                          >
+                            {banner.ctaLabel ||
+                              (isMemberSlide
+                                ? `Sign In & Save ${memberDiscountPercent}%`
+                                : "Explore Collection")}
+                            <ArrowRight className="size-4" />
+                          </Button>
+
+                          <button
+                            type="button"
+                            onClick={() => onNavigateTarget("#choco-photocover")}
+                            className="cursor-pointer border-b border-[#064E3B] pb-0.5 text-sm font-medium text-[#064E3B] transition-colors hover:text-[#04392B]"
+                          >
+                            View Photocover Chocolates
+                          </button>
                         </div>
 
-                        <div className="hidden justify-center md:col-span-3 md:flex">
-                          <div className="flex size-32 flex-col items-center justify-center rounded-full border-4 border-[#E6C98E]/50 bg-gradient-to-br from-[#E6C98E] to-[#B9924A] text-[#111111] shadow-xl">
-                            <span className="font-heading text-4xl font-extrabold leading-none">
-                              {memberDiscountPercent}%
-                            </span>
-                            <span className="mt-1 text-[10px] font-bold tracking-widest uppercase">
-                              Member Off
-                            </span>
+                        {/* Quiet Ruled Trust Metrics */}
+                        <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-[#D6DCCF] pt-5">
+                          <div>
+                            <div className="font-heading text-xl font-semibold text-[#064E3B] sm:text-2xl">
+                              10,000+
+                            </div>
+                            <div className="text-[11px] text-[#5B655B]">Happy Customers</div>
+                          </div>
+                          <div>
+                            <div className="font-heading text-xl font-semibold text-[#064E3B] sm:text-2xl">
+                              2–4 Days
+                            </div>
+                            <div className="text-[11px] text-[#5B655B]">Pan-India Dispatch</div>
+                          </div>
+                          <div>
+                            <div className="font-heading text-xl font-semibold text-[#064E3B] sm:text-2xl">
+                              {memberDiscountPercent}% Off
+                            </div>
+                            <div className="text-[11px] text-[#5B655B]">Member Pricing</div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div
-                      className={cn(
-                        "w-full py-8 sm:py-10",
-                        idx % 2 === 1 ? "bg-[#252525]" : "bg-[#111111]"
-                      )}
-                    >
-                      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 px-5 sm:px-10 md:grid-cols-12">
-                        <div className="md:col-span-7 lg:col-span-8">
-                          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF6A]/20 bg-[#252525] px-3 py-1 text-[11px] font-semibold text-[#F7F4ED]">
-                            <Sparkles className="size-3.5 text-[#D4AF6A]" aria-hidden="true" />
-                            <span>{banner.badgeText || "Sabi Return Gifts Special"}</span>
-                          </div>
 
-                          <h2 className="mt-3 font-heading text-2xl font-bold leading-tight text-[#F7F4ED] sm:text-3xl lg:text-4xl">
-                            {banner.title}
-                          </h2>
-
-                          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#DDD8CE] sm:text-sm">
-                            {banner.subtitle}
-                          </p>
-
-                          <div className="mt-4 flex flex-wrap items-center gap-3">
-                            <Button
-                              size="sm"
-                              className="sm:h-10 sm:px-6"
-                              onClick={() => onNavigateTarget(banner.navigationTarget)}
-                            >
-                              {banner.ctaLabel || "Explore Collection"}
-                              <ArrowRight className="size-4" />
-                            </Button>
-                            <span className="rounded-md border border-[#D4AF6A]/40 bg-[#D4AF6A]/15 px-2.5 py-1 text-[11px] font-semibold text-[#E6C98E]">
-                              Member Price from{" "}
-                              {formatINR(
-                                getMemberPrice(signatureProduct.price, memberDiscountPercent)
-                              )}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="hidden md:col-span-5 md:block lg:col-span-4">
-                          <div className="rounded-lg border border-[#34302A] bg-[#252525] p-3 shadow-sm">
-                            <ProductVisual
-                              visualType={
-                                idx === 2
-                                  ? "tamboolam-set"
-                                  : idx === 3
-                                    ? "gift-hamper"
-                                    : "photocover-chocolate"
-                              }
-                              customTitle="Sabi Return Gifts"
-                              customSubtitle="Customised Edition"
-                              className="border-0 bg-[#111111] p-2"
-                            />
-                          </div>
+                      <div className="lg:col-span-5">
+                        <div className="bg-[#EFF3EA] p-4 sm:p-5">
+                          <ProductVisual
+                            visualType={signatureProduct?.visualType ?? "photocover-chocolate"}
+                            imageUrl={signatureProduct?.imageUrl}
+                            alt={signatureProduct?.name ?? "Featured Return Gift"}
+                            className="aspect-[4/3] rounded-none border-0 bg-white"
+                          />
+                          {signatureProduct && (
+                            <div className="mt-3 flex items-baseline justify-between gap-2 text-xs">
+                              <span className="truncate font-heading text-sm font-medium text-[#202820]">
+                                {signatureProduct.name}
+                              </span>
+                              <span className="shrink-0 font-semibold text-[#064E3B]">
+                                {formatINR(signatureProduct.price)}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -299,37 +234,37 @@ export function HeroBannerCarousel({
               );
             })}
           </div>
-        )}
+        ) : null}
 
         {activeSlides.length > 1 && (
           <>
             <button
               type="button"
               onClick={goPrev}
-              aria-label="Previous offer banner"
-              className="absolute top-1/2 left-2.5 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#34302A] bg-[#181818]/95 text-[#F7F4ED] shadow-sm transition-colors hover:bg-[#D4AF6A] hover:text-[#111111] sm:left-4 sm:size-9"
+              aria-label="Previous slide"
+              className="absolute top-1/2 left-3 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#D6DCCF] bg-white/90 text-[#202820] shadow-xs transition-colors hover:border-[#064E3B] hover:text-[#064E3B]"
             >
               <ChevronLeft className="size-4" />
             </button>
             <button
               type="button"
               onClick={goNext}
-              aria-label="Next offer banner"
-              className="absolute top-1/2 right-2.5 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#34302A] bg-[#181818]/95 text-[#F7F4ED] shadow-sm transition-colors hover:bg-[#D4AF6A] hover:text-[#111111] sm:right-4 sm:size-9"
+              aria-label="Next slide"
+              className="absolute top-1/2 right-3 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#D6DCCF] bg-white/90 text-[#202820] shadow-xs transition-colors hover:border-[#064E3B] hover:text-[#064E3B]"
             >
               <ChevronRight className="size-4" />
             </button>
 
-            <div className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-1 backdrop-blur-xs">
-              {activeSlides.map((slide, idx) => (
+            <div className="flex justify-center gap-2 py-3 lg:absolute lg:right-0 lg:bottom-3 lg:left-0 lg:py-0">
+              {activeSlides.map((b, idx) => (
                 <button
-                  key={slide.id}
+                  key={b.id}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
-                  aria-label={`View banner ${idx + 1}: ${slide.title}`}
+                  aria-label={`Slide ${idx + 1}`}
                   className={cn(
-                    "h-1.5 rounded-full transition-all sm:h-2",
-                    idx === safeIndex ? "w-5 bg-[#D4AF6A]" : "w-1.5 bg-[#F7F4ED]/35"
+                    "h-1.5 cursor-pointer rounded-full transition-all",
+                    idx === safeIndex ? "w-6 bg-[#064E3B]" : "w-1.5 bg-[#B6C9A8]"
                   )}
                 />
               ))}

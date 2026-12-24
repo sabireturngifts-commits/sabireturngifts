@@ -99,13 +99,13 @@ export function AdminTestimonialManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#34302A] bg-[#252525] p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5 sm:flex-row sm:items-center">
         <div>
           <Badge variant="pink">Social Proof</Badge>
-          <h2 className="mt-2 font-heading text-xl font-bold text-[#F7F4ED]">
+          <h2 className="mt-2 font-heading text-xl font-bold text-[#202820]">
             Customer Testimonials &amp; Reviews
           </h2>
-          <p className="mt-1 text-xs text-[#A6A6A6]">
+          <p className="mt-1 text-xs text-[#5B655B]">
             Add verified customer reviews, celebration occasions, star ratings, and optional event
             photos displayed in the home page marquee.
           </p>
@@ -120,7 +120,7 @@ export function AdminTestimonialManager({
         {testimonials.map((t) => (
           <div
             key={t.id}
-            className="flex flex-col justify-between rounded-lg border border-[#34302A] bg-[#252525] p-5 shadow-xs"
+            className="flex flex-col justify-between rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5 shadow-xs"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -134,23 +134,23 @@ export function AdminTestimonialManager({
                 </Badge>
               </div>
 
-              <p className="mt-3 text-xs leading-relaxed text-[#DDD8CE]">
+              <p className="mt-3 text-xs leading-relaxed text-[#4C564C]">
                 &ldquo;{t.quote}&rdquo;
               </p>
 
-              <div className="mt-4 flex items-center gap-3 border-t border-[#34302A] pt-3">
+              <div className="mt-4 flex items-center gap-3 border-t border-[#E3E6DC] pt-3">
                 {t.avatarUrl && (
                   <img
                     src={t.avatarUrl}
                     alt={t.author}
-                    className="size-10 rounded-full border border-[#34302A] object-cover"
+                    className="size-10 rounded-full border border-[#E3E6DC] object-cover"
                   />
                 )}
                 <div>
-                  <div className="font-heading text-sm font-bold text-[#F7F4ED]">
+                  <div className="font-heading text-sm font-bold text-[#202820]">
                     {t.author} • {t.city}
                   </div>
-                  <div className="text-[11px] text-[#A6A6A6]">{t.occasion}</div>
+                  <div className="text-[11px] text-[#5B655B]">{t.occasion}</div>
                 </div>
               </div>
             </div>
@@ -180,7 +180,7 @@ export function AdminTestimonialManager({
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogTitle className="flex items-center gap-2">
-            <MessageSquareQuote className="size-4 text-[#D4AF6A]" />
+            <MessageSquareQuote className="size-4 text-[#064E3B]" />
             {editing ? "Edit Customer Testimonial" : "Add Customer Testimonial"}
           </DialogTitle>
           <DialogDescription className="mt-1">
@@ -190,7 +190,7 @@ export function AdminTestimonialManager({
           <form onSubmit={handleSave} className="mt-4 space-y-3.5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="rev-author" className="block text-xs font-semibold text-[#F7F4ED]">
+                <label htmlFor="rev-author" className="block text-xs font-semibold text-[#202820]">
                   Customer Name *
                 </label>
                 <Input
@@ -203,7 +203,7 @@ export function AdminTestimonialManager({
                 />
               </div>
               <div>
-                <label htmlFor="rev-city" className="block text-xs font-semibold text-[#F7F4ED]">
+                <label htmlFor="rev-city" className="block text-xs font-semibold text-[#202820]">
                   City *
                 </label>
                 <Input
@@ -219,7 +219,7 @@ export function AdminTestimonialManager({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="rev-occ" className="block text-xs font-semibold text-[#F7F4ED]">
+                <label htmlFor="rev-occ" className="block text-xs font-semibold text-[#202820]">
                   Occasion *
                 </label>
                 <Input
@@ -232,7 +232,7 @@ export function AdminTestimonialManager({
                 />
               </div>
               <div>
-                <label htmlFor="rev-rate" className="block text-xs font-semibold text-[#F7F4ED]">
+                <label htmlFor="rev-rate" className="block text-xs font-semibold text-[#202820]">
                   Star Rating (1–5)
                 </label>
                 <Input
@@ -248,7 +248,7 @@ export function AdminTestimonialManager({
             </div>
 
             <div>
-              <label htmlFor="rev-quote" className="block text-xs font-semibold text-[#F7F4ED]">
+              <label htmlFor="rev-quote" className="block text-xs font-semibold text-[#202820]">
                 Review Quote *
               </label>
               <textarea
@@ -258,7 +258,7 @@ export function AdminTestimonialManager({
                 value={quote}
                 onChange={(e) => setQuote(e.target.value)}
                 placeholder="Customer feedback..."
-                className="mt-1 w-full rounded-md border border-[#34302A] bg-[#252525] px-3.5 py-2 text-xs text-[#DDD8CE] focus:border-[#D4AF6A] focus:outline-none"
+                className="mt-1 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#4C564C] focus:border-[#064E3B] focus:outline-none"
               />
             </div>
 
@@ -279,8 +279,8 @@ export function AdminTestimonialManager({
               }}
               className={`flex items-center justify-between gap-3 rounded-md border border-dashed p-3 transition-colors ${
                 dragOverImg
-                  ? "border-[#D4AF6A] bg-[#252525]"
-                  : "border-[#D4AF6A]/45 bg-[#111111]"
+                  ? "border-[#064E3B] bg-[#FFFFFF]"
+                  : "border-[#064E3B]/40 bg-[#F8F7F0]"
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -292,13 +292,13 @@ export function AdminTestimonialManager({
                   />
                 )}
                 <div>
-                  <div className="text-xs font-semibold text-[#F7F4ED]">
+                  <div className="text-xs font-semibold text-[#202820]">
                     Customer / Gift Photo (Drag &amp; Drop or Upload)
                   </div>
-                  <div className="text-[11px] text-[#A6A6A6]">4:3 Rectangle (Auto-WebP)</div>
+                  <div className="text-[11px] text-[#5B655B]">4:3 Rectangle (Auto-WebP)</div>
                 </div>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#34302A] bg-[#252525] px-3 py-1.5 text-xs font-semibold text-[#F7F4ED] hover:bg-[#252525]">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#E3E6DC] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#202820] hover:bg-[#FFFFFF]">
                 <ImageIcon className="size-3.5" />
                 Upload
                 <input
@@ -319,7 +319,7 @@ export function AdminTestimonialManager({
 
             <div className="flex items-center gap-5 text-xs">
               <div className="flex items-center gap-2">
-                <label htmlFor="rev-ord" className="font-semibold text-[#F7F4ED]">
+                <label htmlFor="rev-ord" className="font-semibold text-[#202820]">
                   Order:
                 </label>
                 <Input
@@ -331,12 +331,12 @@ export function AdminTestimonialManager({
                   className="h-8 w-20"
                 />
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#F7F4ED]">
+              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#202820]">
                 <input
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="size-4 accent-[#D4AF6A]"
+                  className="size-4 accent-[#064E3B]"
                 />
                 Visible on Storefront
               </label>

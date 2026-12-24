@@ -98,28 +98,28 @@ export function CategoryPageView({
   };
 
   return (
-    <div className="bg-[#111111] pb-16">
+    <div className="bg-[#F8F7F0] pb-16">
       {/* Breadcrumb & Category Banner Header */}
-      <div className="border-b border-[#34302A] bg-[#252525] py-8">
+      <div className="border-b border-[#E3E6DC] bg-[#FFFFFF] py-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#D4AF6A] hover:underline"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#064E3B] hover:underline"
           >
             <ArrowLeft className="size-3.5" />
             Home / Shop / {category?.name ?? "All Collections"}
           </button>
 
           <div className="mt-4 text-center">
-            <h1 className="font-heading text-3xl font-bold text-[#F7F4ED] sm:text-4xl">
+            <h1 className="font-heading text-3xl font-bold text-[#202820] sm:text-4xl">
               {category?.name ?? "All Return Gift Collections"}
             </h1>
-            <p className="mx-auto mt-2 max-w-2xl text-xs leading-relaxed text-[#DDD8CE] sm:text-sm">
+            <p className="mx-auto mt-2 max-w-2xl text-xs leading-relaxed text-[#4C564C] sm:text-sm">
               {category?.description ??
                 "Browse customised return gifts, signature photocover chocolates, traditional tamboolam sets, and corporate hampers delivered across India."}
             </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#F7F4ED]">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#202820]">
               <span className="font-semibold">Ordering 50 or more?</span>
               <span>Tell us your event and we will suggest the right gifts.</span>
               <Button
@@ -138,16 +138,16 @@ export function CategoryPageView({
       {/* Compact Mobile Selectors + Desktop Category Pill Switcher */}
       <div className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8">
         {/* Mobile & Small Tablet Dropdowns (Zero Vertical Clutter) */}
-        <div className="grid grid-cols-1 gap-2 rounded-lg border border-[#34302A] bg-[#252525] p-3 sm:grid-cols-2 md:hidden">
+        <div className="grid grid-cols-1 gap-2 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-3 sm:grid-cols-2 md:hidden">
           <div>
-            <label htmlFor="mob-cat-select" className="block text-[10px] font-semibold uppercase tracking-wide text-[#A6A6A6]">
+            <label htmlFor="mob-cat-select" className="block text-[10px] font-semibold uppercase tracking-wide text-[#5B655B]">
               Category
             </label>
             <select
               id="mob-cat-select"
               value={category?.slug ?? "all"}
               onChange={(e) => onSelectCategory(e.target.value)}
-              className="mt-1 h-9 w-full rounded-md border border-[#34302A] bg-[#111111] px-2.5 text-xs font-semibold text-[#F7F4ED] focus:outline-none"
+              className="mt-1 h-9 w-full rounded-md border border-[#E3E6DC] bg-[#F8F7F0] px-2.5 text-xs font-semibold text-[#202820] focus:outline-none"
             >
               <option value="all">All Gift Categories</option>
               {categories.map((cat) => (
@@ -160,7 +160,7 @@ export function CategoryPageView({
 
           {category && category.slug !== "combo-sets" && category.subcategories.length > 0 && (
             <div>
-              <label htmlFor="mob-sub-select" className="block text-[10px] font-semibold uppercase tracking-wide text-[#A6A6A6]">
+              <label htmlFor="mob-sub-select" className="block text-[10px] font-semibold uppercase tracking-wide text-[#5B655B]">
                 Sub-Category
               </label>
               <select
@@ -169,7 +169,7 @@ export function CategoryPageView({
                 onChange={(e) =>
                   onSelectCategory(category.slug, e.target.value || undefined)
                 }
-                className="mt-1 h-9 w-full rounded-md border border-[#34302A] bg-[#111111] px-2.5 text-xs font-semibold text-[#F7F4ED] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-md border border-[#E3E6DC] bg-[#F8F7F0] px-2.5 text-xs font-semibold text-[#202820] focus:outline-none"
               >
                 <option value="">All {category.name}</option>
                 {category.subcategories.map((sub) => (
@@ -183,15 +183,15 @@ export function CategoryPageView({
         </div>
 
         {/* Desktop Pill Switcher (All 13 Categories) */}
-        <div className="hidden flex-wrap items-center gap-2 rounded-lg border border-[#34302A] bg-[#252525] p-3 md:flex">
+        <div className="hidden flex-wrap items-center gap-2 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-3 md:flex">
           <button
             type="button"
             onClick={() => onSelectCategory("all")}
             className={cn(
               "cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
               !category
-                ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
-                : "border-[#34302A] bg-[#252525] text-[#F7F4ED] hover:bg-[#252525]"
+                ? "border-[#064E3B] bg-[#064E3B] text-[#F8F7F0]"
+                : "border-[#E3E6DC] bg-[#FFFFFF] text-[#202820] hover:bg-[#FFFFFF]"
             )}
           >
             All Categories
@@ -204,8 +204,8 @@ export function CategoryPageView({
               className={cn(
                 "cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 category?.slug === cat.slug
-                  ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
-                  : "border-[#34302A] bg-[#252525] text-[#F7F4ED] hover:bg-[#252525]"
+                  ? "border-[#064E3B] bg-[#064E3B] text-[#F8F7F0]"
+                  : "border-[#E3E6DC] bg-[#FFFFFF] text-[#202820] hover:bg-[#FFFFFF]"
               )}
             >
               {cat.name}
@@ -222,8 +222,8 @@ export function CategoryPageView({
               className={cn(
                 "cursor-pointer rounded-md border px-2.5 py-1 text-[11px] font-semibold",
                 !activeSubcategorySlug
-                  ? "border-[#D4AF6A] bg-[#252525] text-[#F7F4ED]"
-                  : "border-[#34302A] bg-[#252525] text-[#A6A6A6] hover:text-[#F7F4ED]"
+                  ? "border-[#064E3B] bg-[#FFFFFF] text-[#202820]"
+                  : "border-[#E3E6DC] bg-[#FFFFFF] text-[#5B655B] hover:text-[#202820]"
               )}
             >
               All {category.name}
@@ -236,8 +236,8 @@ export function CategoryPageView({
                 className={cn(
                   "cursor-pointer rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
                   activeSubcategorySlug === sub.slug
-                    ? "border-[#D4AF6A] bg-[#D4AF6A] text-[#111111]"
-                    : "border-[#34302A] bg-[#252525] text-[#DDD8CE] hover:bg-[#252525]"
+                    ? "border-[#064E3B] bg-[#064E3B] text-[#F8F7F0]"
+                    : "border-[#E3E6DC] bg-[#FFFFFF] text-[#4C564C] hover:bg-[#FFFFFF]"
                 )}
               >
                 {sub.name}
@@ -248,7 +248,7 @@ export function CategoryPageView({
 
         {/* Custom Gift Box Studio shown on Combo Sets page — identical to Build a Combo */}
         {category?.slug === "combo-sets" && (
-          <div className="mt-6 rounded-xl border border-[#34302A] bg-[#252525] p-4 shadow-xs sm:p-6">
+          <div className="mt-6 rounded-xl border border-[#E3E6DC] bg-[#FFFFFF] p-4 shadow-xs sm:p-6">
             <ComboBuilderStudio
               comboPresets={comboPresets}
               customer={customer}
@@ -261,22 +261,22 @@ export function CategoryPageView({
         {/* Count & Filter Bar (hidden on combo-sets if no extra ready-made SKU products exist) */}
         {(category?.slug !== "combo-sets" || displayedProducts.length > 0) && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-[#A6A6A6]">
+            <p className="text-xs text-[#5B655B]">
               {category?.slug === "combo-sets" ? "Ready-made combos: " : "Showing "}
-              <strong className="font-semibold text-[#F7F4ED]">
+              <strong className="font-semibold text-[#202820]">
                 {displayedProducts.length}
               </strong>{" "}
               {category?.name.toLowerCase() ?? "return gifts"}
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-1.5 rounded-md border border-[#34302A] bg-[#252525] px-3 py-1.5 text-xs">
-                <SlidersHorizontal className="size-3.5 text-[#D4AF6A]" />
+              <div className="flex items-center gap-1.5 rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 py-1.5 text-xs">
+                <SlidersHorizontal className="size-3.5 text-[#064E3B]" />
                 <select
                   aria-label="Filter by price"
                   value={maxPriceFilter}
                   onChange={(e) => setMaxPriceFilter(e.target.value)}
-                  className="bg-transparent font-medium text-[#F7F4ED] focus:outline-none"
+                  className="bg-transparent font-medium text-[#202820] focus:outline-none"
                 >
                   <option value="all">Price Filter: All</option>
                   <option value="under-100">Under Rs. 100</option>
@@ -285,12 +285,12 @@ export function CategoryPageView({
                 </select>
               </div>
 
-              <div className="rounded-md border border-[#34302A] bg-[#252525] px-3 py-1.5 text-xs">
+              <div className="rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 py-1.5 text-xs">
                 <select
                   aria-label="Sort products"
                   value={sortBy}
                   onChange={(e) => onSortChange(e.target.value)}
-                  className="bg-transparent font-medium text-[#F7F4ED] focus:outline-none"
+                  className="bg-transparent font-medium text-[#202820] focus:outline-none"
                 >
                   <option value="featured">Latest &amp; Bestsellers</option>
                   <option value="price-asc">Price: Low to High</option>
@@ -305,11 +305,11 @@ export function CategoryPageView({
         {/* 4-Column Product Grid */}
         {displayedProducts.length === 0 ? (
           category?.slug === "combo-sets" ? null : (
-            <div className="mt-8 rounded-lg border border-[#34302A] bg-[#252525] p-10 text-center">
-              <h2 className="font-heading text-xl font-bold text-[#F7F4ED]">
+            <div className="mt-8 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-10 text-center">
+              <h2 className="font-heading text-xl font-bold text-[#202820]">
                 Custom Batch Available for This Sub-Category
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-xs text-[#A6A6A6]">
+              <p className="mx-auto mt-2 max-w-md text-xs text-[#5B655B]">
                 Upload products into this category from the Admin Dashboard or ask on WhatsApp for
                 our latest catalogue sheet.
               </p>
@@ -338,7 +338,7 @@ export function CategoryPageView({
               return (
                 <article
                   key={product.id}
-                  className="group flex flex-col justify-between rounded-xl border border-[#34302A] bg-[#252525] p-2.5 shadow-[0_1px_4px_rgba(70,17,51,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-3.5"
+                  className="group flex flex-col justify-between rounded-xl border border-[#E3E6DC] bg-[#FFFFFF] p-2.5 shadow-[0_1px_4px_rgba(70,17,51,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-3.5"
                 >
                   <div>
                     <div className="relative">
@@ -369,18 +369,18 @@ export function CategoryPageView({
                         type="button"
                         onClick={() => onToggleWishlist(product.id)}
                         aria-label={`Shortlist ${product.name}`}
-                        className="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#34302A] bg-[#181818]/95 text-[#F7F4ED] shadow-xs transition-colors hover:bg-[#252525] sm:top-2.5 sm:right-2.5 sm:size-8"
+                        className="absolute top-1.5 right-1.5 flex size-7 cursor-pointer items-center justify-center rounded-full border border-[#E3E6DC] bg-[#FFFFFF]/95 text-[#202820] shadow-xs transition-colors hover:bg-[#FFFFFF] sm:top-2.5 sm:right-2.5 sm:size-8"
                       >
                         <Heart
                           className={cn(
                             "size-3.5 sm:size-4",
-                            isWishlisted && "fill-[#5B1842] text-[#D4AF6A]"
+                            isWishlisted && "fill-[#064E3B] text-[#064E3B]"
                           )}
                         />
                       </button>
                     </div>
 
-                    <h3 className="mt-2.5 line-clamp-2 font-heading text-xs font-bold leading-snug text-[#F7F4ED] sm:mt-3 sm:text-base">
+                    <h3 className="mt-2.5 line-clamp-2 font-heading text-xs font-bold leading-snug text-[#202820] sm:mt-3 sm:text-base">
                       <button
                         type="button"
                         onClick={() => onOpenProduct(product.slug)}
@@ -395,17 +395,17 @@ export function CategoryPageView({
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <div className="flex items-baseline gap-1">
                         {product.compareAtPrice && (
-                          <span className="text-[10px] text-[#A6A6A6] line-through sm:text-[11px]">
+                          <span className="text-[10px] text-[#5B655B] line-through sm:text-[11px]">
                             {formatINR(product.compareAtPrice)}
                           </span>
                         )}
-                        <span className="text-xs font-bold text-[#F7F4ED] sm:text-sm">
+                        <span className="text-xs font-bold text-[#202820] sm:text-sm">
                           {formatINR(product.price)}
                         </span>
-                        <span className="text-[10px] text-[#A6A6A6] sm:text-[11px]">/pc</span>
+                        <span className="text-[10px] text-[#5B655B] sm:text-[11px]">/pc</span>
                       </div>
 
-                      <span className="rounded bg-[#D4AF6A]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#E6C98E] sm:px-2 sm:text-[11px]">
+                      <span className="rounded bg-[#064E3B]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#064E3B] sm:px-2 sm:text-[11px]">
                         Member {formatINR(memberPrice)}
                       </span>
                     </div>

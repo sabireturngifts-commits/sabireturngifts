@@ -15,7 +15,7 @@ function SheetOverlay({
   return (
     <SheetPrimitive.Overlay
       className={cn(
-        "fixed inset-0 z-50 bg-black/75 backdrop-blur-[3px] transition-opacity",
+        "fixed inset-0 z-50 bg-[#202820]/40 backdrop-blur-[2px] transition-opacity",
         className
       )}
       {...props}
@@ -36,7 +36,7 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         className={cn(
-          "fixed inset-y-0 z-50 flex h-full w-full flex-col border-[#D4AF6A]/25 bg-[#161616] text-[#F7F4ED] shadow-2xl transition-transform sm:max-w-md",
+          "fixed inset-y-0 z-50 flex h-full w-full flex-col border-[#D6DCCF] bg-[#F8F7F0] text-[#202820] shadow-xl transition-transform sm:max-w-md",
           side === "right" ? "right-0 border-l" : "left-0 border-r",
           className
         )}
@@ -45,7 +45,7 @@ function SheetContent({
         {children}
         <SheetPrimitive.Close
           aria-label="Close panel"
-          className="absolute top-4 right-4 cursor-pointer rounded-md p-1.5 text-[#A6A6A6] transition-colors hover:bg-[#252525] hover:text-[#D4AF6A]"
+          className="absolute top-4 right-4 cursor-pointer rounded-sm p-1.5 text-[#5B655B] transition-colors hover:bg-[#EFF3EA] hover:text-[#064E3B]"
         >
           <X className="size-4" />
         </SheetPrimitive.Close>
@@ -58,7 +58,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 border-b border-[#34302A] bg-[#1D1D1D] px-6 py-4",
+        "flex flex-col gap-1 border-b border-[#E3E6DC] bg-white px-6 py-4",
         className
       )}
       {...props}
@@ -72,7 +72,7 @@ function SheetTitle({
 }: React.ComponentProps<typeof SheetPrimitive.Title>) {
   return (
     <SheetPrimitive.Title
-      className={cn("font-heading text-lg font-bold text-[#F7F4ED]", className)}
+      className={cn("font-heading text-lg font-semibold text-[#202820]", className)}
       {...props}
     />
   );

@@ -6,18 +6,6 @@ interface GiftPreloaderProps {
   durationMs?: number;
 }
 
-const SPARKLES = [
-  { id: 1, x: -58, y: -62, delay: 0.75, size: 10 },
-  { id: 2, x: 56, y: -56, delay: 0.85, size: 12 },
-  { id: 3, x: -34, y: -92, delay: 0.9, size: 8 },
-  { id: 4, x: 32, y: -88, delay: 0.8, size: 9 },
-  { id: 5, x: 0, y: -108, delay: 0.95, size: 13 },
-  { id: 6, x: -72, y: -28, delay: 1.0, size: 7 },
-  { id: 7, x: 74, y: -30, delay: 1.05, size: 8 },
-  { id: 8, x: -18, y: -66, delay: 1.1, size: 6 },
-  { id: 9, x: 20, y: -70, delay: 1.05, size: 7 },
-];
-
 export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProps) {
   const [visible, setVisible] = useState(true);
 
@@ -28,7 +16,7 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
 
     const removeTimer = setTimeout(() => {
       onFinish();
-    }, durationMs + 480);
+    }, durationMs + 420);
 
     return () => {
       clearTimeout(exitTimer);
@@ -38,7 +26,7 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
 
   const handleSkip = () => {
     setVisible(false);
-    setTimeout(onFinish, 300);
+    setTimeout(onFinish, 260);
   };
 
   return (
@@ -46,211 +34,158 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
       {visible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.02 }}
-          transition={{ duration: 0.45, ease: "easeInOut" }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#111111] px-6 text-[#F7F4ED]"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: "easeInOut" }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#F8F7F0] px-6 text-[#202820]"
           role="status"
           aria-live="polite"
           aria-label="Opening Sabi Return Gifts"
         >
-          {/* Ambient Luxury Gold Radial Spotlight */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 50% 44%, rgba(212,175,106,0.18) 0%, rgba(212,175,106,0.04) 36%, rgba(17,17,17,0) 70%)",
-            }}
-          />
-
           <button
             type="button"
             onClick={handleSkip}
-            className="absolute top-5 right-5 cursor-pointer rounded-full border border-[#D4AF6A]/35 bg-[#1C1B18] px-3.5 py-1 text-[11px] font-semibold tracking-wider text-[#D4AF6A] uppercase transition-colors hover:border-[#D4AF6A] hover:bg-[#252525]"
+            className="absolute top-6 right-6 cursor-pointer border-b border-[#5B655B]/50 pb-0.5 text-[11px] font-medium tracking-[0.14em] text-[#5B655B] uppercase transition-colors hover:border-[#064E3B] hover:text-[#064E3B]"
           >
             Skip
           </button>
 
-          {/* Animated Luxury Gift Box SVG */}
-          <div className="relative flex h-44 w-44 items-center justify-center">
-            {/* Rising Gold Sparkles */}
-            {SPARKLES.map((s) => (
-              <motion.svg
-                key={s.id}
-                viewBox="0 0 24 24"
-                style={{ width: s.size, height: s.size }}
-                initial={{ opacity: 0, x: 0, y: 8, scale: 0 }}
-                animate={{
-                  opacity: [0, 1, 1, 0],
-                  x: s.x,
-                  y: s.y,
-                  scale: [0, 1.15, 0.9, 0],
-                  rotate: [0, 90, 180],
-                }}
-                transition={{
-                  duration: 1.5,
-                  delay: s.delay,
-                  ease: "easeOut",
-                }}
-                className="pointer-events-none absolute text-[#E6C98E]"
-                fill="currentColor"
-              >
-                <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6L12 1z" />
-              </motion.svg>
-            ))}
-
-            {/* Soft expanding halo ring */}
+          {/* Minimal Botanical Gift Box Opening Animation */}
+          <div className="relative flex h-36 w-36 items-center justify-center">
             <motion.div
-              initial={{ scale: 0.65, opacity: 0 }}
-              animate={{ scale: [0.65, 1.18, 1.05], opacity: [0, 0.55, 0.18] }}
-              transition={{ duration: 1.8, delay: 0.35, ease: "easeOut" }}
-              className="pointer-events-none absolute size-36 rounded-full border border-[#D4AF6A]/40"
-            />
-
-            <motion.div
-              initial={{ scale: 0.72, y: 18, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 200, damping: 18 }}
+              initial={{ scale: 0.9, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: "easeOut" }}
               className="relative flex flex-col items-center"
             >
-              {/* Gift Box Lid (lifts & tilts open smoothly) */}
+              {/* Gift Box Lid */}
               <motion.svg
-                width="116"
-                height="44"
-                viewBox="0 0 116 44"
+                width="108"
+                height="40"
+                viewBox="0 0 108 40"
                 fill="none"
-                initial={{ y: 12, rotate: 0 }}
-                animate={{ y: -12, rotate: -11 }}
+                initial={{ y: 10, rotate: 0 }}
+                animate={{ y: -9, rotate: -8 }}
                 transition={{
-                  delay: 0.72,
-                  duration: 0.7,
+                  delay: 0.65,
+                  duration: 0.65,
                   type: "spring",
-                  stiffness: 170,
-                  damping: 14,
+                  stiffness: 150,
+                  damping: 16,
                 }}
-                style={{ originX: 0.25, originY: 1 }}
-                className="relative z-20 -mb-2 drop-shadow-[0_6px_18px_rgba(212,175,106,0.28)]"
+                style={{ originX: 0.2, originY: 1 }}
+                className="relative z-20 -mb-2"
               >
-                {/* Bow left & right loops */}
+                {/* Clean sage bow */}
                 <path
-                  d="M58 22 C44 4, 24 6, 30 20 C33 25, 47 24, 58 22 Z"
-                  fill="url(#goldBowGrad)"
+                  d="M54 20 C41 4, 24 6, 29 18 C32 22, 44 22, 54 20 Z"
+                  fill="#B6C9A8"
+                  stroke="#064E3B"
+                  strokeWidth="1.75"
                 />
                 <path
-                  d="M58 22 C72 4, 92 6, 86 20 C83 25, 69 24, 58 22 Z"
-                  fill="url(#goldBowGrad)"
+                  d="M54 20 C67 4, 84 6, 79 18 C76 22, 64 22, 54 20 Z"
+                  fill="#B6C9A8"
+                  stroke="#064E3B"
+                  strokeWidth="1.75"
                 />
-                {/* Bow knot */}
-                <circle cx="58" cy="21" r="5" fill="#F2D8A0" />
-                {/* Lid rim */}
+                <circle cx="54" cy="19" r="3.5" fill="#064E3B" />
+                {/* Lid */}
                 <rect
                   x="8"
-                  y="22"
-                  width="100"
-                  height="18"
-                  rx="4"
-                  fill="#252525"
-                  stroke="#D4AF6A"
-                  strokeWidth="2"
+                  y="20"
+                  width="92"
+                  height="16"
+                  rx="2"
+                  fill="#FFFFFF"
+                  stroke="#064E3B"
+                  strokeWidth="1.75"
                 />
-                {/* Lid center vertical ribbon */}
-                <rect x="51" y="22" width="14" height="18" fill="url(#goldRibbonGrad)" />
-                <defs>
-                  <linearGradient id="goldBowGrad" x1="28" y1="6" x2="88" y2="26" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#B9924A" />
-                    <stop offset="50%" stopColor="#F2D8A0" />
-                    <stop offset="100%" stopColor="#D4AF6A" />
-                  </linearGradient>
-                  <linearGradient id="goldRibbonGrad" x1="51" y1="22" x2="65" y2="40" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#B9924A" />
-                    <stop offset="50%" stopColor="#F2D8A0" />
-                    <stop offset="100%" stopColor="#C9A258" />
-                  </linearGradient>
-                </defs>
+                <rect x="48" y="20" width="12" height="16" fill="#B6C9A8" />
+                <line x1="48" y1="20" x2="48" y2="36" stroke="#064E3B" strokeWidth="1.25" />
+                <line x1="60" y1="20" x2="60" y2="36" stroke="#064E3B" strokeWidth="1.25" />
               </motion.svg>
 
-              {/* Emerging Golden Light Glow inside Box */}
-              <motion.div
-                initial={{ opacity: 0, scaleX: 0.4 }}
-                animate={{ opacity: [0, 0.9, 0.55], scaleX: [0.4, 1.15, 1] }}
-                transition={{ delay: 0.78, duration: 0.9, ease: "easeOut" }}
-                className="pointer-events-none relative z-10 -mb-2 h-5 w-20 rounded-full bg-[#D4AF6A]/65 blur-md"
-              />
+              {/* Soft botanical sprig emerging from inside box */}
+              <motion.svg
+                width="44"
+                height="22"
+                viewBox="0 0 44 22"
+                fill="none"
+                initial={{ opacity: 0, y: 12, scale: 0.7 }}
+                animate={{ opacity: 1, y: -4, scale: 1 }}
+                transition={{ delay: 0.85, duration: 0.6, ease: "easeOut" }}
+                className="relative z-10 -mb-3"
+              >
+                <path d="M22 20 C16 12, 8 10, 4 12 C9 17, 15 19, 22 20 Z" fill="#B6C9A8" />
+                <path d="M22 20 C28 12, 36 10, 40 12 C35 17, 29 19, 22 20 Z" fill="#B6C9A8" />
+                <path d="M22 20 C20 11, 21 5, 22 2 C23 5, 24 11, 22 20 Z" fill="#064E3B" />
+              </motion.svg>
 
               {/* Gift Box Base */}
               <svg
-                width="104"
-                height="66"
-                viewBox="0 0 104 66"
+                width="96"
+                height="58"
+                viewBox="0 0 96 58"
                 fill="none"
-                className="relative z-10 drop-shadow-[0_14px_30px_rgba(0,0,0,0.65)]"
+                className="relative z-10"
               >
                 <rect
                   x="6"
                   y="2"
-                  width="92"
-                  height="60"
-                  rx="6"
-                  fill="#1E1E1E"
-                  stroke="#D4AF6A"
-                  strokeWidth="2"
+                  width="84"
+                  height="52"
+                  rx="2"
+                  fill="#FFFFFF"
+                  stroke="#064E3B"
+                  strokeWidth="1.75"
                 />
-                {/* Subtle luxury sheen */}
-                <rect x="8" y="4" width="88" height="10" rx="4" fill="#D4AF6A" fillOpacity="0.1" />
-                {/* Vertical Satin Gold Ribbon */}
-                <rect x="45" y="2" width="14" height="60" fill="url(#boxRibbonGrad)" />
-                {/* Horizontal Satin Gold Ribbon */}
-                <rect x="6" y="26" width="92" height="10" fill="url(#boxRibbonGrad)" fillOpacity="0.92" />
-                <defs>
-                  <linearGradient id="boxRibbonGrad" x1="45" y1="2" x2="59" y2="62" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#B9924A" />
-                    <stop offset="50%" stopColor="#F2D8A0" />
-                    <stop offset="100%" stopColor="#C9A258" />
-                  </linearGradient>
-                </defs>
+                {/* Sage ribbon cross */}
+                <rect x="42" y="2" width="12" height="52" fill="#B6C9A8" />
+                <rect x="6" y="23" width="84" height="10" fill="#B6C9A8" fillOpacity="0.85" />
+                <line x1="42" y1="2" x2="42" y2="54" stroke="#064E3B" strokeWidth="1.25" />
+                <line x1="54" y1="2" x2="54" y2="54" stroke="#064E3B" strokeWidth="1.25" />
               </svg>
             </motion.div>
           </div>
 
-          {/* Brand Lockup Reveal */}
+          {/* Clean Editorial Brand Lockup */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.45, duration: 0.65, ease: "easeOut" }}
+            transition={{ delay: 0.4, duration: 0.6, ease: "easeOut" }}
             className="mt-4 flex flex-col items-center text-center"
           >
             <div className="flex items-center gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4AF6A] bg-[#0e0b09] p-0.5 shadow-[0_0_20px_rgba(212,175,106,0.3)]">
+              <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#064E3B]/40 bg-[#0e0b09] p-0.5">
                 <img
                   src="/images/logo-sr-gold.jpg"
-                  alt="SR Gold Monogram"
+                  alt="SR Monogram"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
-              <h1 className="font-heading text-2xl font-bold tracking-wide text-[#F7F4ED] sm:text-3xl">
+              <h1 className="font-heading text-2xl font-medium tracking-tight text-[#202820] sm:text-3xl">
                 Sabi Return Gifts
               </h1>
             </div>
 
-            <div className="gold-divider mt-3 w-40" />
-
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.95, duration: 0.6 }}
-              className="mt-2.5 text-[11px] font-medium tracking-[0.26em] text-[#D4AF6A] uppercase"
+              transition={{ delay: 0.85, duration: 0.55 }}
+              className="mt-2.5 text-[11px] font-medium tracking-[0.22em] text-[#064E3B] uppercase"
             >
-              Unwrapping Luxury Memories
+              Thoughtful Celebrations, Crafted to Keep
             </motion.p>
           </motion.div>
 
-          {/* 3-Second Champagne Gold Progress Line */}
-          <div className="mt-8 h-[2px] w-52 overflow-hidden rounded-full bg-[#252525]">
+          {/* 3-Second Minimal Emerald Hairline Progress */}
+          <div className="mt-8 h-[1.5px] w-48 overflow-hidden bg-[#D6DCCF]">
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: durationMs / 1000, ease: "linear" }}
               style={{ originX: 0 }}
-              className="h-full w-full bg-gradient-to-r from-[#B9924A] via-[#F2D8A0] to-[#D4AF6A]"
+              className="h-full w-full bg-[#064E3B]"
             />
           </div>
         </motion.div>

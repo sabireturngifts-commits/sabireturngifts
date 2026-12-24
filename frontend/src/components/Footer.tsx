@@ -40,125 +40,121 @@ export function Footer({
   };
 
   return (
-    <footer className="bg-[#0D0D0D] text-[#F7F4ED] border-t border-[#D4AF6A]/25">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="bg-[#064E3B] text-[#F8F7F0]">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Brand Column with Circle-Fitted Gold SR Logo + Text */}
+          {/* Brand Column */}
           <div className="lg:col-span-4">
             <div className="inline-flex items-center gap-2.5">
-              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D4AF6A] bg-[#0e0b09] p-0.5">
+              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#B6C9A8]/60 bg-[#0e0b09] p-0.5">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Gold Monogram"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
-              <span className="font-heading text-2xl font-bold text-white">
+              <span className="font-heading text-2xl font-semibold text-[#F8F7F0]">
                 Sabi Return Gifts
               </span>
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed text-[#D8D3C9] sm:text-sm">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#F8F7F0]/80">
               {storeInfo.aboutSummary}
             </p>
 
-            <div className="mt-5 space-y-2 text-xs text-[#D8D3C9]">
-              <div className="flex items-center gap-2">
-                <MapPin className="size-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+            <div className="mt-5 space-y-2 text-xs text-[#F8F7F0]/85">
+              <div className="flex items-center gap-2.5">
+                <MapPin className="size-3.5 shrink-0 text-[#B6C9A8]" />
                 <span>{storeInfo.contact.location}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Phone className="size-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <Phone className="size-3.5 shrink-0 text-[#B6C9A8]" />
                 <span>+91 93634 38753</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Mail className="size-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <Mail className="size-3.5 shrink-0 text-[#B6C9A8]" />
                 <span>{storeInfo.contact.email}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Truck className="size-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <Truck className="size-3.5 shrink-0 text-[#B6C9A8]" />
                 <span>{storeInfo.panIndiaDelivery}</span>
               </div>
             </div>
-
-            <Button
-              variant="whatsapp"
-              size="sm"
-              className="mt-5"
-              onClick={() => onOpenWhatsApp("General Return Gift Inquiry")}
-            >
-              <MessageCircle className="size-4" />
-              WhatsApp: +91 93634 38753
-            </Button>
           </div>
 
-          {/* All Gift Categories Column */}
-          <div className="lg:col-span-5">
-            <h3 className="font-heading text-base font-bold uppercase tracking-wider text-[#D4AF6A]">
-              All Gift Categories
+          {/* Categories Ledger */}
+          <div className="lg:col-span-4">
+            <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#B6C9A8] uppercase">
+              Gift Collections
             </h3>
-            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
               {categories.map((cat) => (
-                <button
-                  key={cat.slug}
-                  type="button"
-                  onClick={() => onSelectCategory(cat.slug)}
-                  className="cursor-pointer text-left text-[#D8D3C9] transition-colors hover:text-[#D4AF6A]"
-                >
-                  {cat.name}
-                </button>
+                <li key={cat.slug}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectCategory(cat.slug)}
+                    className="cursor-pointer text-left text-[#F8F7F0]/85 transition-colors hover:text-[#B6C9A8]"
+                  >
+                    {cat.name}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          {/* Newsletter */}
-          <div className="lg:col-span-3">
-            <h3 className="font-heading text-base font-bold uppercase tracking-wider text-[#D4AF6A]">
-              Seasonal &amp; Corporate Catalogs
+          {/* Catalog Updates & Direct Support */}
+          <div className="lg:col-span-4">
+            <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#B6C9A8] uppercase">
+              Receive Seasonal Catalogs
             </h3>
-            <p className="mt-3 text-xs leading-relaxed text-[#D8D3C9]">
-              Receive new product launch sheets, festive hamper pricing, and 5% member offers.
+            <p className="mt-3 text-sm leading-relaxed text-[#F8F7F0]/80">
+              Get new photocover chocolate designs, festival hampers, and bulk pricing sheets.
             </p>
-            <form onSubmit={handleSubscribe} className="mt-4 space-y-2.5">
+            <form onSubmit={handleSubscribe} className="mt-4 flex gap-2">
               <Input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                aria-label="Email address for catalog updates"
-                className="border-white/25 bg-[#252525]/10 text-white placeholder:text-white/65 focus:border-[#FDE68A]"
+                placeholder="Your email address"
+                className="h-10 border-[#B6C9A8]/40 bg-[#04392B] text-[#F8F7F0] placeholder:text-[#F8F7F0]/55 focus:border-[#B6C9A8]"
               />
               <Button
                 type="submit"
-                variant="gold"
-                size="sm"
-                className="w-full"
                 disabled={submitting}
+                className="bg-[#B6C9A8] px-4 text-[#064E3B] hover:bg-white"
               >
-                {submitting ? "Subscribing..." : "Subscribe to Updates"}
+                {submitting ? "..." : "Join"}
               </Button>
             </form>
             {statusMessage && (
-              <p className="mt-2 text-xs text-[#D4AF6A]">{statusMessage}</p>
+              <p className="mt-2 text-xs text-[#B6C9A8]">{statusMessage}</p>
             )}
+
+            <div className="mt-6">
+              <Button
+                variant="whatsapp"
+                size="sm"
+                onClick={() => onOpenWhatsApp("General Return Gift Inquiry")}
+              >
+                <MessageCircle className="size-4" />
+                Chat on WhatsApp: +91 93634 38753
+              </Button>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-6 text-xs text-[#F7F4ED]/80 sm:flex-row">
-          <p>
-            &copy; {new Date().getFullYear()} {storeInfo.brandName}. Established{" "}
-            {storeInfo.established}.
-          </p>
-          <div className="flex items-center gap-4">
-            <p className="font-medium text-[#D4AF6A]">{storeInfo.closingStatement}</p>
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#F8F7F0]/15 pt-6 text-xs text-[#F8F7F0]/70 sm:flex-row">
+          <p>© {new Date().getFullYear()} Sabi Return Gifts. All rights reserved.</p>
+          <div className="flex items-center gap-5">
+            <span>Customised Return Gifts Across India</span>
             {onOpenAdmin && (
               <button
                 type="button"
                 onClick={onOpenAdmin}
-                className="cursor-pointer rounded border border-white/30 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#252525]/10"
+                className="cursor-pointer underline hover:text-white"
               >
-                Admin Portal
+                Admin
               </button>
             )}
           </div>
