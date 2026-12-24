@@ -9,6 +9,7 @@ import { BulkInquiryModal } from "@/components/BulkInquiryModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CategoryDirectory } from "@/components/CategoryDirectory";
 import { CategoryPageView } from "@/components/CategoryPageView";
+import { ChocoButtonController } from "@/components/ChocoButtonController";
 import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { ComboBuilderModal } from "@/components/ComboBuilderModal";
 import { ComboBuilderStudio } from "@/components/ComboBuilderStudio";
@@ -561,6 +562,7 @@ export function App() {
 
   return (
     <PandaProvider active={!showPreloader && Boolean(homeData)}>
+    <ChocoButtonController />
     <div className="flex min-h-screen flex-col bg-[#FFF5F2] text-[#332725]">
       {showPreloader && (
         <GiftPreloader

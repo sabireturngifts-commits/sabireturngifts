@@ -11,11 +11,11 @@ const buttonVariants = cva(
         default:
           "bg-[#593C3B] text-[#FFF5F2] hover:bg-[#432C2B]",
         outline:
-          "border border-[#C9D2C0] bg-transparent text-[#332725] hover:border-[#593C3B] hover:bg-[#F9ECE8] hover:text-[#593C3B]",
+          "border border-[#DEC9C2] bg-transparent text-[#332725] hover:border-[#593C3B] hover:bg-[#F9ECE8] hover:text-[#593C3B]",
         secondary:
-          "bg-[#F9ECE8] text-[#593C3B] hover:bg-[#E1E9D9]",
+          "bg-[#F9ECE8] text-[#593C3B] hover:bg-[#F3DFD8]",
         softPink:
-          "border border-[#D9A69C] bg-[#F9ECE8] text-[#593C3B] hover:bg-[#E1E9D9]",
+          "border border-[#D9A69C] bg-[#F9ECE8] text-[#593C3B] hover:bg-[#F3DFD8]",
         gold:
           "bg-[#593C3B] text-[#FFF5F2] font-semibold hover:bg-[#432C2B]",
         whatsapp:

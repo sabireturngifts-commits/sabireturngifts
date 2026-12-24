@@ -116,7 +116,7 @@ export function VideoReelsSection({
           <Button
             variant="outline"
             size="sm"
-            className="w-fit rounded-sm border-[#593C3B] text-[#593C3B] hover:bg-[#593C3B] hover:text-[#FFF5F2]"
+            className="w-fit rounded-sm border-[#593C3B] text-[#593C3B]"
             onClick={() => onOpenWhatsApp("Custom Video Reel Inquiry")}
           >
             <Video className="size-3.5" />

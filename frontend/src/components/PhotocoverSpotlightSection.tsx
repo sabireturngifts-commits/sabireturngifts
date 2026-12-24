@@ -135,6 +135,20 @@ export function PhotocoverSpotlightSection({
           </button>
         </motion.div>
 
+        {/* Glossy brown chocolate melt ribbon right below the header dividing line */}
+        <div
+          aria-hidden="true"
+          className="relative mb-5 h-0 w-full overflow-visible sm:mb-6"
+        >
+          <ChocolateMelt
+            drips={16}
+            length={20}
+            barHeight={10}
+            cornerRadius={4}
+            fallingDrops={false}
+          />
+        </div>
+
         {/* Clean Underline Sub-Category Tabs */}
         {subCategories.length > 0 && (
           <div className="mt-6 flex items-center gap-6 overflow-x-auto border-b border-[#EBDCD7]">
