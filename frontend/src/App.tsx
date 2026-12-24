@@ -17,6 +17,7 @@ import { GiftChatbot } from "@/components/GiftChatbot";
 import { GiftPreloader } from "@/components/GiftPreloader";
 import { Header } from "@/components/Header";
 import { PandaProvider } from "@/components/mascot/PandaMascot";
+import { RiggedPanda } from "@/components/mascot/RiggedPanda";
 import {
   BudgetAndComboSection,
   HomeReviewsAndDelivery,
@@ -491,12 +492,7 @@ export function App() {
           />
         )}
         <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFF5F2] px-6 text-center">
-          <img
-            src="/images/mascot-panda.webp"
-            alt="Loading Sabi Return Gifts"
-            loading="eager"
-            className="w-24 animate-bounce select-none drop-shadow-md"
-          />
+          <RiggedPanda pose="wave" className="w-28 drop-shadow-md" />
           <h1 className="mt-4 font-heading text-2xl font-medium text-[#332725]">
             Sabi Return Gifts
           </h1>

@@ -6,6 +6,7 @@ import {
   GiftBoxLidSVG,
   MiniGiftSVG,
 } from "@/components/mascot/MascotArtwork";
+import { RiggedPanda, type PandaPose } from "@/components/mascot/RiggedPanda";
 
 interface GiftPreloaderProps {
   onFinish: () => void;
@@ -292,42 +293,55 @@ export function GiftPreloader({
               </motion.div>
             )}
 
-            {/* Left Panda */}
+            {/* Left Articulated Panda */}
             <motion.div
               animate={leftPandaAnim}
               transition={{
                 duration: stage === "walk" ? 0.72 : stage === "pull" ? 0.88 : 0.55,
                 ease: "easeInOut",
               }}
-              className="absolute bottom-3 z-20 w-[108px]"
+              className="absolute bottom-2 z-20 w-[112px]"
             >
-              <img
-                src="/images/mascot-panda.webp"
-                alt="Panda opening gift box"
-                loading="eager"
-                decoding="sync"
-                className="h-auto w-full select-none drop-shadow-md"
-                draggable={false}
+              <RiggedPanda
+                pose={
+                  (stage === "sit"
+                    ? "sit"
+                    : stage === "drop"
+                      ? "surprised"
+                      : stage === "walk"
+                        ? "walk"
+                        : stage === "pull"
+                          ? "pull"
+                          : "celebrate") as PandaPose
+                }
+                facing="right"
+                className="h-auto w-full drop-shadow-md"
               />
             </motion.div>
 
-            {/* Right Panda (Mirrored facing inward!) */}
+            {/* Right Articulated Panda (Mirrored facing left toward gift!) */}
             <motion.div
               animate={rightPandaAnim}
               transition={{
                 duration: stage === "walk" ? 0.72 : stage === "pull" ? 0.88 : 0.55,
                 ease: "easeInOut",
               }}
-              className="absolute bottom-3 z-20 w-[108px]"
+              className="absolute bottom-2 z-20 w-[112px]"
             >
-              <img
-                src="/images/mascot-panda.webp"
-                alt="Panda opening gift box"
-                loading="eager"
-                decoding="sync"
-                style={{ transform: "scaleX(-1)" }}
-                className="h-auto w-full select-none drop-shadow-md"
-                draggable={false}
+              <RiggedPanda
+                pose={
+                  (stage === "sit"
+                    ? "sit"
+                    : stage === "drop"
+                      ? "surprised"
+                      : stage === "walk"
+                        ? "walk"
+                        : stage === "pull"
+                          ? "pull"
+                          : "celebrate") as PandaPose
+                }
+                facing="left"
+                className="h-auto w-full drop-shadow-md"
               />
             </motion.div>
           </div>

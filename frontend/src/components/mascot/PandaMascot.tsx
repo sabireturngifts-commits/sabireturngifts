@@ -13,6 +13,7 @@ import {
   DizzyStarSVG,
   MiniGiftSVG,
 } from "@/components/mascot/MascotArtwork";
+import { RiggedPanda, type PandaPose } from "@/components/mascot/RiggedPanda";
 import { cn } from "@/lib/utils";
 
 type IdleAct =
@@ -483,7 +484,7 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
               aria-label="Show Panda Mascot"
               className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#DEC9C2] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#593C3B] shadow-md transition-transform hover:scale-105"
             >
-              <img src="/images/mascot-panda.webp" alt="" className="size-5 object-contain" />
+              <RiggedPanda pose="wave" className="size-6 shrink-0" />
               <span>Panda</span>
               <ArrowRight className="size-3" />
             </button>
@@ -587,18 +588,27 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
                   </motion.div>
                 )}
 
-                {/* Transparent Cutout Baby Panda Image (Flips smoothly when walking!) */}
-                <img
-                  src="/images/mascot-panda.webp"
-                  alt="Sabi Panda Mascot"
-                  loading="eager"
-                  decoding="sync"
-                  draggable={false}
-                  style={{
-                    transform: facingRight ? "scaleX(1)" : "scaleX(-1)",
-                    transition: "transform 160ms ease",
-                  }}
-                  className="h-auto w-full drop-shadow-[0_8px_16px_rgba(89,60,59,0.22)]"
+                {/* Articulated Blinking & Walking Baby Panda Character */}
+                <RiggedPanda
+                  pose={
+                    (act === "walk-to-rope" || act === "walk-home"
+                      ? "walk"
+                      : act === "pull-rope"
+                        ? "pull"
+                        : act === "dragging"
+                          ? "surprised"
+                          : act === "dizzy"
+                            ? "dizzy"
+                            : act === "dance"
+                              ? "dance"
+                              : act === "juggle"
+                                ? "juggle"
+                                : act === "wave"
+                                  ? "wave"
+                                  : "stand") as PandaPose
+                  }
+                  facing={facingRight ? "right" : "left"}
+                  className="h-auto w-full drop-shadow-[0_8px_16px_rgba(89,60,59,0.2)]"
                 />
               </motion.div>
             </div>
