@@ -252,7 +252,12 @@ export function ProductDetailView({
             </div>
 
             <div className="mt-4 space-y-2.5">
-              <Button size="lg" className="w-full" onClick={() => void handleAdd()}>
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full border-[#593C3B]/70 bg-[#FFF5F2] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
+                onClick={() => void handleAdd()}
+              >
                 {added ? (
                   <>
                     <Check className="size-4" />
@@ -393,8 +398,9 @@ export function ProductDetailView({
                     </div>
                     <div className="flex gap-1.5">
                       <Button
+                        variant="outline"
                         size="sm"
-                        className="flex-1"
+                        className="flex-1 border-[#593C3B]/70 bg-[#FFF5F2] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
                         onClick={() => void onAddToCart(item, item.minOrderQty)}
                       >
                         <ShoppingCart className="size-3.5" />
