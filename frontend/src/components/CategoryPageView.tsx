@@ -634,11 +634,10 @@ export function CategoryPageView({
           >
             <ChocolateMelt
               drips={5}
-              length={14}
-              barHeight={9}
+              length={18}
+              barHeight={12}
               cornerRadius={8}
               fallingDrops={false}
-              className="!z-[15]"
             />
             <div className="h-full overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] lg:max-h-[calc(100vh-148px)]">
               {renderFilterPanel()}

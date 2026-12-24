@@ -136,16 +136,16 @@ export function Header({
         </Marquee>
       </div>
 
-      {/* Single Clean Editorial Masthead with Sleek Glossy Melting Chocolate Rim */}
+      {/* Single Clean Editorial Masthead with Glossy Melting Chocolate Crown */}
       <div className="relative border-b border-[#EBDCD7]">
         <ChocolateMelt
-          drips={20}
-          length={16}
-          barHeight={10}
+          drips={22}
+          length={42}
+          barHeight={14}
           cornerRadius={0}
-          fallingDrops={false}
+          fallingDrops={true}
         />
-        <div className="relative z-[3] mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 pt-2.5 sm:h-[82px] sm:px-6 sm:pt-3 lg:px-8">
+        <div className="relative z-[3] mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 pt-3.5 sm:h-[86px] sm:px-6 sm:pt-4 lg:px-8">
           {/* Left: Mobile Trigger + Brand Mark */}
           <div className="flex min-w-0 items-center gap-2.5">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
