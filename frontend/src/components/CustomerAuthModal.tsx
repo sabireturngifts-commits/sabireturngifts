@@ -159,7 +159,7 @@ export function CustomerAuthModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="relative max-w-md pt-12">
+      <DialogContent className="max-w-md pt-12">
         <ChocolateMelt
           drips={8}
           length={14}
