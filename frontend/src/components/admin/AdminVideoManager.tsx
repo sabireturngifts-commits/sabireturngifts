@@ -121,13 +121,13 @@ export function AdminVideoManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-5 sm:flex-row sm:items-center">
         <div>
           <Badge variant="pink">Return Gifts in Motion</Badge>
-          <h2 className="mt-2 font-heading text-xl font-bold text-[#202820]">
+          <h2 className="mt-2 font-heading text-xl font-bold text-[#332725]">
             Instagram &amp; Studio Video Reels
           </h2>
-          <p className="mt-1 text-xs text-[#5B655B]">
+          <p className="mt-1 text-xs text-[#6F5A56]">
             Upload MP4/WEBM videos (9:16 vertical, up to 30MB), crop 720×1280 portrait covers, or
             link Instagram Reels to showcase real return gifts.
           </p>
@@ -142,19 +142,19 @@ export function AdminVideoManager({
         {videos.map((reel) => (
           <div
             key={reel.id}
-            className="flex flex-col justify-between rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-4 shadow-xs"
+            className="flex flex-col justify-between rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-4 shadow-xs"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
                 <Badge variant={reel.isActive ? "default" : "outline"}>
                   {reel.isActive ? "Active" : "Hidden"}
                 </Badge>
-                <span className="text-[11px] font-semibold text-[#5B655B]">
+                <span className="text-[11px] font-semibold text-[#6F5A56]">
                   Order #{reel.displayOrder}
                 </span>
               </div>
 
-              <div className="mt-3 aspect-[9/12] overflow-hidden rounded-md border border-[#E3E6DC] bg-[#141311]">
+              <div className="mt-3 aspect-[9/12] overflow-hidden rounded-md border border-[#EBDCD7] bg-[#141311]">
                 {reel.videoUrl ? (
                   <video
                     src={reel.videoUrl}
@@ -176,13 +176,13 @@ export function AdminVideoManager({
                 )}
               </div>
 
-              <h3 className="mt-3 font-heading text-base font-bold text-[#202820]">
+              <h3 className="mt-3 font-heading text-base font-bold text-[#332725]">
                 {reel.title}
               </h3>
-              <p className="mt-0.5 text-xs text-[#5B655B]">{reel.subtitle}</p>
+              <p className="mt-0.5 text-xs text-[#6F5A56]">{reel.subtitle}</p>
             </div>
 
-            <div className="mt-4 flex gap-2 border-t border-[#E3E6DC] pt-3">
+            <div className="mt-4 flex gap-2 border-t border-[#EBDCD7] pt-3">
               <Button variant="outline" size="sm" className="flex-1" onClick={() => openEdit(reel)}>
                 <Pencil className="size-3.5" />
                 Edit
@@ -214,13 +214,13 @@ export function AdminVideoManager({
 
           <form onSubmit={handleSave} className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-md border border-[#E3E6DC] bg-[#F8F7F0] p-3.5">
-                <div className="text-xs font-bold text-[#202820]">1. Video File (MP4 / WEBM)</div>
-                <p className="mt-0.5 text-[11px] text-[#5B655B]">
+              <div className="rounded-md border border-[#EBDCD7] bg-[#FFF5F2] p-3.5">
+                <div className="text-xs font-bold text-[#332725]">1. Video File (MP4 / WEBM)</div>
+                <p className="mt-0.5 text-[11px] text-[#6F5A56]">
                   Best ratio: 9:16 portrait (max 30MB)
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#064E3B] px-3 py-1.5 text-xs font-medium text-[#F8F7F0] hover:bg-[#04392B]">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#593C3B] px-3 py-1.5 text-xs font-medium text-[#FFF5F2] hover:bg-[#432C2B]">
                     {uploadingVideo ? (
                       <>
                         <Loader2 className="size-3.5 animate-spin" />
@@ -244,7 +244,7 @@ export function AdminVideoManager({
                     />
                   </label>
                   {videoUrl && (
-                    <span className="text-[11px] font-semibold text-[#064E3B]">
+                    <span className="text-[11px] font-semibold text-[#593C3B]">
                       Video ready
                     </span>
                   )}
@@ -268,18 +268,18 @@ export function AdminVideoManager({
                 }}
                 className={`rounded-md border border-dashed p-3.5 transition-colors ${
                   dragOverThumb
-                    ? "border-[#064E3B] bg-[#FFFFFF]"
-                    : "border-[#064E3B]/40 bg-[#F8F7F0]"
+                    ? "border-[#593C3B] bg-[#FFFFFF]"
+                    : "border-[#593C3B]/40 bg-[#FFF5F2]"
                 }`}
               >
-                <div className="text-xs font-bold text-[#202820]">
+                <div className="text-xs font-bold text-[#332725]">
                   2. Cover Thumbnail (Drag &amp; Drop or Crop 720×1280 px)
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#5B655B]">
+                <p className="mt-0.5 text-[11px] text-[#6F5A56]">
                   Shown before playback &amp; in story rings
                 </p>
                 <div className="mt-2.5 flex items-center gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#202820] hover:bg-[#FFFFFF]">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#332725] hover:bg-[#FFFFFF]">
                     <ImageIcon className="size-3.5" />
                     Crop &amp; Upload Cover
                     <input
@@ -309,7 +309,7 @@ export function AdminVideoManager({
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
-                <label htmlFor="reel-title" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="reel-title" className="block text-xs font-semibold text-[#332725]">
                   Reel Title *
                 </label>
                 <Input
@@ -322,7 +322,7 @@ export function AdminVideoManager({
                 />
               </div>
               <div>
-                <label htmlFor="reel-ig" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="reel-ig" className="block text-xs font-semibold text-[#332725]">
                   Instagram Reel URL (Optional)
                 </label>
                 <Input
@@ -336,7 +336,7 @@ export function AdminVideoManager({
             </div>
 
             <div>
-              <label htmlFor="reel-sub" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="reel-sub" className="block text-xs font-semibold text-[#332725]">
                 Caption / Subtitle *
               </label>
               <Input
@@ -351,14 +351,14 @@ export function AdminVideoManager({
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
-                <label htmlFor="reel-prod" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="reel-prod" className="block text-xs font-semibold text-[#332725]">
                   Linked Product ("View this gift")
                 </label>
                 <select
                   id="reel-prod"
                   value={linkedProductSlug}
                   onChange={(e) => setLinkedProductSlug(e.target.value)}
-                  className="mt-1 flex h-10 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 text-xs text-[#202820]"
+                  className="mt-1 flex h-10 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 text-xs text-[#332725]"
                 >
                   <option value="">None</option>
                   {products.map((p) => (
@@ -369,14 +369,14 @@ export function AdminVideoManager({
                 </select>
               </div>
               <div>
-                <label htmlFor="reel-cat" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="reel-cat" className="block text-xs font-semibold text-[#332725]">
                   Linked Category
                 </label>
                 <select
                   id="reel-cat"
                   value={linkedCategorySlug}
                   onChange={(e) => setLinkedCategorySlug(e.target.value)}
-                  className="mt-1 flex h-10 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 text-xs text-[#202820]"
+                  className="mt-1 flex h-10 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 text-xs text-[#332725]"
                 >
                   <option value="">None</option>
                   {categories.map((c) => (
@@ -388,9 +388,9 @@ export function AdminVideoManager({
               </div>
             </div>
 
-            <div className="flex items-center gap-6 rounded-md border border-[#E3E6DC] bg-[#F8F7F0] px-4 py-2.5 text-xs">
+            <div className="flex items-center gap-6 rounded-md border border-[#EBDCD7] bg-[#FFF5F2] px-4 py-2.5 text-xs">
               <div className="flex items-center gap-2">
-                <label htmlFor="reel-ord" className="font-semibold text-[#202820]">
+                <label htmlFor="reel-ord" className="font-semibold text-[#332725]">
                   Order:
                 </label>
                 <Input
@@ -402,12 +402,12 @@ export function AdminVideoManager({
                   className="h-8 w-20"
                 />
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#202820]">
+              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#332725]">
                 <input
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="size-4 accent-[#064E3B]"
+                  className="size-4 accent-[#593C3B]"
                 />
                 Visible on Home Page
               </label>

@@ -239,7 +239,7 @@ export function ImageCropModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogTitle className="flex items-center gap-2">
-          <Crop className="size-4 text-[#064E3B]" />
+          <Crop className="size-4 text-[#593C3B]" />
           Crop {preset.label}
         </DialogTitle>
         <DialogDescription className="mt-1">
@@ -260,7 +260,7 @@ export function ImageCropModal({
             className={cn(
               "relative mx-auto cursor-grab overflow-hidden rounded-md border-2 border-[#25364A] select-none active:cursor-grabbing",
               viewportType === "product" || viewportType === "category"
-                ? "bg-[#F8F7F0]"
+                ? "bg-[#FFF5F2]"
                 : "bg-[#FFFFFF]"
             )}
           >
@@ -296,10 +296,10 @@ export function ImageCropModal({
             </div>
           </div>
 
-          <div className="space-y-3 rounded-md border border-[#E3E6DC] bg-[#F8F7F0] px-4 py-3">
+          <div className="space-y-3 rounded-md border border-[#EBDCD7] bg-[#FFF5F2] px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-[200px] flex-1 items-center gap-2.5">
-                <ZoomOut className="size-4 shrink-0 text-[#5B655B]" />
+                <ZoomOut className="size-4 shrink-0 text-[#6F5A56]" />
                 <input
                   type="range"
                   min={0.35}
@@ -308,10 +308,10 @@ export function ImageCropModal({
                   value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value))}
                   aria-label="Zoom image"
-                  className="w-full accent-[#064E3B]"
+                  className="w-full accent-[#593C3B]"
                 />
-                <ZoomIn className="size-4 shrink-0 text-[#5B655B]" />
-                <span className="min-w-11 text-right text-xs font-semibold text-[#202820]">
+                <ZoomIn className="size-4 shrink-0 text-[#6F5A56]" />
+                <span className="min-w-11 text-right text-xs font-semibold text-[#332725]">
                   {Math.round(zoom * 100)}%
                 </span>
               </div>
@@ -335,8 +335,8 @@ export function ImageCropModal({
             </div>
 
             {/* Position Sliders to pick exact rectangular crop slice */}
-            <div className="grid grid-cols-1 gap-3 border-t border-[#E3E6DC] pt-2.5 sm:grid-cols-2">
-              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#5B655B]">
+            <div className="grid grid-cols-1 gap-3 border-t border-[#EBDCD7] pt-2.5 sm:grid-cols-2">
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#6F5A56]">
                 <span className="w-16 shrink-0">Horizontal</span>
                 <input
                   type="range"
@@ -348,10 +348,10 @@ export function ImageCropModal({
                     setOffset((prev) => ({ ...prev, x: Number(e.target.value) }))
                   }
                   aria-label="Horizontal crop position"
-                  className="w-full accent-[#064E3B]"
+                  className="w-full accent-[#593C3B]"
                 />
               </label>
-              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#5B655B]">
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#6F5A56]">
                 <span className="w-14 shrink-0">Vertical</span>
                 <input
                   type="range"
@@ -363,7 +363,7 @@ export function ImageCropModal({
                     setOffset((prev) => ({ ...prev, y: Number(e.target.value) }))
                   }
                   aria-label="Vertical crop position"
-                  className="w-full accent-[#064E3B]"
+                  className="w-full accent-[#593C3B]"
                 />
               </label>
             </div>

@@ -5,15 +5,15 @@
   --font-heading: "Fraunces", Georgia, Cambria, serif;
   --font-ui: "DM Sans", sans-serif;
 
-  /* Official Emerald + Ivory Brand Palette */
-  --color-ivory: #F8F7F0;
-  --color-emerald: #064E3B;
-  --color-emerald-deep: #04392B;
-  --color-sage: #B6C9A8;
-  --color-sage-soft: #EFF3EA;
-  --color-ink: #202820;
-  --color-muted-ink: #5B655B;
-  --color-line: #E3E6DC;
+  /* Official Soft Pink + Cocoa Brown Brand Palette */
+  --color-blush-bg: #FFF5F2;
+  --color-cocoa: #593C3B;
+  --color-cocoa-deep: #432C2B;
+  --color-rose-accent: #D9A69C;
+  --color-blush-soft: #F9ECE8;
+  --color-ink: #332725;
+  --color-muted-ink: #6F5A56;
+  --color-line: #EBDCD7;
   --color-card-white: #FFFFFF;
   --color-whatsapp: #1A8744;
 
@@ -41,27 +41,27 @@
 
 :root {
   color-scheme: light;
-  --background: #F8F7F0;
-  --foreground: #202820;
+  --background: #FFF5F2;
+  --foreground: #332725;
   --card: #FFFFFF;
-  --card-foreground: #202820;
-  --primary: #064E3B;
-  --primary-foreground: #F8F7F0;
-  --secondary: #EFF3EA;
-  --secondary-foreground: #064E3B;
-  --border: #E3E6DC;
-  --ring: #064E3B;
+  --card-foreground: #332725;
+  --primary: #593C3B;
+  --primary-foreground: #FFF5F2;
+  --secondary: #F9ECE8;
+  --secondary-foreground: #593C3B;
+  --border: #EBDCD7;
+  --ring: #593C3B;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #F8F7F0;
+    background-color: #FFF5F2;
   }
 
   body {
-    background-color: #F8F7F0;
-    color: #202820;
+    background-color: #FFF5F2;
+    color: #332725;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -69,14 +69,14 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    color: #202820;
+    color: #332725;
     letter-spacing: -0.02em;
     font-variation-settings: "opsz" 72;
   }
 
   select option {
     background-color: #FFFFFF;
-    color: #202820;
+    color: #332725;
   }
 
   ::-webkit-scrollbar {
@@ -84,13 +84,13 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #F1F2EA;
+    background: #F6EBE7;
   }
   ::-webkit-scrollbar-thumb {
-    background: #C4CEB9;
+    background: #DEC2BA;
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #064E3B;
+    background: #593C3B;
   }
 }

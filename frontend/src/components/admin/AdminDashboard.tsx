@@ -262,18 +262,18 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
 
   if (!token) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F7F0] px-4">
-        <div className="w-full max-w-md rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-8 shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#E3E6DC] pb-5">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFF5F2] px-4">
+        <div className="w-full max-w-md rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-8 shadow-sm">
+          <div className="flex items-center justify-between border-b border-[#EBDCD7] pb-5">
             <div className="flex items-center gap-2">
-              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#064E3B] bg-[#0e0b09] p-0.5 shadow-xs">
+              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#593C3B] bg-[#0e0b09] p-0.5 shadow-xs">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Gold Monogram"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
-              <span className="font-heading text-xl font-bold text-[#202820]">
+              <span className="font-heading text-xl font-bold text-[#332725]">
                 Sabi Return Gifts
               </span>
             </div>
@@ -281,15 +281,15 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           </div>
 
           <div className="mt-6">
-            <div className="flex items-center gap-2 text-[#202820]">
-              <Lock className="size-4 text-[#064E3B]" />
+            <div className="flex items-center gap-2 text-[#332725]">
+              <Lock className="size-4 text-[#593C3B]" />
               <h1 className="font-heading text-xl font-bold">
                 Catalog &amp; Store Management
               </h1>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#5B655B]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6F5A56]">
               Sign in with your administrator credentials configured in{" "}
-              <code className="rounded bg-[#1E1D1A] px-1 py-0.5 text-[#202820]">
+              <code className="rounded bg-[#1E1D1A] px-1 py-0.5 text-[#332725]">
                 backend/.env
               </code>{" "}
               to upload products, manage images, and review bulk inquiries.
@@ -298,7 +298,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="admin-email" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="admin-email" className="block text-xs font-semibold text-[#332725]">
                 Administrator Email
               </label>
               <Input
@@ -312,7 +312,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             </div>
 
             <div>
-              <label htmlFor="admin-pass" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="admin-pass" className="block text-xs font-semibold text-[#332725]">
                 Password
               </label>
               <Input
@@ -338,11 +338,11 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           </form>
 
           {onBackToStorefront && (
-            <div className="mt-6 border-t border-[#E3E6DC] pt-4 text-center">
+            <div className="mt-6 border-t border-[#EBDCD7] pt-4 text-center">
               <button
                 type="button"
                 onClick={onBackToStorefront}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#064E3B] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#593C3B] hover:underline"
               >
                 <ArrowLeft className="size-3.5" />
                 Return to Public Storefront
@@ -430,24 +430,24 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   ];
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8F7F0] text-[#4C564C]">
+    <div className="flex h-screen overflow-hidden bg-[#FFF5F2] text-[#564441]">
       {/* Fixed Left Sidebar */}
-      <aside className="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-[#E3E6DC] bg-[#FFFFFF] lg:flex">
+      <aside className="hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-[#EBDCD7] bg-[#FFFFFF] lg:flex">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="shrink-0 border-b border-[#E3E6DC] px-5 py-4">
+          <div className="shrink-0 border-b border-[#EBDCD7] px-5 py-4">
             <div className="flex items-center gap-2">
-              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#064E3B] bg-[#0e0b09] p-0.5 shadow-xs">
+              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#593C3B] bg-[#0e0b09] p-0.5 shadow-xs">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Gold Monogram"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
-              <span className="font-heading text-lg font-bold tracking-tight text-[#202820]">
+              <span className="font-heading text-lg font-bold tracking-tight text-[#332725]">
                 Sabi Return Gifts
               </span>
             </div>
-            <div className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#5B655B]">
+            <div className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#6F5A56]">
               Backend Management
             </div>
           </div>
@@ -464,8 +464,8 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                   className={cn(
                     "flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-left text-xs font-semibold transition-colors",
                     active
-                      ? "bg-[#064E3B] text-[#F8F7F0]"
-                      : "text-[#4C564C] hover:bg-[#FFFFFF] hover:text-[#202820]"
+                      ? "bg-[#593C3B] text-[#FFF5F2]"
+                      : "text-[#564441] hover:bg-[#FFFFFF] hover:text-[#332725]"
                   )}
                 >
                   <span className="flex items-center gap-2.5">
@@ -476,7 +476,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                     <span
                       className={cn(
                         "rounded-sm px-1.5 py-0.5 text-[10px] font-bold",
-                        active ? "bg-[#FFFFFF]/20 text-white" : "bg-[#FFFFFF] text-[#202820]"
+                        active ? "bg-[#FFFFFF]/20 text-white" : "bg-[#FFFFFF] text-[#332725]"
                       )}
                     >
                       {item.badge}
@@ -488,7 +488,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           </nav>
         </div>
 
-        <div className="space-y-2 border-t border-[#E3E6DC] p-4">
+        <div className="space-y-2 border-t border-[#EBDCD7] p-4">
           <Button
             variant="outline"
             size="sm"
@@ -501,7 +501,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           <Button
             variant="ghost"
             size="sm"
-            className="w-full justify-start text-[#5B655B]"
+            className="w-full justify-start text-[#6F5A56]"
             onClick={handleLogout}
           >
             <LogOut className="size-3.5" />
@@ -513,9 +513,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       {/* Main Fixed-Header + Scrollable Workspace */}
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#E3E6DC] bg-[#FFFFFF] px-6 py-3.5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#EBDCD7] bg-[#FFFFFF] px-6 py-3.5">
           <div className="flex items-center gap-3">
-            <h1 className="font-heading text-lg font-bold text-[#202820]">
+            <h1 className="font-heading text-lg font-bold text-[#332725]">
               {navItems.find((n) => n.id === activeTab)?.label}
             </h1>
             {overview && (
@@ -567,9 +567,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               setEditingFrontendUrl(false);
               if (saved) openOnLiveFrontend("/");
             }}
-            className="flex flex-wrap items-center gap-2 border-b border-[#E3E6DC] bg-[#F8F7F0] px-6 py-2.5"
+            className="flex flex-wrap items-center gap-2 border-b border-[#EBDCD7] bg-[#FFF5F2] px-6 py-2.5"
           >
-            <span className="text-xs font-semibold text-[#202820]">
+            <span className="text-xs font-semibold text-[#332725]">
               Cloudflare Frontend URL:
             </span>
             <Input
@@ -593,7 +593,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         )}
 
         {/* Mobile Tab Strip */}
-        <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-[#E3E6DC] bg-[#F8F7F0] px-4 py-2 lg:hidden">
+        <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-[#EBDCD7] bg-[#FFF5F2] px-4 py-2 lg:hidden">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -602,8 +602,8 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               className={cn(
                 "shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold",
                 activeTab === item.id
-                  ? "bg-[#064E3B] text-[#F8F7F0]"
-                  : "border border-[#E3E6DC] bg-[#FFFFFF] text-[#4C564C]"
+                  ? "bg-[#593C3B] text-[#FFF5F2]"
+                  : "border border-[#EBDCD7] bg-[#FFFFFF] text-[#564441]"
               )}
             >
               {item.label}
@@ -628,50 +628,50 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           {activeTab === "overview" && overview && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-[#5B655B]">
+                <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-5">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[#6F5A56]">
                     Total Catalog Products
                   </div>
-                  <div className="mt-2 font-heading text-3xl font-bold text-[#202820]">
+                  <div className="mt-2 font-heading text-3xl font-bold text-[#332725]">
                     {overview.metrics.totalProducts}
                   </div>
-                  <div className="mt-1 text-xs text-[#5B655B]">
+                  <div className="mt-1 text-xs text-[#6F5A56]">
                     {overview.metrics.bestsellerCount} marked as bestsellers
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-[#5B655B]">
+                <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-5">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[#6F5A56]">
                     Categories &amp; Sub-Categories
                   </div>
-                  <div className="mt-2 font-heading text-3xl font-bold text-[#202820]">
+                  <div className="mt-2 font-heading text-3xl font-bold text-[#332725]">
                     {overview.metrics.totalCategories}
                   </div>
-                  <div className="mt-1 text-xs text-[#5B655B]">
+                  <div className="mt-1 text-xs text-[#6F5A56]">
                     {overview.metrics.totalSubcategories} nested sub-categories
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-[#202820]">
+                <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-5">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[#332725]">
                     Pending Bulk Inquiries
                   </div>
-                  <div className="mt-2 font-heading text-3xl font-bold text-[#202820]">
+                  <div className="mt-2 font-heading text-3xl font-bold text-[#332725]">
                     {overview.metrics.pendingInquiries}
                   </div>
-                  <div className="mt-1 text-xs text-[#4C564C]">
+                  <div className="mt-1 text-xs text-[#564441]">
                     {overview.metrics.totalInquiries} total quote requests
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-[#5B655B]">
+                <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-5">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[#6F5A56]">
                     WebP Media &amp; Customers
                   </div>
-                  <div className="mt-2 font-heading text-3xl font-bold text-[#202820]">
+                  <div className="mt-2 font-heading text-3xl font-bold text-[#332725]">
                     {overview.metrics.uploadedImagesCount}
                   </div>
-                  <div className="mt-1 text-xs text-[#5B655B]">
+                  <div className="mt-1 text-xs text-[#6F5A56]">
                     WebP assets • {customers.length} customers •{" "}
                     {overview.metrics.newsletterCount} subscribers
                   </div>
@@ -681,17 +681,17 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               {/* Member Sign-In Offer Percentage Manager */}
               <form
                 onSubmit={handleSaveOfferPercent}
-                className="flex flex-col justify-between gap-4 rounded-lg border border-[#064E3B]/35 bg-[#FFFFFF] p-5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-lg border border-[#593C3B]/35 bg-[#FFFFFF] p-5 sm:flex-row sm:items-center"
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#064E3B]/15 text-[#064E3B]">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#593C3B]/15 text-[#593C3B]">
                     <Percent className="size-5" />
                   </div>
                   <div>
-                    <h2 className="font-heading text-base font-bold text-[#202820]">
+                    <h2 className="font-heading text-base font-bold text-[#332725]">
                       Signed-In Member Offer Percentage
                     </h2>
-                    <p className="mt-0.5 text-xs text-[#5B655B]">
+                    <p className="mt-0.5 text-xs text-[#6F5A56]">
                       Controls the automatic discount % shown on Header badges, Product Member
                       Prices, Sign-In modal, and Cart Checkout across the storefront.
                     </p>
@@ -710,20 +710,20 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                       aria-label="Member discount percentage"
                       className="h-9 w-24 text-center font-bold"
                     />
-                    <span className="text-xs font-bold text-[#202820]">% OFF</span>
+                    <span className="text-xs font-bold text-[#332725]">% OFF</span>
                   </div>
                   <Button type="submit" size="sm" disabled={savingOffer}>
                     {savingOffer ? "Saving..." : "Save Offer %"}
                   </Button>
                   {offerMsg && (
-                    <span className="text-xs font-semibold text-[#064E3B]">{offerMsg}</span>
+                    <span className="text-xs font-semibold text-[#593C3B]">{offerMsg}</span>
                   )}
                 </div>
               </form>
 
               {/* Quick Actions */}
-              <div className="rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-6">
-                <h2 className="font-heading text-base font-bold text-[#202820]">
+              <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-6">
+                <h2 className="font-heading text-base font-bold text-[#332725]">
                   Quick Data Management Actions
                 </h2>
                 <div className="mt-4 flex flex-wrap gap-3">
@@ -804,9 +804,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           {/* PRODUCTS TAB */}
           {activeTab === "products" && (
             <div className="space-y-4">
-              <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-4 sm:flex-row sm:items-center">
                 <div className="relative flex-1 sm:max-w-sm">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#5B655B]" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6F5A56]" />
                   <Input
                     value={productSearch}
                     onChange={(e) => {
@@ -826,7 +826,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                       setProductPage(1);
                     }}
                     aria-label="Filter by main category"
-                    className="h-9 rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 text-xs font-medium text-[#202820]"
+                    className="h-9 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 text-xs font-medium text-[#332725]"
                   >
                     <option value="all">All Gift Categories</option>
                     {categories.map((c) => (
@@ -844,7 +844,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                         setProductPage(1);
                       }}
                       aria-label="Filter by sub-category"
-                      className="h-9 rounded-md border border-[#064E3B]/30 bg-[#F8F7F0] px-3 text-xs font-medium text-[#202820]"
+                      className="h-9 rounded-md border border-[#593C3B]/30 bg-[#FFF5F2] px-3 text-xs font-medium text-[#332725]"
                     >
                       <option value="all">
                         All Sub-Categories ({selectedFilterCategory.subcategories.length})
@@ -859,9 +859,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-[#E3E6DC] bg-[#FFFFFF]">
+              <div className="overflow-x-auto rounded-lg border border-[#EBDCD7] bg-[#FFFFFF]">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#E3E6DC] bg-[#1E1D1A] text-[#202820]">
+                  <thead className="border-b border-[#EBDCD7] bg-[#1E1D1A] text-[#332725]">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Order</th>
                       <th className="px-4 py-3 font-semibold">Preview</th>
@@ -872,7 +872,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                       <th className="px-4 py-3 text-right font-semibold">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E6DC]">
+                  <tbody className="divide-y divide-[#EBDCD7]">
                     {paginatedProducts.map((p) => {
                       const fullIdx = products.findIndex((item) => item.id === p.id);
                       const canReorder =
@@ -880,10 +880,10 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                         productCategoryFilter === "all" &&
                         productSubcategoryFilter === "all";
                       return (
-                      <tr key={p.id} className="hover:bg-[#F8F7F0]">
+                      <tr key={p.id} className="hover:bg-[#FFF5F2]">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-1">
-                            <span className="min-w-6 font-mono text-[11px] font-bold text-[#064E3B]">
+                            <span className="min-w-6 font-mono text-[11px] font-bold text-[#593C3B]">
                               #{fullIdx + 1}
                             </span>
                             {canReorder && (
@@ -893,7 +893,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                                   disabled={fullIdx <= 0}
                                   onClick={() => void handleMoveProduct(fullIdx, -1)}
                                   aria-label={`Move ${p.name} up`}
-                                  className="rounded border border-[#E3E6DC] p-0.5 text-[#202820] hover:bg-[#FFFFFF] disabled:opacity-30"
+                                  className="rounded border border-[#EBDCD7] p-0.5 text-[#332725] hover:bg-[#FFFFFF] disabled:opacity-30"
                                 >
                                   <ArrowUp className="size-3" />
                                 </button>
@@ -902,7 +902,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                                   disabled={fullIdx >= products.length - 1}
                                   onClick={() => void handleMoveProduct(fullIdx, 1)}
                                   aria-label={`Move ${p.name} down`}
-                                  className="rounded border border-[#E3E6DC] p-0.5 text-[#202820] hover:bg-[#FFFFFF] disabled:opacity-30"
+                                  className="rounded border border-[#EBDCD7] p-0.5 text-[#332725] hover:bg-[#FFFFFF] disabled:opacity-30"
                                 >
                                   <ArrowDown className="size-3" />
                                 </button>
@@ -923,21 +923,21 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="font-heading font-bold text-[#202820]">{p.name}</div>
-                          <div className="mt-0.5 font-mono text-[11px] text-[#5B655B]">
+                          <div className="font-heading font-bold text-[#332725]">{p.name}</div>
+                          <div className="mt-0.5 font-mono text-[11px] text-[#6F5A56]">
                             {p.sku}
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="font-medium text-[#202820]">{p.categorySlug}</div>
-                          <div className="text-[11px] text-[#5B655B]">{p.subcategorySlug}</div>
+                          <div className="font-medium text-[#332725]">{p.categorySlug}</div>
+                          <div className="text-[11px] text-[#6F5A56]">{p.subcategorySlug}</div>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="font-bold text-[#202820]">
+                          <div className="font-bold text-[#332725]">
                             {formatINR(p.price)}{" "}
-                            <span className="font-normal text-[#5B655B]">{p.unitLabel}</span>
+                            <span className="font-normal text-[#6F5A56]">{p.unitLabel}</span>
                           </div>
-                          <div className="text-[11px] text-[#5B655B]">
+                          <div className="text-[11px] text-[#6F5A56]">
                             Min {p.minOrderQty} pcs
                           </div>
                         </td>
@@ -1049,9 +1049,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
 
           {/* INQUIRIES TAB */}
           {activeTab === "inquiries" && (
-            <div className="overflow-x-auto rounded-lg border border-[#E3E6DC] bg-[#FFFFFF]">
+            <div className="overflow-x-auto rounded-lg border border-[#EBDCD7] bg-[#FFFFFF]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#E3E6DC] bg-[#1E1D1A] text-[#202820]">
+                <thead className="border-b border-[#EBDCD7] bg-[#1E1D1A] text-[#332725]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Reference</th>
                     <th className="px-4 py-3 font-semibold">Customer</th>
@@ -1060,25 +1060,25 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                     <th className="px-4 py-3 font-semibold">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E3E6DC]">
+                <tbody className="divide-y divide-[#EBDCD7]">
                   {inquiries.map((inq) => (
-                    <tr key={inq.id} className="hover:bg-[#F8F7F0]">
-                      <td className="px-4 py-3 font-mono font-semibold text-[#202820]">
+                    <tr key={inq.id} className="hover:bg-[#FFF5F2]">
+                      <td className="px-4 py-3 font-mono font-semibold text-[#332725]">
                         {inq.id}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-[#202820]">{inq.name}</div>
-                        <div className="text-[11px] text-[#5B655B]">{inq.phone}</div>
+                        <div className="font-semibold text-[#332725]">{inq.name}</div>
+                        <div className="text-[11px] text-[#6F5A56]">{inq.phone}</div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-medium text-[#202820]">{inq.occasion}</div>
-                        <div className="text-[11px] text-[#5B655B]">{inq.categoryInterest}</div>
+                        <div className="font-medium text-[#332725]">{inq.occasion}</div>
+                        <div className="text-[11px] text-[#6F5A56]">{inq.categoryInterest}</div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-[#202820]">
+                        <div className="font-semibold text-[#332725]">
                           {inq.estimatedQuantity} pcs
                         </div>
-                        <div className="text-[11px] text-[#5B655B]">
+                        <div className="text-[11px] text-[#6F5A56]">
                           {inq.budgetPerGift || "Flexible"}
                         </div>
                       </td>
@@ -1091,7 +1091,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                               e.target.value as BulkInquiryRecord["status"]
                             )
                           }
-                          className="h-8 rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#202820]"
+                          className="h-8 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#332725]"
                         >
                           <option value="received">Received</option>
                           <option value="quoted">Quoted</option>
@@ -1103,7 +1103,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                   ))}
                   {inquiries.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-10 text-center text-[#5B655B]">
+                      <td colSpan={5} className="px-4 py-10 text-center text-[#6F5A56]">
                         No bulk quote requests submitted yet.
                       </td>
                     </tr>
@@ -1123,24 +1123,24 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {activeTab === "newsletter" && (
-            <div className="rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-6">
-              <h2 className="font-heading text-base font-bold text-[#202820]">
+            <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-6">
+              <h2 className="font-heading text-base font-bold text-[#332725]">
                 Catalog &amp; Seasonal Subscribers ({subscribers.length})
               </h2>
-              <div className="mt-4 divide-y divide-[#E3E6DC] border-t border-[#E3E6DC]">
+              <div className="mt-4 divide-y divide-[#EBDCD7] border-t border-[#EBDCD7]">
                 {subscribers.map((sub) => (
                   <div
                     key={sub.email}
                     className="flex items-center justify-between py-3 text-xs"
                   >
-                    <span className="font-medium text-[#202820]">{sub.email}</span>
-                    <span className="text-[#5B655B]">
+                    <span className="font-medium text-[#332725]">{sub.email}</span>
+                    <span className="text-[#6F5A56]">
                       {new Date(sub.subscribedAt).toLocaleDateString("en-IN")}
                     </span>
                   </div>
                 ))}
                 {subscribers.length === 0 && (
-                  <p className="py-8 text-center text-xs text-[#5B655B]">
+                  <p className="py-8 text-center text-xs text-[#6F5A56]">
                     No newsletter subscribers yet.
                   </p>
                 )}

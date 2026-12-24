@@ -340,21 +340,21 @@ export function GiftChatbot({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed right-4 bottom-22 z-50 flex h-[490px] max-h-[72vh] w-[352px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-md border border-[#D6DCCF] bg-[#FFFFFF] text-[#202820] shadow-xl sm:right-5"
+            className="fixed right-4 bottom-22 z-50 flex h-[490px] max-h-[72vh] w-[352px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-md border border-[#DEC9C2] bg-[#FFFFFF] text-[#332725] shadow-xl sm:right-5"
             role="dialog"
             aria-label="Sabi Return Gifts Concierge Chatbot"
           >
             {/* Header */}
-            <div className="flex items-center justify-between bg-[#064E3B] px-4 py-3 text-[#F8F7F0]">
+            <div className="flex items-center justify-between bg-[#593C3B] px-4 py-3 text-[#FFF5F2]">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-full bg-[#B6C9A8]/20 text-[#F8F7F0]">
+                <div className="flex size-8 items-center justify-center rounded-full bg-[#D9A69C]/20 text-[#FFF5F2]">
                   <Gift className="size-4" />
                 </div>
                 <div>
                   <div className="font-heading text-sm font-medium leading-tight">
                     Gift Concierge
                   </div>
-                  <div className="text-[10px] text-[#B6C9A8]">
+                  <div className="text-[10px] text-[#D9A69C]">
                     Guided Return Gift Assistant
                   </div>
                 </div>
@@ -366,7 +366,7 @@ export function GiftChatbot({
                   onClick={handleRestart}
                   title="Start Over"
                   aria-label="Restart chat"
-                  className="cursor-pointer rounded p-1.5 text-[#B6C9A8] transition-colors hover:bg-[#04392B] hover:text-[#FFFFFF]"
+                  className="cursor-pointer rounded p-1.5 text-[#D9A69C] transition-colors hover:bg-[#432C2B] hover:text-[#FFFFFF]"
                 >
                   <RotateCcw className="size-3.5" />
                 </button>
@@ -374,7 +374,7 @@ export function GiftChatbot({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close Gift Concierge"
-                  className="cursor-pointer rounded p-1.5 text-[#B6C9A8] transition-colors hover:bg-[#04392B] hover:text-[#FFFFFF]"
+                  className="cursor-pointer rounded p-1.5 text-[#D9A69C] transition-colors hover:bg-[#432C2B] hover:text-[#FFFFFF]"
                 >
                   <X className="size-4" />
                 </button>
@@ -382,7 +382,7 @@ export function GiftChatbot({
             </div>
 
             {/* Messages Thread */}
-            <div className="flex-1 space-y-3 overflow-y-auto bg-[#F8F7F0] px-4 py-4">
+            <div className="flex-1 space-y-3 overflow-y-auto bg-[#FFF5F2] px-4 py-4">
               {entries.map((entry, idx) => {
                 const isLatestBot =
                   entry.sender === "bot" && idx === entries.length - 1 && !typing;
@@ -400,8 +400,8 @@ export function GiftChatbot({
                       className={cn(
                         "max-w-[88%] rounded-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line",
                         entry.sender === "user"
-                          ? "bg-[#064E3B] font-medium text-[#F8F7F0]"
-                          : "border border-[#E3E6DC] bg-[#FFFFFF] text-[#202820]"
+                          ? "bg-[#593C3B] font-medium text-[#FFF5F2]"
+                          : "border border-[#EBDCD7] bg-[#FFFFFF] text-[#332725]"
                       )}
                     >
                       {entry.text}
@@ -419,10 +419,10 @@ export function GiftChatbot({
                             key={opt.label}
                             type="button"
                             onClick={() => handleSelectOption(opt)}
-                            className="group flex w-full cursor-pointer items-center justify-between rounded-sm border border-[#D6DCCF] bg-[#FFFFFF] px-3 py-2 text-left text-xs font-medium text-[#202820] transition-colors hover:border-[#064E3B] hover:bg-[#EFF3EA] hover:text-[#064E3B]"
+                            className="group flex w-full cursor-pointer items-center justify-between rounded-sm border border-[#DEC9C2] bg-[#FFFFFF] px-3 py-2 text-left text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:bg-[#F9ECE8] hover:text-[#593C3B]"
                           >
                             <span>{opt.label}</span>
-                            <ArrowRight className="size-3.5 shrink-0 text-[#064E3B] transition-transform group-hover:translate-x-0.5" />
+                            <ArrowRight className="size-3.5 shrink-0 text-[#593C3B] transition-transform group-hover:translate-x-0.5" />
                           </button>
                         ))}
                       </motion.div>
@@ -433,10 +433,10 @@ export function GiftChatbot({
 
               {typing && (
                 <div className="flex items-start">
-                  <div className="inline-flex items-center gap-1 rounded-sm border border-[#E3E6DC] bg-[#FFFFFF] px-3.5 py-2.5">
-                    <span className="size-1.5 animate-bounce rounded-full bg-[#064E3B]" />
-                    <span className="size-1.5 animate-bounce rounded-full bg-[#064E3B] [animation-delay:120ms]" />
-                    <span className="size-1.5 animate-bounce rounded-full bg-[#064E3B] [animation-delay:240ms]" />
+                  <div className="inline-flex items-center gap-1 rounded-sm border border-[#EBDCD7] bg-[#FFFFFF] px-3.5 py-2.5">
+                    <span className="size-1.5 animate-bounce rounded-full bg-[#593C3B]" />
+                    <span className="size-1.5 animate-bounce rounded-full bg-[#593C3B] [animation-delay:120ms]" />
+                    <span className="size-1.5 animate-bounce rounded-full bg-[#593C3B] [animation-delay:240ms]" />
                   </div>
                 </div>
               )}
@@ -445,12 +445,12 @@ export function GiftChatbot({
             </div>
 
             {/* Footer Controls */}
-            <div className="flex items-center justify-between border-t border-[#E3E6DC] bg-[#FFFFFF] px-3.5 py-2.5">
+            <div className="flex items-center justify-between border-t border-[#EBDCD7] bg-[#FFFFFF] px-3.5 py-2.5">
               <button
                 type="button"
                 disabled={historyStack.length <= 1}
                 onClick={handleBack}
-                className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#5B655B] transition-colors hover:bg-[#EFF3EA] hover:text-[#064E3B] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#6F5A56] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ArrowLeft className="size-3" />
                 Back
@@ -462,7 +462,7 @@ export function GiftChatbot({
                   setOpen(false);
                   onOpenWhatsApp("Gift Concierge Direct Inquiry");
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-[#064E3B] px-3 py-1.5 text-[11px] font-medium text-[#F8F7F0] transition-colors hover:bg-[#04392B]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-[#593C3B] px-3 py-1.5 text-[11px] font-medium text-[#FFF5F2] transition-colors hover:bg-[#432C2B]"
               >
                 <MessageCircle className="size-3" />
                 WhatsApp Support
@@ -478,8 +478,8 @@ export function GiftChatbot({
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Open Gift Concierge Chatbot"
         className={cn(
-          "flex size-12 cursor-pointer items-center justify-center rounded-full border border-[#064E3B] bg-[#FFFFFF] text-[#064E3B] shadow-md transition-all hover:bg-[#064E3B] hover:text-[#F8F7F0]",
-          open && "bg-[#064E3B] text-[#F8F7F0]"
+          "flex size-12 cursor-pointer items-center justify-center rounded-full border border-[#593C3B] bg-[#FFFFFF] text-[#593C3B] shadow-md transition-all hover:bg-[#593C3B] hover:text-[#FFF5F2]",
+          open && "bg-[#593C3B] text-[#FFF5F2]"
         )}
       >
         {open ? <X className="size-5" /> : <Gift className="size-5" />}

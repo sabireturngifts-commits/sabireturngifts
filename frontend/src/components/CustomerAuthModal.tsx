@@ -166,7 +166,7 @@ export function CustomerAuthModal({
           </Badge>
         </div>
 
-        <DialogTitle className="mt-2 font-heading text-2xl font-bold text-[#202820]">
+        <DialogTitle className="mt-2 font-heading text-2xl font-bold text-[#332725]">
           {mode === "signin"
             ? `Sign in & Save ${memberDiscountPercent}%`
             : "Create Member Account"}
@@ -177,7 +177,7 @@ export function CustomerAuthModal({
         </DialogDescription>
 
         {reason && (
-          <div className="mt-3 rounded-md border border-[#064E3B]/50 bg-[#064E3B]/15 px-3 py-2 text-xs font-medium text-[#064E3B]">
+          <div className="mt-3 rounded-md border border-[#593C3B]/50 bg-[#593C3B]/15 px-3 py-2 text-xs font-medium text-[#593C3B]">
             {reason}
           </div>
         )}
@@ -196,7 +196,7 @@ export function CustomerAuthModal({
                     : "Set GOOGLE_CLIENT_ID (ending in .apps.googleusercontent.com) in Render Environment to enable Google Sign-In automatically, or sign in below with Email."
                 )
               }
-              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-4 py-2.5 text-xs font-semibold text-[#4C564C] shadow-2xs transition-colors hover:bg-[#F8F7F0]"
+              className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-4 py-2.5 text-xs font-semibold text-[#564441] shadow-2xs transition-colors hover:bg-[#FFF5F2]"
             >
               <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -222,12 +222,12 @@ export function CustomerAuthModal({
         </div>
 
         <div className="relative my-4 flex items-center">
-          <div className="flex-1 border-t border-[#E3E6DC]" />
-          <span className="px-3 text-[11px] font-medium text-[#5B655B]">or with email</span>
-          <div className="flex-1 border-t border-[#E3E6DC]" />
+          <div className="flex-1 border-t border-[#EBDCD7]" />
+          <span className="px-3 text-[11px] font-medium text-[#6F5A56]">or with email</span>
+          <div className="flex-1 border-t border-[#EBDCD7]" />
         </div>
 
-        <div className="flex rounded-md border border-[#E3E6DC] bg-[#F8F7F0] p-1 text-xs font-semibold">
+        <div className="flex rounded-md border border-[#EBDCD7] bg-[#FFF5F2] p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => {
@@ -236,8 +236,8 @@ export function CustomerAuthModal({
             }}
             className={`flex-1 rounded py-1.5 transition-colors ${
               mode === "signin"
-                ? "bg-[#064E3B] text-[#F8F7F0]"
-                : "text-[#202820] hover:bg-[#FFFFFF]"
+                ? "bg-[#593C3B] text-[#FFF5F2]"
+                : "text-[#332725] hover:bg-[#FFFFFF]"
             }`}
           >
             Sign In
@@ -250,8 +250,8 @@ export function CustomerAuthModal({
             }}
             className={`flex-1 rounded py-1.5 transition-colors ${
               mode === "register"
-                ? "bg-[#064E3B] text-[#F8F7F0]"
-                : "text-[#202820] hover:bg-[#FFFFFF]"
+                ? "bg-[#593C3B] text-[#FFF5F2]"
+                : "text-[#332725] hover:bg-[#FFFFFF]"
             }`}
           >
             New Account ({memberDiscountPercent}% Off)
@@ -262,7 +262,7 @@ export function CustomerAuthModal({
           {mode === "register" && (
             <>
               <div>
-                <label htmlFor="cust-name" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="cust-name" className="block text-xs font-semibold text-[#332725]">
                   Full Name *
                 </label>
                 <Input
@@ -275,7 +275,7 @@ export function CustomerAuthModal({
                 />
               </div>
               <div>
-                <label htmlFor="cust-phone" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="cust-phone" className="block text-xs font-semibold text-[#332725]">
                   WhatsApp / Mobile (Optional)
                 </label>
                 <Input
@@ -290,7 +290,7 @@ export function CustomerAuthModal({
           )}
 
           <div>
-            <label htmlFor="cust-email" className="block text-xs font-semibold text-[#202820]">
+            <label htmlFor="cust-email" className="block text-xs font-semibold text-[#332725]">
               Email Address *
             </label>
             <Input
@@ -305,7 +305,7 @@ export function CustomerAuthModal({
           </div>
 
           <div>
-            <label htmlFor="cust-pass" className="block text-xs font-semibold text-[#202820]">
+            <label htmlFor="cust-pass" className="block text-xs font-semibold text-[#332725]">
               Password *
             </label>
             <Input
@@ -320,8 +320,8 @@ export function CustomerAuthModal({
             />
           </div>
 
-          <div className="flex items-center gap-2 rounded-md bg-[#FFFFFF] px-3 py-2 text-xs text-[#202820]">
-            <CheckCircle2 className="size-4 shrink-0 text-[#064E3B]" />
+          <div className="flex items-center gap-2 rounded-md bg-[#FFFFFF] px-3 py-2 text-xs text-[#332725]">
+            <CheckCircle2 className="size-4 shrink-0 text-[#593C3B]" />
             <span>
               {memberDiscountPercent}% member savings applied automatically in cart &amp; product
               pages.
@@ -347,7 +347,7 @@ export function CustomerAuthModal({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="cursor-pointer text-[11px] font-medium text-[#5B655B] underline-offset-2 hover:text-[#202820] hover:underline"
+            className="cursor-pointer text-[11px] font-medium text-[#6F5A56] underline-offset-2 hover:text-[#332725] hover:underline"
           >
             Browse products first (Close)
           </button>

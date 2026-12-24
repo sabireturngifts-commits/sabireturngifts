@@ -11,7 +11,6 @@ import {
   X,
 } from "lucide-react";
 import type { AnnouncementItem, CustomerUser, MainCategory } from "@/types/catalog";
-import { CategoryIcon } from "@/components/CategoryIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Marquee } from "@/components/ui/marquee";
@@ -103,9 +102,9 @@ export function Header({
         ];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#F8F7F0]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 w-full bg-[#FFF5F2]/95 backdrop-blur-sm">
       {/* Slim Deep Emerald Utility Ticker */}
-      <div className="overflow-hidden bg-[#064E3B] text-[#F8F7F0]">
+      <div className="overflow-hidden bg-[#593C3B] text-[#FFF5F2]">
         <Marquee
           pauseOnHover
           repeat={3}
@@ -116,13 +115,13 @@ export function Header({
               key={item.id}
               className="inline-flex shrink-0 items-center gap-2.5 text-[11px] font-medium tracking-wide"
             >
-              <span className="size-1 rounded-full bg-[#B6C9A8]" aria-hidden="true" />
-              <span className="whitespace-nowrap text-[#F8F7F0]/95">{item.text}</span>
+              <span className="size-1 rounded-full bg-[#D9A69C]" aria-hidden="true" />
+              <span className="whitespace-nowrap text-[#FFF5F2]/95">{item.text}</span>
               {item.ctaLabel && (
                 <button
                   type="button"
                   onClick={() => item.linkTarget && onNavigateTarget(item.linkTarget)}
-                  className="cursor-pointer text-[#B6C9A8] underline underline-offset-2 transition-colors hover:text-white"
+                  className="cursor-pointer text-[#D9A69C] underline underline-offset-2 transition-colors hover:text-white"
                 >
                   {item.ctaLabel}
                 </button>
@@ -133,7 +132,7 @@ export function Header({
       </div>
 
       {/* Single Clean Editorial Masthead */}
-      <div className="border-b border-[#E3E6DC]">
+      <div className="border-b border-[#EBDCD7]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
           {/* Left: Mobile Trigger + Brand Mark */}
           <div className="flex min-w-0 items-center gap-2.5">
@@ -142,20 +141,20 @@ export function Header({
                 <button
                   type="button"
                   aria-label="Open menu"
-                  className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-sm text-[#202820] hover:bg-[#EFF3EA] lg:hidden"
+                  className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-sm text-[#332725] hover:bg-[#F9ECE8] lg:hidden"
                 >
                   <Menu className="size-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[86vw] max-w-sm bg-[#F8F7F0] p-0">
-                <SheetHeader className="border-b border-[#E3E6DC] bg-white px-5 py-4 text-left">
-                  <SheetTitle className="font-heading text-lg font-semibold text-[#202820]">
+              <SheetContent side="left" className="w-[86vw] max-w-sm bg-[#FFF5F2] p-0">
+                <SheetHeader className="border-b border-[#EBDCD7] bg-white px-5 py-4 text-left">
+                  <SheetTitle className="font-heading text-lg font-semibold text-[#332725]">
                     Sabi Return Gifts
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex-1 overflow-y-auto px-4 py-4">
                   <div className="relative mb-4">
-                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#5B655B]" />
+                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6F5A56]" />
                     <Input
                       type="search"
                       value={searchQuery}
@@ -165,21 +164,21 @@ export function Header({
                     />
                   </div>
 
-                  <div className="space-y-1 border-b border-[#E3E6DC] pb-4 text-sm font-medium text-[#202820]">
+                  <div className="space-y-1 border-b border-[#EBDCD7] pb-4 text-sm font-medium text-[#332725]">
                     <button
                       type="button"
                       onClick={() => {
                         onGoHome();
                         setMobileMenuOpen(false);
                       }}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#EFF3EA]"
+                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
                     >
                       Home
                     </button>
                     <button
                       type="button"
                       onClick={() => handleCategoryClick("all")}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#EFF3EA]"
+                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
                     >
                       All Collections
                     </button>
@@ -189,7 +188,7 @@ export function Header({
                         setMobileMenuOpen(false);
                         onNavigateTarget("#choco-photocover");
                       }}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#EFF3EA]"
+                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
                     >
                       Choco Photocover
                     </button>
@@ -200,7 +199,7 @@ export function Header({
                         if (onOpenComboBuilder) onOpenComboBuilder();
                         else handleCategoryClick("combo-sets");
                       }}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#EFF3EA]"
+                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
                     >
                       Build a Combo
                     </button>
@@ -210,14 +209,14 @@ export function Header({
                         setMobileMenuOpen(false);
                         onOpenBulkQuote();
                       }}
-                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#EFF3EA]"
+                      className="block w-full cursor-pointer rounded-sm px-2.5 py-2 text-left hover:bg-[#F9ECE8]"
                     >
                       Bulk Orders &amp; Contact
                     </button>
                   </div>
 
                   <div className="mt-4">
-                    <div className="px-2.5 text-[11px] font-semibold tracking-wider text-[#5B655B] uppercase">
+                    <div className="px-2.5 text-[11px] font-semibold tracking-wider text-[#6F5A56] uppercase">
                       Categories
                     </div>
                     <div className="mt-2 space-y-0.5">
@@ -226,10 +225,10 @@ export function Header({
                           key={cat.slug}
                           type="button"
                           onClick={() => handleCategoryClick(cat.slug)}
-                          className="flex w-full cursor-pointer items-center justify-between rounded-sm px-2.5 py-2 text-left text-sm text-[#202820] hover:bg-[#EFF3EA]"
+                          className="flex w-full cursor-pointer items-center justify-between rounded-sm px-2.5 py-2 text-left text-sm text-[#332725] hover:bg-[#F9ECE8]"
                         >
                           <span className="truncate">{cat.name}</span>
-                          <ChevronRight className="size-3.5 text-[#5B655B]" />
+                          <ChevronRight className="size-3.5 text-[#6F5A56]" />
                         </button>
                       ))}
                     </div>
@@ -243,7 +242,7 @@ export function Header({
               onClick={onGoHome}
               className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left focus:outline-none"
             >
-              <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#064E3B]/30 bg-[#0e0b09] p-0.5 sm:size-9">
+              <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#593C3B]/30 bg-[#0e0b09] p-0.5 sm:size-9">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Monogram"
@@ -251,7 +250,7 @@ export function Header({
                 />
               </div>
               <div className="min-w-0">
-                <span className="block truncate font-heading text-base font-semibold tracking-tight text-[#202820] sm:text-xl">
+                <span className="block truncate font-heading text-base font-semibold tracking-tight text-[#332725] sm:text-xl">
                   Sabi Return Gifts
                 </span>
               </div>
@@ -261,7 +260,7 @@ export function Header({
           {/* Center: Spacious Editorial Primary Navigation (Desktop) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-7 text-[13px] font-medium text-[#202820] lg:flex"
+            className="hidden items-center gap-7 text-[13px] font-medium text-[#332725] lg:flex"
           >
             <div
               className="relative"
@@ -271,7 +270,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => handleCategoryClick("all")}
-                className="inline-flex cursor-pointer items-center gap-1 py-2 transition-colors hover:text-[#064E3B]"
+                className="inline-flex cursor-pointer items-center gap-1 py-2 transition-colors hover:text-[#593C3B]"
               >
                 Shop All
                 <ChevronDown className={cn("size-3.5 transition-transform", megaOpen && "rotate-180")} />
@@ -279,8 +278,8 @@ export function Header({
 
               {megaOpen && activeHoverCat && (
                 <div className="absolute top-full left-1/2 z-50 w-[680px] -translate-x-1/2 pt-2">
-                  <div className="grid grid-cols-12 overflow-hidden rounded-md border border-[#D6DCCF] bg-white shadow-[0_24px_60px_rgba(32,40,32,0.12)]">
-                    <div className="col-span-5 border-r border-[#E3E6DC] bg-[#F8F7F0] p-3">
+                  <div className="grid grid-cols-12 overflow-hidden rounded-md border border-[#DEC9C2] bg-white shadow-[0_24px_60px_rgba(51,39,37,0.12)]">
+                    <div className="col-span-5 border-r border-[#EBDCD7] bg-[#FFF5F2] p-3">
                       <div className="max-h-[340px] space-y-0.5 overflow-y-auto">
                         {categories.map((cat) => (
                           <button
@@ -291,15 +290,12 @@ export function Header({
                             className={cn(
                               "flex w-full cursor-pointer items-center justify-between rounded-sm px-3 py-2 text-left text-xs transition-colors",
                               activeHoverCat.slug === cat.slug
-                                ? "bg-white font-semibold text-[#064E3B]"
-                                : "text-[#202820] hover:bg-white/70"
+                                ? "bg-white font-semibold text-[#593C3B]"
+                                : "text-[#332725] hover:bg-white/70"
                             )}
                           >
-                            <span className="inline-flex items-center gap-2 truncate">
-                              <CategoryIcon iconKey={cat.iconKey} className="size-3.5 text-[#064E3B]" />
-                              <span className="truncate">{cat.name}</span>
-                            </span>
-                            <ChevronRight className="size-3 shrink-0 text-[#5B655B]" />
+                            <span className="truncate">{cat.name}</span>
+                            <ChevronRight className="size-3 shrink-0 text-[#6F5A56]" />
                           </button>
                         ))}
                       </div>
@@ -307,19 +303,19 @@ export function Header({
 
                     <div className="col-span-7 flex flex-col justify-between p-5">
                       <div>
-                        <div className="flex items-start justify-between gap-2 border-b border-[#E3E6DC] pb-3">
+                        <div className="flex items-start justify-between gap-2 border-b border-[#EBDCD7] pb-3">
                           <div>
-                            <h4 className="font-heading text-lg font-semibold text-[#202820]">
+                            <h4 className="font-heading text-lg font-semibold text-[#332725]">
                               {activeHoverCat.name}
                             </h4>
-                            <p className="mt-0.5 text-xs text-[#5B655B]">
+                            <p className="mt-0.5 text-xs text-[#6F5A56]">
                               {activeHoverCat.tagline}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleCategoryClick(activeHoverCat.slug)}
-                            className="shrink-0 cursor-pointer text-xs font-semibold text-[#064E3B] underline underline-offset-4"
+                            className="shrink-0 cursor-pointer text-xs font-semibold text-[#593C3B] underline underline-offset-4"
                           >
                             View all
                           </button>
@@ -331,28 +327,28 @@ export function Header({
                               key={sub.slug}
                               type="button"
                               onClick={() => handleCategoryClick(activeHoverCat.slug, sub.slug)}
-                              className="cursor-pointer truncate text-left text-xs text-[#202820] hover:text-[#064E3B] hover:underline"
+                              className="cursor-pointer truncate text-left text-xs text-[#332725] hover:text-[#593C3B] hover:underline"
                             >
                               {sub.name}
                             </button>
                           ))}
                           {activeHoverCat.subcategories.length === 0 && (
-                            <p className="col-span-2 text-xs text-[#5B655B]">
+                            <p className="col-span-2 text-xs text-[#6F5A56]">
                               Browse all products in this collection.
                             </p>
                           )}
                         </div>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-[#E3E6DC] pt-3 text-xs">
-                        <span className="text-[#5B655B]">Need bulk pricing?</span>
+                      <div className="mt-4 flex items-center justify-between border-t border-[#EBDCD7] pt-3 text-xs">
+                        <span className="text-[#6F5A56]">Need bulk pricing?</span>
                         <button
                           type="button"
                           onClick={() => {
                             setMegaOpen(false);
                             onOpenWhatsApp(activeHoverCat.name);
                           }}
-                          className="cursor-pointer font-semibold text-[#064E3B] underline underline-offset-2"
+                          className="cursor-pointer font-semibold text-[#593C3B] underline underline-offset-2"
                         >
                           Ask on WhatsApp
                         </button>
@@ -366,7 +362,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onNavigateTarget("#choco-photocover")}
-              className="cursor-pointer py-2 transition-colors hover:text-[#064E3B]"
+              className="cursor-pointer py-2 transition-colors hover:text-[#593C3B]"
             >
               Photocover
             </button>
@@ -377,7 +373,7 @@ export function Header({
                 if (onOpenComboBuilder) onOpenComboBuilder();
                 else handleCategoryClick("combo-sets");
               }}
-              className="cursor-pointer py-2 transition-colors hover:text-[#064E3B]"
+              className="cursor-pointer py-2 transition-colors hover:text-[#593C3B]"
             >
               Build a Combo
             </button>
@@ -385,7 +381,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onNavigateTarget("#guides")}
-              className="cursor-pointer py-2 transition-colors hover:text-[#064E3B]"
+              className="cursor-pointer py-2 transition-colors hover:text-[#593C3B]"
             >
               How It Works
             </button>
@@ -393,7 +389,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onOpenBulkQuote()}
-              className="cursor-pointer py-2 transition-colors hover:text-[#064E3B]"
+              className="cursor-pointer py-2 transition-colors hover:text-[#593C3B]"
             >
               Bulk Orders
             </button>
@@ -405,20 +401,20 @@ export function Header({
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-label="Toggle search"
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-sm text-[#202820] transition-colors hover:bg-[#EFF3EA] hover:text-[#064E3B]"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-sm text-[#332725] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B]"
             >
               {searchOpen ? <X className="size-4" /> : <Search className="size-4" />}
             </button>
 
             {customer ? (
-              <div className="hidden items-center gap-1.5 rounded-sm border border-[#B6C9A8] bg-[#EFF3EA] px-2.5 py-1 text-xs font-medium text-[#064E3B] sm:inline-flex">
+              <div className="hidden items-center gap-1.5 rounded-sm border border-[#D9A69C] bg-[#F9ECE8] px-2.5 py-1 text-xs font-medium text-[#593C3B] sm:inline-flex">
                 <User className="size-3.5" />
                 <span>{customer.name.split(" ")[0]}</span>
                 <button
                   type="button"
                   onClick={onSignOutCustomer}
                   aria-label="Sign out"
-                  className="ml-0.5 cursor-pointer text-[#064E3B]/70 hover:text-[#064E3B]"
+                  className="ml-0.5 cursor-pointer text-[#593C3B]/70 hover:text-[#593C3B]"
                 >
                   <X className="size-3" />
                 </button>
@@ -427,7 +423,7 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenSignIn}
-                className="hidden cursor-pointer items-center gap-1.5 rounded-sm border border-[#D6DCCF] bg-white px-3 py-1.5 text-xs font-medium text-[#202820] transition-colors hover:border-[#064E3B] hover:text-[#064E3B] sm:inline-flex"
+                className="hidden cursor-pointer items-center gap-1.5 rounded-sm border border-[#DEC9C2] bg-white px-3 py-1.5 text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:inline-flex"
               >
                 <User className="size-3.5" />
                 <span>Sign In</span>
@@ -438,11 +434,11 @@ export function Header({
               type="button"
               onClick={onOpenWishlist}
               aria-label="Wishlist"
-              className="relative hidden size-9 cursor-pointer items-center justify-center rounded-sm text-[#202820] transition-colors hover:bg-[#EFF3EA] hover:text-[#064E3B] sm:inline-flex"
+              className="relative hidden size-9 cursor-pointer items-center justify-center rounded-sm text-[#332725] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B] sm:inline-flex"
             >
               <Heart className="size-4" />
               {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-[#064E3B] text-[9px] font-bold text-white">
+                <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-[#593C3B] text-[9px] font-bold text-white">
                   {wishlistCount}
                 </span>
               )}
@@ -452,11 +448,11 @@ export function Header({
               type="button"
               onClick={onOpenCart}
               aria-label="Open cart"
-              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-sm text-[#202820] transition-colors hover:bg-[#EFF3EA] hover:text-[#064E3B]"
+              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-sm text-[#332725] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B]"
             >
               <ShoppingBag className="size-4" />
               {cartItemCount > 0 && (
-                <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-[#064E3B] text-[9px] font-bold text-white">
+                <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-[#593C3B] text-[9px] font-bold text-white">
                   {cartItemCount}
                 </span>
               )}
@@ -477,9 +473,9 @@ export function Header({
 
         {/* Clean Collapsible Search Row */}
         {searchOpen && (
-          <div className="border-t border-[#E3E6DC] bg-white px-4 py-3 sm:px-6 lg:px-8">
+          <div className="border-t border-[#EBDCD7] bg-white px-4 py-3 sm:px-6 lg:px-8">
             <div className="relative mx-auto max-w-2xl">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#5B655B]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6F5A56]" />
               <Input
                 autoFocus
                 type="search"
@@ -493,7 +489,7 @@ export function Header({
                   type="button"
                   onClick={() => onSearchChange("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#5B655B] hover:text-[#202820]"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#6F5A56] hover:text-[#332725]"
                 >
                   <X className="size-4" />
                 </button>

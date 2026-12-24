@@ -85,24 +85,24 @@ export function ProductCatalogSection({
   return (
     <section
       id="catalog"
-      className="border-b border-[#E3E6DC] bg-[#FFFFFF] py-14 sm:py-20"
+      className="border-b border-[#EBDCD7] bg-[#FFFFFF] py-14 sm:py-20"
       aria-labelledby="catalog-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#064E3B]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#593C3B]">
               Full Catalogue
             </p>
             <h2
               id="catalog-heading"
-              className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#202820] sm:text-3xl"
+              className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#332725] sm:text-3xl"
             >
               Featured Return Gifts &amp; Bestsellers
             </h2>
-            <p className="mt-1 text-xs text-[#5B655B] sm:text-sm">
+            <p className="mt-1 text-xs text-[#6F5A56] sm:text-sm">
               Showing{" "}
-              <strong className="font-semibold text-[#202820]">
+              <strong className="font-semibold text-[#332725]">
                 {products.length}
               </strong>{" "}
               curated products
@@ -116,7 +116,7 @@ export function ProductCatalogSection({
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-sm border-[#D6DCCF] text-[#202820]"
+                className="rounded-sm border-[#DEC9C2] text-[#332725]"
                 onClick={onClearFilters}
               >
                 <FilterX className="size-3.5" />
@@ -128,7 +128,7 @@ export function ProductCatalogSection({
               aria-label="Sort products"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value)}
-              className="h-9 rounded-sm border border-[#D6DCCF] bg-[#FFFFFF] px-3 text-xs font-medium text-[#202820] focus:border-[#064E3B] focus:outline-none"
+              className="h-9 rounded-sm border border-[#DEC9C2] bg-[#FFFFFF] px-3 text-xs font-medium text-[#332725] focus:border-[#593C3B] focus:outline-none"
             >
               <option value="featured">Popular &amp; Bestsellers</option>
               <option value="price-asc">Price: Low to High</option>
@@ -140,7 +140,7 @@ export function ProductCatalogSection({
               <button
                 type="button"
                 onClick={() => onOpenCategoryPage(activeCategorySlug)}
-                className="cursor-pointer border-b border-[#064E3B] pb-0.5 text-xs font-semibold text-[#064E3B] hover:opacity-75"
+                className="cursor-pointer border-b border-[#593C3B] pb-0.5 text-xs font-semibold text-[#593C3B] hover:opacity-75"
               >
                 Full Category &rarr;
               </button>
@@ -149,20 +149,20 @@ export function ProductCatalogSection({
         </div>
 
         {/* Clean Underline Category Filter Strip */}
-        <div className="mt-7 flex items-center gap-6 overflow-x-auto border-b border-[#E3E6DC]">
+        <div className="mt-7 flex items-center gap-6 overflow-x-auto border-b border-[#EBDCD7]">
           <button
             type="button"
             onClick={() => onCategoryChange("all")}
             className={cn(
               "relative shrink-0 cursor-pointer pb-3 text-xs font-semibold transition-colors sm:text-sm",
               activeCategorySlug === "all"
-                ? "text-[#064E3B]"
-                : "text-[#5B655B] hover:text-[#202820]"
+                ? "text-[#593C3B]"
+                : "text-[#6F5A56] hover:text-[#332725]"
             )}
           >
             All Categories
             {activeCategorySlug === "all" && (
-              <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#064E3B]" />
+              <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#593C3B]" />
             )}
           </button>
           {categories.map((cat) => (
@@ -173,13 +173,13 @@ export function ProductCatalogSection({
               className={cn(
                 "relative shrink-0 cursor-pointer pb-3 text-xs font-medium transition-colors sm:text-sm",
                 activeCategorySlug === cat.slug
-                  ? "font-semibold text-[#064E3B]"
-                  : "text-[#5B655B] hover:text-[#202820]"
+                  ? "font-semibold text-[#593C3B]"
+                  : "text-[#6F5A56] hover:text-[#332725]"
               )}
             >
               {cat.name}
               {activeCategorySlug === cat.slug && (
-                <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#064E3B]" />
+                <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#593C3B]" />
               )}
             </button>
           ))}
@@ -190,16 +190,16 @@ export function ProductCatalogSection({
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="aspect-[4/5] animate-pulse rounded-sm border border-[#E3E6DC] bg-[#F8F7F0]"
+                className="aspect-[4/5] animate-pulse rounded-sm border border-[#EBDCD7] bg-[#FFF5F2]"
               />
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="mt-10 border border-[#E3E6DC] bg-[#F8F7F0] p-12 text-center">
-            <h3 className="font-heading text-xl font-medium text-[#202820]">
+          <div className="mt-10 border border-[#EBDCD7] bg-[#FFF5F2] p-12 text-center">
+            <h3 className="font-heading text-xl font-medium text-[#332725]">
               No matching products in this filter
             </h3>
-            <p className="mt-1.5 text-xs text-[#5B655B]">
+            <p className="mt-1.5 text-xs text-[#6F5A56]">
               Reset your filters or send your requirement directly on WhatsApp
               (+91 93634 38753).
             </p>
@@ -238,7 +238,7 @@ export function ProductCatalogSection({
                     className="group flex flex-col justify-between"
                   >
                     <div>
-                      <div className="relative overflow-hidden rounded-sm border border-[#E3E6DC] bg-[#F8F7F0]">
+                      <div className="relative overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFF5F2]">
                         <button
                           type="button"
                           onClick={() => onOpenProduct(product.slug)}
@@ -250,12 +250,12 @@ export function ProductCatalogSection({
                             secondaryImageUrl={product.secondaryImageUrl}
                             images={product.images}
                             alt={product.name}
-                            className="aspect-[4/3] rounded-none border-0 bg-[#F8F7F0]"
+                            className="aspect-[4/3] rounded-none border-0 bg-[#FFF5F2]"
                           />
                         </button>
 
                         {product.badgeText && (
-                          <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-3rem)] truncate bg-[#FFFFFF]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#064E3B]">
+                          <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-3rem)] truncate bg-[#FFFFFF]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#593C3B]">
                             {product.badgeText}
                           </span>
                         )}
@@ -264,45 +264,45 @@ export function ProductCatalogSection({
                           type="button"
                           onClick={() => onToggleWishlist(product.id)}
                           aria-label={`Shortlist ${product.name}`}
-                          className="absolute top-2.5 right-2.5 flex size-7.5 cursor-pointer items-center justify-center rounded-full border border-[#E3E6DC] bg-[#FFFFFF]/95 text-[#202820] transition-colors hover:border-[#064E3B] sm:size-8"
+                          className="absolute top-2.5 right-2.5 flex size-7.5 cursor-pointer items-center justify-center rounded-full border border-[#EBDCD7] bg-[#FFFFFF]/95 text-[#332725] transition-colors hover:border-[#593C3B] sm:size-8"
                         >
                           <Heart
                             className={cn(
                               "size-3.5",
-                              isWishlisted && "fill-[#064E3B] text-[#064E3B]"
+                              isWishlisted && "fill-[#593C3B] text-[#593C3B]"
                             )}
                           />
                         </button>
                       </div>
 
-                      <h3 className="mt-3 line-clamp-2 font-heading text-sm font-medium leading-snug text-[#202820] sm:text-base">
+                      <h3 className="mt-3 line-clamp-2 font-heading text-sm font-medium leading-snug text-[#332725] sm:text-base">
                         <button
                           type="button"
                           onClick={() => onOpenProduct(product.slug)}
-                          className="cursor-pointer text-left transition-colors hover:text-[#064E3B]"
+                          className="cursor-pointer text-left transition-colors hover:text-[#593C3B]"
                         >
                           {product.name}
                         </button>
                       </h3>
                     </div>
 
-                    <div className="mt-3 border-t border-[#E3E6DC] pt-2.5">
+                    <div className="mt-3 border-t border-[#EBDCD7] pt-2.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-1">
                         <div className="flex items-baseline gap-1.5">
                           {product.compareAtPrice && (
-                            <span className="text-[11px] text-[#5B655B] line-through">
+                            <span className="text-[11px] text-[#6F5A56] line-through">
                               {formatINR(product.compareAtPrice)}
                             </span>
                           )}
-                          <span className="font-heading text-sm font-medium text-[#202820] sm:text-base">
+                          <span className="font-heading text-sm font-medium text-[#332725] sm:text-base">
                             {formatINR(product.price)}
                           </span>
-                          <span className="text-[10px] text-[#5B655B]">
+                          <span className="text-[10px] text-[#6F5A56]">
                             /pc
                           </span>
                         </div>
 
-                        <span className="text-[10px] font-semibold text-[#064E3B]">
+                        <span className="text-[10px] font-semibold text-[#593C3B]">
                           Member {formatINR(memberPrice)}
                         </span>
                       </div>
@@ -331,7 +331,7 @@ export function ProductCatalogSection({
                           type="button"
                           aria-label={`Ask on WhatsApp about ${product.name}`}
                           onClick={() => onOpenWhatsApp(product.name)}
-                          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] text-[#064E3B] transition-colors hover:bg-[#EFF3EA]"
+                          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#DEC9C2] text-[#593C3B] transition-colors hover:bg-[#F9ECE8]"
                         >
                           <MessageCircle className="size-3.5" />
                         </button>
@@ -346,7 +346,7 @@ export function ProductCatalogSection({
                               );
                             }
                           }}
-                          className="hidden size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] text-[#5B655B] transition-colors hover:border-[#064E3B] hover:text-[#064E3B] sm:inline-flex"
+                          className="hidden size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#DEC9C2] text-[#6F5A56] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:inline-flex"
                         >
                           <Share2 className="size-3.5" />
                         </button>

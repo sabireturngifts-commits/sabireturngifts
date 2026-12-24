@@ -40,43 +40,43 @@ export function Footer({
   };
 
   return (
-    <footer className="bg-[#064E3B] text-[#F8F7F0]">
+    <footer className="bg-[#593C3B] text-[#FFF5F2]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4">
             <div className="inline-flex items-center gap-2.5">
-              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#B6C9A8]/60 bg-[#0e0b09] p-0.5">
+              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D9A69C]/60 bg-[#0e0b09] p-0.5">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Gold Monogram"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
-              <span className="font-heading text-2xl font-semibold text-[#F8F7F0]">
+              <span className="font-heading text-2xl font-semibold text-[#FFF5F2]">
                 Sabi Return Gifts
               </span>
             </div>
 
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#F8F7F0]/80">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#FFF5F2]/80">
               {storeInfo.aboutSummary}
             </p>
 
-            <div className="mt-5 space-y-2 text-xs text-[#F8F7F0]/85">
+            <div className="mt-5 space-y-2 text-xs text-[#FFF5F2]/85">
               <div className="flex items-center gap-2.5">
-                <MapPin className="size-3.5 shrink-0 text-[#B6C9A8]" />
+                <MapPin className="size-3.5 shrink-0 text-[#D9A69C]" />
                 <span>{storeInfo.contact.location}</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="size-3.5 shrink-0 text-[#B6C9A8]" />
+                <Phone className="size-3.5 shrink-0 text-[#D9A69C]" />
                 <span>+91 93634 38753</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Mail className="size-3.5 shrink-0 text-[#B6C9A8]" />
+                <Mail className="size-3.5 shrink-0 text-[#D9A69C]" />
                 <span>{storeInfo.contact.email}</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Truck className="size-3.5 shrink-0 text-[#B6C9A8]" />
+                <Truck className="size-3.5 shrink-0 text-[#D9A69C]" />
                 <span>{storeInfo.panIndiaDelivery}</span>
               </div>
             </div>
@@ -84,7 +84,7 @@ export function Footer({
 
           {/* Categories Ledger */}
           <div className="lg:col-span-4">
-            <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#B6C9A8] uppercase">
+            <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#D9A69C] uppercase">
               Gift Collections
             </h3>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
@@ -93,7 +93,7 @@ export function Footer({
                   <button
                     type="button"
                     onClick={() => onSelectCategory(cat.slug)}
-                    className="cursor-pointer text-left text-[#F8F7F0]/85 transition-colors hover:text-[#B6C9A8]"
+                    className="cursor-pointer text-left text-[#FFF5F2]/85 transition-colors hover:text-[#D9A69C]"
                   >
                     {cat.name}
                   </button>
@@ -104,10 +104,10 @@ export function Footer({
 
           {/* Catalog Updates & Direct Support */}
           <div className="lg:col-span-4">
-            <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#B6C9A8] uppercase">
+            <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#D9A69C] uppercase">
               Receive Seasonal Catalogs
             </h3>
-            <p className="mt-3 text-sm leading-relaxed text-[#F8F7F0]/80">
+            <p className="mt-3 text-sm leading-relaxed text-[#FFF5F2]/80">
               Get new photocover chocolate designs, festival hampers, and bulk pricing sheets.
             </p>
             <form onSubmit={handleSubscribe} className="mt-4 flex gap-2">
@@ -117,18 +117,18 @@ export function Footer({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Your email address"
-                className="h-10 border-[#B6C9A8]/40 bg-[#04392B] text-[#F8F7F0] placeholder:text-[#F8F7F0]/55 focus:border-[#B6C9A8]"
+                className="h-10 border-[#D9A69C]/40 bg-[#432C2B] text-[#FFF5F2] placeholder:text-[#FFF5F2]/55 focus:border-[#D9A69C]"
               />
               <Button
                 type="submit"
                 disabled={submitting}
-                className="bg-[#B6C9A8] px-4 text-[#064E3B] hover:bg-white"
+                className="bg-[#D9A69C] px-4 text-[#593C3B] hover:bg-white"
               >
                 {submitting ? "..." : "Join"}
               </Button>
             </form>
             {statusMessage && (
-              <p className="mt-2 text-xs text-[#B6C9A8]">{statusMessage}</p>
+              <p className="mt-2 text-xs text-[#D9A69C]">{statusMessage}</p>
             )}
 
             <div className="mt-6">
@@ -144,7 +144,7 @@ export function Footer({
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#F8F7F0]/15 pt-6 text-xs text-[#F8F7F0]/70 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#FFF5F2]/15 pt-6 text-xs text-[#FFF5F2]/70 sm:flex-row">
           <p>© {new Date().getFullYear()} Sabi Return Gifts. All rights reserved.</p>
           <div className="flex items-center gap-5">
             <span>Customised Return Gifts Across India</span>

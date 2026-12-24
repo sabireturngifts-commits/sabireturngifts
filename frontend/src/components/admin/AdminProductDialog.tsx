@@ -341,23 +341,23 @@ export function AdminProductDialog({
             }}
             className={`rounded-lg border border-dashed p-4 transition-colors ${
               dragOverGallery
-                ? "border-[#064E3B] bg-[#FFFFFF]"
-                : "border-[#064E3B]/30 bg-[#F8F7F0]"
+                ? "border-[#593C3B] bg-[#FFFFFF]"
+                : "border-[#593C3B]/30 bg-[#FFF5F2]"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div>
-                <div className="text-xs font-bold text-[#202820]">
+                <div className="text-xs font-bold text-[#332725]">
                   Product Images ({galleryImages.length} uploaded • Auto-WebP)
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#5B655B]">
+                <p className="mt-0.5 text-[11px] text-[#6F5A56]">
                   Image #1 is the Main photo. Tick <strong>Hover Image</strong> on any photo
                   to show it when cursor hovers on Desktop. On Mobile, all images rotate
                   automatically.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded bg-[#064E3B] px-3 py-1.5 text-[11px] font-semibold text-[#F8F7F0] hover:bg-[#04392B]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded bg-[#593C3B] px-3 py-1.5 text-[11px] font-semibold text-[#FFF5F2] hover:bg-[#432C2B]">
                   {uploadingImage ? (
                     <Loader2 className="size-3.5 animate-spin" />
                   ) : (
@@ -378,7 +378,7 @@ export function AdminProductDialog({
                     }}
                   />
                 </label>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#E3E6DC] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#202820] hover:bg-[#FFFFFF]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#332725] hover:bg-[#FFFFFF]">
                   <Crop className="size-3.5" />
                   Crop &amp; Add
                   <input
@@ -401,9 +401,9 @@ export function AdminProductDialog({
             </div>
 
             {galleryImages.length === 0 ? (
-              <div className="mt-3 flex flex-col items-center justify-center rounded-md border border-[#E3E6DC] bg-[#FFFFFF] py-6 text-center">
-                <ImagePlus className="size-6 text-[#5B655B]" />
-                <p className="mt-1.5 text-xs text-[#5B655B]">
+              <div className="mt-3 flex flex-col items-center justify-center rounded-md border border-[#EBDCD7] bg-[#FFFFFF] py-6 text-center">
+                <ImagePlus className="size-6 text-[#6F5A56]" />
+                <p className="mt-1.5 text-xs text-[#6F5A56]">
                   <strong>Drag &amp; drop product photos here</strong>, or click{" "}
                   <strong>+ Add Images</strong> / <strong>Crop &amp; Add</strong> (4:3 auto-WebP).
                 </p>
@@ -430,29 +430,29 @@ export function AdminProductDialog({
                         }
                       }}
                       title="Drag & drop a new image onto this card to replace it"
-                      className="flex flex-col justify-between rounded-md border border-[#E3E6DC] bg-[#FFFFFF] p-2.5 shadow-xs transition-colors hover:border-[#064E3B]/40"
+                      className="flex flex-col justify-between rounded-md border border-[#EBDCD7] bg-[#FFFFFF] p-2.5 shadow-xs transition-colors hover:border-[#593C3B]/40"
                     >
                       <div className="flex items-start gap-2.5">
-                        <div className="relative size-16 shrink-0 overflow-hidden rounded border border-[#E3E6DC] bg-[#F8F7F0]">
+                        <div className="relative size-16 shrink-0 overflow-hidden rounded border border-[#EBDCD7] bg-[#FFF5F2]">
                           <img
                             src={resolveMediaUrl(url)}
                             alt={`Product photo ${idx + 1}`}
                             className="h-full w-full object-cover"
                           />
-                          <span className="absolute top-0.5 left-0.5 rounded bg-[#202820]/75 border border-[#064E3B]/35 px-1 py-0.5 text-[9px] font-bold text-[#064E3B]">
+                          <span className="absolute top-0.5 left-0.5 rounded bg-[#332725]/75 border border-[#593C3B]/35 px-1 py-0.5 text-[9px] font-bold text-[#593C3B]">
                             {isMain ? "Main" : `#${idx + 1}`}
                           </span>
                         </div>
 
                         <div className="min-w-0 flex-1 space-y-1.5">
-                          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#202820]">
+                          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#332725]">
                             <input
                               type="checkbox"
                               checked={isHover}
                               onChange={(e) =>
                                 setHoverImageUrl(e.target.checked ? url : "")
                               }
-                              className="size-3.5 accent-[#064E3B]"
+                              className="size-3.5 accent-[#593C3B]"
                             />
                             Hover Image (2nd)
                           </label>
@@ -466,12 +466,12 @@ export function AdminProductDialog({
                                 setCropInitialUrl(resolveMediaUrl(url) ?? url);
                                 setCropOpen(true);
                               }}
-                              className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-[#064E3B] hover:underline"
+                              className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-[#593C3B] hover:underline"
                             >
                               <Crop className="size-3" />
                               Edit Crop
                             </button>
-                            <label className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-[#064E3B] hover:underline">
+                            <label className="inline-flex cursor-pointer items-center gap-0.5 text-[10px] font-semibold text-[#593C3B] hover:underline">
                               <UploadCloud className="size-3" />
                               Replace
                               <input
@@ -490,7 +490,7 @@ export function AdminProductDialog({
                               <button
                                 type="button"
                                 onClick={() => handleSetMainImage(url)}
-                                className="cursor-pointer text-[10px] font-semibold text-[#064E3B] hover:underline"
+                                className="cursor-pointer text-[10px] font-semibold text-[#593C3B] hover:underline"
                               >
                                 Make Main
                               </button>
@@ -516,7 +516,7 @@ export function AdminProductDialog({
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label htmlFor="adm-name" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-name" className="block text-xs font-semibold text-[#332725]">
                 Product Name *
               </label>
               <Input
@@ -529,7 +529,7 @@ export function AdminProductDialog({
               />
             </div>
             <div>
-              <label htmlFor="adm-sku" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-sku" className="block text-xs font-semibold text-[#332725]">
                 SKU Code (Auto if blank)
               </label>
               <Input
@@ -544,7 +544,7 @@ export function AdminProductDialog({
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <label htmlFor="adm-cat" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-cat" className="block text-xs font-semibold text-[#332725]">
                 Main Category *
               </label>
               <select
@@ -559,7 +559,7 @@ export function AdminProductDialog({
                   const found = categories.find((c) => c.slug === nextCat);
                   setSubcategorySlug(found?.subcategories[0]?.slug ?? "general");
                 }}
-                className="mt-1 flex h-10 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 text-xs text-[#202820]"
+                className="mt-1 flex h-10 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 text-xs text-[#332725]"
               >
                 {categories.map((cat) => (
                   <option key={cat.slug} value={cat.slug}>
@@ -570,14 +570,14 @@ export function AdminProductDialog({
             </div>
 
             <div>
-              <label htmlFor="adm-sub" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-sub" className="block text-xs font-semibold text-[#332725]">
                 Sub-Category *
               </label>
               <select
                 id="adm-sub"
                 value={resolvedSubSlug}
                 onChange={(e) => setSubcategorySlug(e.target.value)}
-                className="mt-1 flex h-10 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 text-xs text-[#202820]"
+                className="mt-1 flex h-10 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 text-xs text-[#332725]"
               >
                 {flattenedSubs.length === 0 ? (
                   <option value="general">General (Add sub-categories in Categories tab)</option>
@@ -594,7 +594,7 @@ export function AdminProductDialog({
 
           <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
             <div>
-              <label htmlFor="adm-price" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-price" className="block text-xs font-semibold text-[#332725]">
                 Price (INR) *
               </label>
               <Input
@@ -608,7 +608,7 @@ export function AdminProductDialog({
               />
             </div>
             <div>
-              <label htmlFor="adm-mrp" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-mrp" className="block text-xs font-semibold text-[#332725]">
                 Compare At (MRP)
               </label>
               <Input
@@ -622,7 +622,7 @@ export function AdminProductDialog({
               />
             </div>
             <div>
-              <label htmlFor="adm-moq" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-moq" className="block text-xs font-semibold text-[#332725]">
                 Min Order Qty *
               </label>
               <Input
@@ -636,7 +636,7 @@ export function AdminProductDialog({
               />
             </div>
             <div>
-              <label htmlFor="adm-unit" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-unit" className="block text-xs font-semibold text-[#332725]">
                 Unit Label
               </label>
               <Input
@@ -651,7 +651,7 @@ export function AdminProductDialog({
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             <div>
-              <label htmlFor="adm-dispatch" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-dispatch" className="block text-xs font-semibold text-[#332725]">
                 Dispatch Timeline
               </label>
               <Input
@@ -662,7 +662,7 @@ export function AdminProductDialog({
               />
             </div>
             <div>
-              <label htmlFor="adm-order" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-order" className="block text-xs font-semibold text-[#332725]">
                 Display Order (1 = First)
               </label>
               <Input
@@ -675,7 +675,7 @@ export function AdminProductDialog({
               />
             </div>
             <div>
-              <label htmlFor="adm-badge" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-badge" className="block text-xs font-semibold text-[#332725]">
                 Highlight Badge (Optional)
               </label>
               <Input
@@ -689,7 +689,7 @@ export function AdminProductDialog({
           </div>
 
           <div>
-            <label htmlFor="adm-short" className="block text-xs font-semibold text-[#202820]">
+            <label htmlFor="adm-short" className="block text-xs font-semibold text-[#332725]">
               Short Description *
             </label>
             <Input
@@ -703,7 +703,7 @@ export function AdminProductDialog({
           </div>
 
           <div>
-            <label htmlFor="adm-desc" className="block text-xs font-semibold text-[#202820]">
+            <label htmlFor="adm-desc" className="block text-xs font-semibold text-[#332725]">
               Full Description
             </label>
             <textarea
@@ -712,13 +712,13 @@ export function AdminProductDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Detailed materials, dimensions, and customisation notes"
-              className="mt-1 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#202820] focus:border-[#064E3B] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#332725] focus:border-[#593C3B] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <label htmlFor="adm-occ" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-occ" className="block text-xs font-semibold text-[#332725]">
                 Occasion Slugs (comma-separated)
               </label>
               <Input
@@ -730,7 +730,7 @@ export function AdminProductDialog({
               />
             </div>
             <div>
-              <label htmlFor="adm-cust" className="block text-xs font-semibold text-[#202820]">
+              <label htmlFor="adm-cust" className="block text-xs font-semibold text-[#332725]">
                 Customisation Options (comma-separated)
               </label>
               <Input
@@ -743,7 +743,7 @@ export function AdminProductDialog({
           </div>
 
           <div>
-            <label htmlFor="adm-high" className="block text-xs font-semibold text-[#202820]">
+            <label htmlFor="adm-high" className="block text-xs font-semibold text-[#332725]">
               Key Highlights (one per line)
             </label>
             <textarea
@@ -751,17 +751,17 @@ export function AdminProductDialog({
               rows={2}
               value={highlightsInput}
               onChange={(e) => setHighlightsInput(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#202820] focus:border-[#064E3B] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#332725] focus:border-[#593C3B] focus:outline-none"
             />
           </div>
 
-          <div className="flex flex-wrap gap-5 rounded-md border border-[#E3E6DC] bg-[#F8F7F0] px-4 py-3 text-xs font-medium text-[#202820]">
+          <div className="flex flex-wrap gap-5 rounded-md border border-[#EBDCD7] bg-[#FFF5F2] px-4 py-3 text-xs font-medium text-[#332725]">
             <label className="inline-flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
                 checked={featured}
                 onChange={(e) => setFeatured(e.target.checked)}
-                className="size-4 accent-[#064E3B]"
+                className="size-4 accent-[#593C3B]"
               />
               Featured on Home Page
             </label>
@@ -770,7 +770,7 @@ export function AdminProductDialog({
                 type="checkbox"
                 checked={bestseller}
                 onChange={(e) => setBestseller(e.target.checked)}
-                className="size-4 accent-[#064E3B]"
+                className="size-4 accent-[#593C3B]"
               />
               Bestseller
             </label>
@@ -779,7 +779,7 @@ export function AdminProductDialog({
                 type="checkbox"
                 checked={customisable}
                 onChange={(e) => setCustomisable(e.target.checked)}
-                className="size-4 accent-[#064E3B]"
+                className="size-4 accent-[#593C3B]"
               />
               Customisable
             </label>
@@ -788,7 +788,7 @@ export function AdminProductDialog({
                 type="checkbox"
                 checked={inStock}
                 onChange={(e) => setInStock(e.target.checked)}
-                className="size-4 accent-[#064E3B]"
+                className="size-4 accent-[#593C3B]"
               />
               In Stock
             </label>

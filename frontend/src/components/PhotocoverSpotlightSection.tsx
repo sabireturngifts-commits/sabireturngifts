@@ -102,23 +102,23 @@ export function PhotocoverSpotlightSection({
   return (
     <section
       id="choco-photocover"
-      className="border-b border-[#E3E6DC] bg-[#FFFFFF] py-14 sm:py-20"
+      className="border-b border-[#EBDCD7] bg-[#FFFFFF] py-14 sm:py-20"
       aria-labelledby="photocover-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header & Editorial Split */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#064E3B]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#593C3B]">
               Signature Studio
             </p>
             <h2
               id="photocover-heading"
-              className="mt-1.5 font-heading text-3xl font-medium tracking-tight text-[#202820] sm:text-4xl"
+              className="mt-1.5 font-heading text-3xl font-medium tracking-tight text-[#332725] sm:text-4xl"
             >
               {spotlightCat.name}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#5B655B]">
+            <p className="mt-2 text-sm leading-relaxed text-[#6F5A56]">
               {spotlightCat.tagline ||
                 "Custom photo-printed chocolate wrappers crafted with your family photo, event date, and celebration theme."}
             </p>
@@ -127,7 +127,7 @@ export function PhotocoverSpotlightSection({
           <button
             type="button"
             onClick={() => onOpenCategoryPage(spotlightCat.slug, activeSub?.slug)}
-            className="inline-flex w-fit cursor-pointer items-center gap-2 border-b border-[#064E3B] pb-0.5 text-xs font-semibold text-[#064E3B] transition-opacity hover:opacity-75"
+            className="inline-flex w-fit cursor-pointer items-center gap-2 border-b border-[#593C3B] pb-0.5 text-xs font-semibold text-[#593C3B] transition-opacity hover:opacity-75"
           >
             View Full Collection
             <ArrowRight className="size-3.5" />
@@ -136,7 +136,7 @@ export function PhotocoverSpotlightSection({
 
         {/* Clean Underline Sub-Category Tabs */}
         {subCategories.length > 0 && (
-          <div className="mt-8 flex items-center gap-6 overflow-x-auto border-b border-[#E3E6DC]">
+          <div className="mt-8 flex items-center gap-6 overflow-x-auto border-b border-[#EBDCD7]">
             {subCategories.slice(0, 6).map((sub) => {
               const isSelected = activeSub?.slug === sub.slug;
               const count = categoryProducts.filter(
@@ -150,8 +150,8 @@ export function PhotocoverSpotlightSection({
                   className={cn(
                     "relative shrink-0 cursor-pointer pb-3 text-sm font-medium transition-colors",
                     isSelected
-                      ? "text-[#064E3B]"
-                      : "text-[#5B655B] hover:text-[#202820]"
+                      ? "text-[#593C3B]"
+                      : "text-[#6F5A56] hover:text-[#332725]"
                   )}
                 >
                   <span>{sub.name}</span>
@@ -159,7 +159,7 @@ export function PhotocoverSpotlightSection({
                     ({count})
                   </span>
                   {isSelected && (
-                    <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#064E3B]" />
+                    <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#593C3B]" />
                   )}
                 </button>
               );
@@ -170,34 +170,34 @@ export function PhotocoverSpotlightSection({
               className={cn(
                 "relative shrink-0 cursor-pointer pb-3 text-sm font-medium transition-colors",
                 selectedSlug === "all"
-                  ? "text-[#064E3B]"
-                  : "text-[#5B655B] hover:text-[#202820]"
+                  ? "text-[#593C3B]"
+                  : "text-[#6F5A56] hover:text-[#332725]"
               )}
             >
               All ({categoryProducts.length})
               {selectedSlug === "all" && (
-                <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#064E3B]" />
+                <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#593C3B]" />
               )}
             </button>
           </div>
         )}
 
         {visibleProducts.length === 0 ? (
-          <div className="py-12 text-center text-sm text-[#5B655B]">
+          <div className="py-12 text-center text-sm text-[#6F5A56]">
             No products in this sub-category yet. Add products under{" "}
-            <strong className="text-[#202820]">{spotlightCat.name}</strong> in
+            <strong className="text-[#332725]">{spotlightCat.name}</strong> in
             Admin &rarr; Products &amp; Uploads.
           </div>
         ) : (
           <div className="mt-10 space-y-12">
             {/* Lead Feature Product — Horizontal Asymmetric Editorial Split */}
             {leadProduct && (
-              <div className="grid grid-cols-1 items-center gap-8 border-b border-[#E3E6DC] pb-12 lg:grid-cols-12 lg:gap-12">
+              <div className="grid grid-cols-1 items-center gap-8 border-b border-[#EBDCD7] pb-12 lg:grid-cols-12 lg:gap-12">
                 <div className="lg:col-span-7">
                   <button
                     type="button"
                     onClick={() => onOpenProduct(leadProduct.slug)}
-                    className="block w-full cursor-pointer overflow-hidden rounded-sm border border-[#E3E6DC] bg-[#EFF3EA] p-2 sm:p-3 focus:outline-none"
+                    className="block w-full cursor-pointer overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#F9ECE8] p-2 sm:p-3 focus:outline-none"
                   >
                     <ProductVisual
                       visualType={leadProduct.visualType}
@@ -205,16 +205,16 @@ export function PhotocoverSpotlightSection({
                       secondaryImageUrl={leadProduct.secondaryImageUrl}
                       images={leadProduct.images}
                       alt={leadProduct.name}
-                      className="aspect-[4/3] rounded-none border-0 bg-[#EFF3EA]"
+                      className="aspect-[4/3] rounded-none border-0 bg-[#F9ECE8]"
                     />
                   </button>
                 </div>
 
                 <div className="lg:col-span-5">
-                  <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#064E3B]">
+                  <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#593C3B]">
                     <span>{leadProduct.badgeText || "Featured Edit"}</span>
-                    <span className="text-[#D6DCCF]">•</span>
-                    <span className="text-[#5B655B]">
+                    <span className="text-[#DEC9C2]">•</span>
+                    <span className="text-[#6F5A56]">
                       Min {leadProduct.minOrderQty} pcs
                     </span>
                   </div>
@@ -222,29 +222,29 @@ export function PhotocoverSpotlightSection({
                   <button
                     type="button"
                     onClick={() => onOpenProduct(leadProduct.slug)}
-                    className="mt-3 block cursor-pointer text-left font-heading text-2xl font-medium leading-snug text-[#202820] transition-colors hover:text-[#064E3B] sm:text-3xl"
+                    className="mt-3 block cursor-pointer text-left font-heading text-2xl font-medium leading-snug text-[#332725] transition-colors hover:text-[#593C3B] sm:text-3xl"
                   >
                     {leadProduct.name}
                   </button>
 
                   {leadProduct.shortDescription && (
-                    <p className="mt-3 text-sm leading-relaxed text-[#5B655B]">
+                    <p className="mt-3 text-sm leading-relaxed text-[#6F5A56]">
                       {leadProduct.shortDescription}
                     </p>
                   )}
 
-                  <div className="mt-6 flex flex-wrap items-baseline gap-3 border-t border-[#E3E6DC] pt-5">
+                  <div className="mt-6 flex flex-wrap items-baseline gap-3 border-t border-[#EBDCD7] pt-5">
                     {leadProduct.compareAtPrice &&
                       leadProduct.compareAtPrice > leadProduct.price && (
-                        <span className="text-sm text-[#5B655B] line-through">
+                        <span className="text-sm text-[#6F5A56] line-through">
                           {formatINR(leadProduct.compareAtPrice)}
                         </span>
                       )}
-                    <span className="font-heading text-2xl font-medium text-[#202820]">
+                    <span className="font-heading text-2xl font-medium text-[#332725]">
                       {formatINR(leadProduct.price)}
                     </span>
-                    <span className="text-xs text-[#5B655B]">/ pc</span>
-                    <span className="ml-auto bg-[#EFF3EA] px-2.5 py-1 text-[11px] font-semibold text-[#064E3B]">
+                    <span className="text-xs text-[#6F5A56]">/ pc</span>
+                    <span className="ml-auto bg-[#F9ECE8] px-2.5 py-1 text-[11px] font-semibold text-[#593C3B]">
                       Member{" "}
                       {formatINR(
                         getMemberPrice(leadProduct.price, memberDiscountPercent)
@@ -275,7 +275,7 @@ export function PhotocoverSpotlightSection({
                       type="button"
                       variant="outline"
                       size="default"
-                      className="rounded-sm border-[#064E3B]/30 text-[#064E3B] hover:bg-[#EFF3EA]"
+                      className="rounded-sm border-[#593C3B]/30 text-[#593C3B] hover:bg-[#F9ECE8]"
                       onClick={() =>
                         onOpenWhatsApp(
                           `${leadProduct.name} (${formatINR(leadProduct.price)} ${leadProduct.unitLabel})`
@@ -289,7 +289,7 @@ export function PhotocoverSpotlightSection({
                       type="button"
                       onClick={() => void handleShare(leadProduct)}
                       aria-label={`Share ${leadProduct.name}`}
-                      className="inline-flex size-10 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] text-[#202820] transition-colors hover:border-[#064E3B] hover:text-[#064E3B]"
+                      className="inline-flex size-10 cursor-pointer items-center justify-center rounded-sm border border-[#DEC9C2] text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B]"
                     >
                       <Share2 className="size-4" />
                     </button>
@@ -317,7 +317,7 @@ export function PhotocoverSpotlightSection({
                         <button
                           type="button"
                           onClick={() => onOpenProduct(product.slug)}
-                          className="relative block w-full cursor-pointer overflow-hidden rounded-sm border border-[#E3E6DC] bg-[#F8F7F0] focus:outline-none"
+                          className="relative block w-full cursor-pointer overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFF5F2] focus:outline-none"
                         >
                           <ProductVisual
                             visualType={product.visualType}
@@ -325,10 +325,10 @@ export function PhotocoverSpotlightSection({
                             secondaryImageUrl={product.secondaryImageUrl}
                             images={product.images}
                             alt={product.name}
-                            className="aspect-[4/3] rounded-none border-0 bg-[#F8F7F0]"
+                            className="aspect-[4/3] rounded-none border-0 bg-[#FFF5F2]"
                           />
                           {product.badgeText && (
-                            <span className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#064E3B]">
+                            <span className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#593C3B]">
                               {product.badgeText}
                             </span>
                           )}
@@ -337,29 +337,29 @@ export function PhotocoverSpotlightSection({
                         <button
                           type="button"
                           onClick={() => onOpenProduct(product.slug)}
-                          className="mt-3 block cursor-pointer text-left font-heading text-sm font-medium leading-snug text-[#202820] transition-colors group-hover:text-[#064E3B] sm:text-base"
+                          className="mt-3 block cursor-pointer text-left font-heading text-sm font-medium leading-snug text-[#332725] transition-colors group-hover:text-[#593C3B] sm:text-base"
                         >
                           <span className="line-clamp-2">{product.name}</span>
                         </button>
                       </div>
 
-                      <div className="mt-3 border-t border-[#E3E6DC] pt-2.5">
+                      <div className="mt-3 border-t border-[#EBDCD7] pt-2.5">
                         <div className="flex flex-wrap items-baseline justify-between gap-1">
                           <div className="flex items-baseline gap-1.5">
                             {product.compareAtPrice &&
                               product.compareAtPrice > product.price && (
-                                <span className="text-[11px] text-[#5B655B] line-through">
+                                <span className="text-[11px] text-[#6F5A56] line-through">
                                   {formatINR(product.compareAtPrice)}
                                 </span>
                               )}
-                            <span className="font-heading text-sm font-medium text-[#202820] sm:text-base">
+                            <span className="font-heading text-sm font-medium text-[#332725] sm:text-base">
                               {formatINR(product.price)}
                             </span>
-                            <span className="text-[10px] text-[#5B655B]">
+                            <span className="text-[10px] text-[#6F5A56]">
                               /pc
                             </span>
                           </div>
-                          <span className="text-[10px] font-semibold text-[#064E3B]">
+                          <span className="text-[10px] font-semibold text-[#593C3B]">
                             Member {formatINR(memberPrice)}
                           </span>
                         </div>
@@ -391,7 +391,7 @@ export function PhotocoverSpotlightSection({
                               )
                             }
                             aria-label={`Order ${product.name} on WhatsApp`}
-                            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] bg-transparent text-[#064E3B] transition-colors hover:bg-[#EFF3EA]"
+                            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#DEC9C2] bg-transparent text-[#593C3B] transition-colors hover:bg-[#F9ECE8]"
                           >
                             <MessageCircle className="size-3.5" />
                           </button>
@@ -399,7 +399,7 @@ export function PhotocoverSpotlightSection({
                             type="button"
                             onClick={() => void handleShare(product)}
                             aria-label={`Share ${product.name}`}
-                            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] bg-transparent text-[#5B655B] transition-colors hover:border-[#064E3B] hover:text-[#064E3B]"
+                            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#DEC9C2] bg-transparent text-[#6F5A56] transition-colors hover:border-[#593C3B] hover:text-[#593C3B]"
                           >
                             <Share2 className="size-3.5" />
                           </button>

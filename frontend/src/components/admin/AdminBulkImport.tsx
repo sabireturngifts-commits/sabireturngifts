@@ -132,13 +132,13 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-6 sm:flex-row sm:items-center">
         <div>
           <Badge variant="pink">Batch Catalog Loader</Badge>
-          <h2 className="mt-2 font-heading text-xl font-bold text-[#202820]">
+          <h2 className="mt-2 font-heading text-xl font-bold text-[#332725]">
             Bulk Upload Products via CSV or JSON
           </h2>
-          <p className="mt-1 text-xs text-[#5B655B]">
+          <p className="mt-1 text-xs text-[#6F5A56]">
             Upload a `.csv` or `.json` file (or paste rows directly) to add or update multiple
             return gifts in one action.
           </p>
@@ -149,7 +149,7 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
             <Download className="size-4" />
             Download CSV Template
           </Button>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#064E3B] px-4 py-2 text-xs font-semibold text-[#F8F7F0] hover:bg-[#04392B]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#593C3B] px-4 py-2 text-xs font-semibold text-[#FFF5F2] hover:bg-[#432C2B]">
             <FileSpreadsheet className="size-4" />
             Load CSV / JSON File
             <input
@@ -165,8 +165,8 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
         </div>
       </div>
 
-      <div className="rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-6">
-        <label htmlFor="bulk-textarea" className="block text-xs font-semibold text-[#202820]">
+      <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-6">
+        <label htmlFor="bulk-textarea" className="block text-xs font-semibold text-[#332725]">
           CSV or JSON Data Input
         </label>
         <textarea
@@ -174,7 +174,7 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
           rows={7}
           value={rawInput}
           onChange={(e) => handleParse(e.target.value)}
-          className="mt-2 w-full rounded-md border border-[#E3E6DC] bg-[#F8F7F0] p-3.5 font-mono text-xs text-[#202820] focus:border-[#064E3B] focus:outline-none"
+          className="mt-2 w-full rounded-md border border-[#EBDCD7] bg-[#FFF5F2] p-3.5 font-mono text-xs text-[#332725] focus:border-[#593C3B] focus:outline-none"
         />
 
         {error && (
@@ -193,7 +193,7 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
         {/* Preview Table */}
         <div className="mt-5">
           <div className="flex items-center justify-between">
-            <h3 className="font-heading text-sm font-bold text-[#202820]">
+            <h3 className="font-heading text-sm font-bold text-[#332725]">
               Parsed Preview ({parsedPreview.length} rows ready)
             </h3>
             <Button
@@ -208,9 +208,9 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
             </Button>
           </div>
 
-          <div className="mt-3 overflow-x-auto rounded-md border border-[#E3E6DC]">
+          <div className="mt-3 overflow-x-auto rounded-md border border-[#EBDCD7]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E3E6DC] bg-[#1E1D1A] text-[#202820]">
+              <thead className="border-b border-[#EBDCD7] bg-[#1E1D1A] text-[#332725]">
                 <tr>
                   <th className="px-3.5 py-2.5 font-semibold">SKU</th>
                   <th className="px-3.5 py-2.5 font-semibold">Product Name</th>
@@ -219,27 +219,27 @@ export function AdminBulkImport({ onImported }: AdminBulkImportProps) {
                   <th className="px-3.5 py-2.5 font-semibold">MOQ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E3E6DC] bg-[#FFFFFF]">
+              <tbody className="divide-y divide-[#EBDCD7] bg-[#FFFFFF]">
                 {parsedPreview.map((item, idx) => (
                   <tr key={idx}>
-                    <td className="px-3.5 py-2.5 font-mono text-[11px] text-[#5B655B]">
+                    <td className="px-3.5 py-2.5 font-mono text-[11px] text-[#6F5A56]">
                       {item.sku || "AUTO"}
                     </td>
-                    <td className="px-3.5 py-2.5 font-semibold text-[#202820]">
+                    <td className="px-3.5 py-2.5 font-semibold text-[#332725]">
                       {item.name}
                     </td>
-                    <td className="px-3.5 py-2.5 text-[#4C564C]">{item.categorySlug}</td>
-                    <td className="px-3.5 py-2.5 font-semibold text-[#202820]">
+                    <td className="px-3.5 py-2.5 text-[#564441]">{item.categorySlug}</td>
+                    <td className="px-3.5 py-2.5 font-semibold text-[#332725]">
                       {formatINR(Number(item.price) || 0)}
                     </td>
-                    <td className="px-3.5 py-2.5 text-[#5B655B]">
+                    <td className="px-3.5 py-2.5 text-[#6F5A56]">
                       {item.minOrderQty ?? 25} pcs
                     </td>
                   </tr>
                 ))}
                 {parsedPreview.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-[#5B655B]">
+                    <td colSpan={5} className="px-4 py-6 text-center text-[#6F5A56]">
                       No valid rows parsed yet.
                     </td>
                   </tr>

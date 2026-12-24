@@ -36,7 +36,7 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: "easeInOut" }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#F8F7F0] px-6 text-[#202820]"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#FFF5F2] px-6 text-[#332725]"
           role="status"
           aria-live="polite"
           aria-label="Opening Sabi Return Gifts"
@@ -44,7 +44,7 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
           <button
             type="button"
             onClick={handleSkip}
-            className="absolute top-6 right-6 cursor-pointer border-b border-[#5B655B]/50 pb-0.5 text-[11px] font-medium tracking-[0.14em] text-[#5B655B] uppercase transition-colors hover:border-[#064E3B] hover:text-[#064E3B]"
+            className="absolute top-6 right-6 cursor-pointer border-b border-[#6F5A56]/50 pb-0.5 text-[11px] font-medium tracking-[0.14em] text-[#6F5A56] uppercase transition-colors hover:border-[#593C3B] hover:text-[#593C3B]"
           >
             Skip
           </button>
@@ -78,17 +78,17 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
                 {/* Clean sage bow */}
                 <path
                   d="M54 20 C41 4, 24 6, 29 18 C32 22, 44 22, 54 20 Z"
-                  fill="#B6C9A8"
-                  stroke="#064E3B"
+                  fill="#D9A69C"
+                  stroke="#593C3B"
                   strokeWidth="1.75"
                 />
                 <path
                   d="M54 20 C67 4, 84 6, 79 18 C76 22, 64 22, 54 20 Z"
-                  fill="#B6C9A8"
-                  stroke="#064E3B"
+                  fill="#D9A69C"
+                  stroke="#593C3B"
                   strokeWidth="1.75"
                 />
-                <circle cx="54" cy="19" r="3.5" fill="#064E3B" />
+                <circle cx="54" cy="19" r="3.5" fill="#593C3B" />
                 {/* Lid */}
                 <rect
                   x="8"
@@ -97,12 +97,12 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
                   height="16"
                   rx="2"
                   fill="#FFFFFF"
-                  stroke="#064E3B"
+                  stroke="#593C3B"
                   strokeWidth="1.75"
                 />
-                <rect x="48" y="20" width="12" height="16" fill="#B6C9A8" />
-                <line x1="48" y1="20" x2="48" y2="36" stroke="#064E3B" strokeWidth="1.25" />
-                <line x1="60" y1="20" x2="60" y2="36" stroke="#064E3B" strokeWidth="1.25" />
+                <rect x="48" y="20" width="12" height="16" fill="#D9A69C" />
+                <line x1="48" y1="20" x2="48" y2="36" stroke="#593C3B" strokeWidth="1.25" />
+                <line x1="60" y1="20" x2="60" y2="36" stroke="#593C3B" strokeWidth="1.25" />
               </motion.svg>
 
               {/* Soft botanical sprig emerging from inside box */}
@@ -116,9 +116,9 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
                 transition={{ delay: 0.85, duration: 0.6, ease: "easeOut" }}
                 className="relative z-10 -mb-3"
               >
-                <path d="M22 20 C16 12, 8 10, 4 12 C9 17, 15 19, 22 20 Z" fill="#B6C9A8" />
-                <path d="M22 20 C28 12, 36 10, 40 12 C35 17, 29 19, 22 20 Z" fill="#B6C9A8" />
-                <path d="M22 20 C20 11, 21 5, 22 2 C23 5, 24 11, 22 20 Z" fill="#064E3B" />
+                <path d="M22 20 C16 12, 8 10, 4 12 C9 17, 15 19, 22 20 Z" fill="#D9A69C" />
+                <path d="M22 20 C28 12, 36 10, 40 12 C35 17, 29 19, 22 20 Z" fill="#D9A69C" />
+                <path d="M22 20 C20 11, 21 5, 22 2 C23 5, 24 11, 22 20 Z" fill="#593C3B" />
               </motion.svg>
 
               {/* Gift Box Base */}
@@ -136,14 +136,14 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
                   height="52"
                   rx="2"
                   fill="#FFFFFF"
-                  stroke="#064E3B"
+                  stroke="#593C3B"
                   strokeWidth="1.75"
                 />
                 {/* Sage ribbon cross */}
-                <rect x="42" y="2" width="12" height="52" fill="#B6C9A8" />
-                <rect x="6" y="23" width="84" height="10" fill="#B6C9A8" fillOpacity="0.85" />
-                <line x1="42" y1="2" x2="42" y2="54" stroke="#064E3B" strokeWidth="1.25" />
-                <line x1="54" y1="2" x2="54" y2="54" stroke="#064E3B" strokeWidth="1.25" />
+                <rect x="42" y="2" width="12" height="52" fill="#D9A69C" />
+                <rect x="6" y="23" width="84" height="10" fill="#D9A69C" fillOpacity="0.85" />
+                <line x1="42" y1="2" x2="42" y2="54" stroke="#593C3B" strokeWidth="1.25" />
+                <line x1="54" y1="2" x2="54" y2="54" stroke="#593C3B" strokeWidth="1.25" />
               </svg>
             </motion.div>
           </div>
@@ -156,14 +156,14 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
             className="mt-4 flex flex-col items-center text-center"
           >
             <div className="flex items-center gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#064E3B]/40 bg-[#0e0b09] p-0.5">
+              <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#593C3B]/40 bg-[#0e0b09] p-0.5">
                 <img
                   src="/images/logo-sr-gold.jpg"
                   alt="SR Monogram"
                   className="h-full w-full rounded-full object-contain object-center"
                 />
               </div>
-              <h1 className="font-heading text-2xl font-medium tracking-tight text-[#202820] sm:text-3xl">
+              <h1 className="font-heading text-2xl font-medium tracking-tight text-[#332725] sm:text-3xl">
                 Sabi Return Gifts
               </h1>
             </div>
@@ -172,20 +172,20 @@ export function GiftPreloader({ onFinish, durationMs = 3000 }: GiftPreloaderProp
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.85, duration: 0.55 }}
-              className="mt-2.5 text-[11px] font-medium tracking-[0.22em] text-[#064E3B] uppercase"
+              className="mt-2.5 text-[11px] font-medium tracking-[0.22em] text-[#593C3B] uppercase"
             >
               Thoughtful Celebrations, Crafted to Keep
             </motion.p>
           </motion.div>
 
           {/* 3-Second Minimal Emerald Hairline Progress */}
-          <div className="mt-8 h-[1.5px] w-48 overflow-hidden bg-[#D6DCCF]">
+          <div className="mt-8 h-[1.5px] w-48 overflow-hidden bg-[#DEC9C2]">
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: durationMs / 1000, ease: "linear" }}
               style={{ originX: 0 }}
-              className="h-full w-full bg-[#064E3B]"
+              className="h-full w-full bg-[#593C3B]"
             />
           </div>
         </motion.div>

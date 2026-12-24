@@ -251,12 +251,12 @@ export function AdminCategoryManager({
   return (
     <div className="space-y-5">
       {/* Header Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-4">
         <div>
-          <h2 className="font-heading text-base font-bold text-[#202820]">
+          <h2 className="font-heading text-base font-bold text-[#332725]">
             Main Categories &amp; Sub-Categories ({categories.length})
           </h2>
-          <p className="text-xs text-[#5B655B]">
+          <p className="text-xs text-[#6F5A56]">
             Full CRUD — add, edit, reorder, crop photos, or delete main categories &amp; sub-categories.
           </p>
         </div>
@@ -269,17 +269,17 @@ export function AdminCategoryManager({
       {/* Add Sub-Category Quick Bar */}
       <form
         onSubmit={handleAddSubcategory}
-        className="flex flex-col gap-3 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-4 sm:flex-row sm:items-end"
+        className="flex flex-col gap-3 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-4 sm:flex-row sm:items-end"
       >
         <div className="flex-1">
-          <label htmlFor="cat-target" className="block text-xs font-semibold text-[#202820]">
+          <label htmlFor="cat-target" className="block text-xs font-semibold text-[#332725]">
             Target Main Category
           </label>
           <select
             id="cat-target"
             value={resolvedTargetSlug}
             onChange={(e) => setTargetCategorySlug(e.target.value)}
-            className="mt-1 flex h-10 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 text-xs text-[#202820]"
+            className="mt-1 flex h-10 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 text-xs text-[#332725]"
           >
             {categories.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -290,7 +290,7 @@ export function AdminCategoryManager({
         </div>
 
         <div className="flex-1">
-          <label htmlFor="sub-new" className="block text-xs font-semibold text-[#202820]">
+          <label htmlFor="sub-new" className="block text-xs font-semibold text-[#332725]">
             New Sub-Category Name
           </label>
           <Input
@@ -345,8 +345,8 @@ export function AdminCategoryManager({
               }}
               className={`rounded-lg border p-4 transition-colors ${
                 dragOverSlug === cat.slug
-                  ? "border-2 border-dashed border-[#064E3B] bg-[#FFFFFF]"
-                  : "border-[#E3E6DC] bg-[#FFFFFF] hover:border-[#064E3B]/40"
+                  ? "border-2 border-dashed border-[#593C3B] bg-[#FFFFFF]"
+                  : "border-[#EBDCD7] bg-[#FFFFFF] hover:border-[#593C3B]/40"
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -357,11 +357,11 @@ export function AdminCategoryManager({
                       disabled={catIdx === 0}
                       onClick={() => void handleMoveCategory(catIdx, -1)}
                       aria-label={`Move ${cat.name} up`}
-                      className="rounded border border-[#E3E6DC] p-1 text-[#202820] hover:bg-[#FFFFFF] disabled:opacity-30"
+                      className="rounded border border-[#EBDCD7] p-1 text-[#332725] hover:bg-[#FFFFFF] disabled:opacity-30"
                     >
                       <ArrowUp className="size-3" />
                     </button>
-                    <span className="font-mono text-[10px] font-bold text-[#064E3B]">
+                    <span className="font-mono text-[10px] font-bold text-[#593C3B]">
                       #{catIdx + 1}
                     </span>
                     <button
@@ -369,13 +369,13 @@ export function AdminCategoryManager({
                       disabled={catIdx === categories.length - 1}
                       onClick={() => void handleMoveCategory(catIdx, 1)}
                       aria-label={`Move ${cat.name} down`}
-                      className="rounded border border-[#E3E6DC] p-1 text-[#202820] hover:bg-[#FFFFFF] disabled:opacity-30"
+                      className="rounded border border-[#EBDCD7] p-1 text-[#332725] hover:bg-[#FFFFFF] disabled:opacity-30"
                     >
                       <ArrowDown className="size-3" />
                     </button>
                   </div>
 
-                  <div className="size-14 shrink-0 overflow-hidden rounded-md border border-[#E3E6DC] bg-[#FFFFFF]">
+                  <div className="size-14 shrink-0 overflow-hidden rounded-md border border-[#EBDCD7] bg-[#FFFFFF]">
                     {cat.imageUrl ? (
                       <img
                         src={resolveMediaUrl(cat.imageUrl)}
@@ -383,7 +383,7 @@ export function AdminCategoryManager({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-[10px] font-semibold text-[#064E3B]">
+                      <div className="flex h-full items-center justify-center text-[10px] font-semibold text-[#593C3B]">
                         4:3
                       </div>
                     )}
@@ -391,14 +391,14 @@ export function AdminCategoryManager({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h3 className="truncate font-heading text-base font-bold text-[#202820]">
+                      <h3 className="truncate font-heading text-base font-bold text-[#332725]">
                         {cat.name}
                       </h3>
                       <Badge variant="secondary">
                         {cat.subcategories.length} styles
                       </Badge>
                     </div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-[#5B655B]">
+                    <p className="mt-0.5 line-clamp-2 text-xs text-[#6F5A56]">
                       {cat.tagline || cat.description}
                     </p>
                   </div>
@@ -418,7 +418,7 @@ export function AdminCategoryManager({
                   </Button>
                   <label
                     title="Upload / Crop Category Photo"
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-[#E3E6DC] bg-[#F8F7F0] text-[#202820] hover:bg-[#FFFFFF]"
+                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-[#EBDCD7] bg-[#FFF5F2] text-[#332725] hover:bg-[#FFFFFF]"
                   >
                     <Crop className="size-3.5" />
                     <input
@@ -466,7 +466,7 @@ export function AdminCategoryManager({
                 {cat.subcategories.map((sub) => (
                   <span
                     key={sub.slug}
-                    className="inline-flex items-center gap-1 rounded border border-[#E3E6DC] bg-[#F8F7F0] px-2 py-0.5 text-[11px] text-[#4C564C]"
+                    className="inline-flex items-center gap-1 rounded border border-[#EBDCD7] bg-[#FFF5F2] px-2 py-0.5 text-[11px] text-[#564441]"
                   >
                     <span>{sub.name}</span>
                     <button
@@ -480,7 +480,7 @@ export function AdminCategoryManager({
                         });
                         setSubRenameValue(sub.name);
                       }}
-                      className="cursor-pointer rounded p-0.5 text-[#064E3B]/70 hover:bg-[#FFFFFF] hover:text-[#064E3B]"
+                      className="cursor-pointer rounded p-0.5 text-[#593C3B]/70 hover:bg-[#FFFFFF] hover:text-[#593C3B]"
                     >
                       <Pencil className="size-2.5" />
                     </button>
@@ -497,7 +497,7 @@ export function AdminCategoryManager({
                   </span>
                 ))}
                 {cat.subcategories.length === 0 && (
-                  <span className="text-[11px] italic text-[#6B746B]">
+                  <span className="text-[11px] italic text-[#7F6A66]">
                     No sub-categories yet
                   </span>
                 )}
@@ -528,7 +528,7 @@ export function AdminCategoryManager({
           <form onSubmit={handleSaveMainCategory} className="mt-4 space-y-3.5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-[#202820]">
+                <label className="block text-xs font-semibold text-[#332725]">
                   Category Name *
                 </label>
                 <Input
@@ -541,7 +541,7 @@ export function AdminCategoryManager({
               </div>
               {!editingCat ? (
                 <div>
-                  <label className="block text-xs font-semibold text-[#202820]">
+                  <label className="block text-xs font-semibold text-[#332725]">
                     Slug (optional)
                   </label>
                   <Input
@@ -553,7 +553,7 @@ export function AdminCategoryManager({
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-semibold text-[#202820]">
+                  <label className="block text-xs font-semibold text-[#332725]">
                     Display Order
                   </label>
                   <Input
@@ -568,7 +568,7 @@ export function AdminCategoryManager({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#202820]">Tagline</label>
+              <label className="block text-xs font-semibold text-[#332725]">Tagline</label>
               <Input
                 value={catTagline}
                 onChange={(e) => setCatTagline(e.target.value)}
@@ -578,13 +578,13 @@ export function AdminCategoryManager({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#202820]">Description</label>
+              <label className="block text-xs font-semibold text-[#332725]">Description</label>
               <textarea
                 rows={3}
                 value={catDescription}
                 onChange={(e) => setCatDescription(e.target.value)}
                 placeholder="Displayed at the top of the category page"
-                className="mt-1 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 py-2 text-xs text-[#202820]"
+                className="mt-1 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-2 text-xs text-[#332725]"
               />
             </div>
 
@@ -606,11 +606,11 @@ export function AdminCategoryManager({
               }}
               className={`flex flex-wrap items-center gap-3 rounded-md border border-dashed p-3 transition-colors ${
                 dragOverModalImg
-                  ? "border-[#064E3B] bg-[#FFFFFF]"
-                  : "border-[#064E3B]/40 bg-[#F8F7F0]"
+                  ? "border-[#593C3B] bg-[#FFFFFF]"
+                  : "border-[#593C3B]/40 bg-[#FFF5F2]"
               }`}
             >
-              <div className="h-14 w-20 shrink-0 overflow-hidden rounded border border-[#E3E6DC] bg-[#FFFFFF]">
+              <div className="h-14 w-20 shrink-0 overflow-hidden rounded border border-[#EBDCD7] bg-[#FFFFFF]">
                 {catImageUrl ? (
                   <img
                     src={resolveMediaUrl(catImageUrl)}
@@ -618,16 +618,16 @@ export function AdminCategoryManager({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-[10px] text-[#5B655B]">
+                  <div className="flex h-full items-center justify-center text-[10px] text-[#6F5A56]">
                     4:3 photo
                   </div>
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium text-[#202820]">
+                <p className="text-[11px] font-medium text-[#332725]">
                   Drag &amp; drop thumbnail image here (auto-WebP)
                 </p>
-                <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#202820] hover:bg-[#FFFFFF]">
+                <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#332725] hover:bg-[#FFFFFF]">
                   <Crop className="size-3.5" />
                   Upload &amp; Crop Thumbnail (4:3)
                   <input

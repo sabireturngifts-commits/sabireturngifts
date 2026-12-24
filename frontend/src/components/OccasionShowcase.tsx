@@ -33,7 +33,7 @@ export function OccasionShowcase({
   return (
     <section
       id="occasions"
-      className="border-b border-[#E3E6DC] bg-[#EFF3EA]/65 py-14 sm:py-16"
+      className="border-b border-[#EBDCD7] bg-[#F9ECE8]/65 py-14 sm:py-16"
       aria-labelledby="occasions-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -42,11 +42,11 @@ export function OccasionShowcase({
             <Badge variant="pink">Shop by Occasion</Badge>
             <h2
               id="occasions-heading"
-              className="mt-2.5 font-heading text-2xl font-bold text-[#202820] sm:text-3xl"
+              className="mt-2.5 font-heading text-2xl font-bold text-[#332725] sm:text-3xl"
             >
               Tailored Gifting for Every Indian Celebration
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm text-[#5B655B] sm:text-base">
+            <p className="mt-1.5 max-w-2xl text-sm text-[#6F5A56] sm:text-base">
               Pick the moment you are celebrating—from birthdays and seemantham to traditional
               Tamil ceremonies, festivals, school annual days, and corporate events.
             </p>
@@ -77,15 +77,15 @@ export function OccasionShowcase({
                   className={cn(
                     "flex shrink-0 cursor-pointer items-center justify-between gap-2 rounded-md border px-3.5 py-2.5 text-left text-xs font-semibold transition-all sm:text-sm lg:w-full lg:px-4 lg:py-3",
                     isSelected
-                      ? "border-[#064E3B] bg-[#064E3B] text-[#F8F7F0] shadow-xs"
-                      : "border-[#E3E6DC] bg-[#FFFFFF] text-[#202820] hover:border-[#064E3B]/35 hover:bg-[#F8F7F0]"
+                      ? "border-[#593C3B] bg-[#593C3B] text-[#FFF5F2] shadow-xs"
+                      : "border-[#EBDCD7] bg-[#FFFFFF] text-[#332725] hover:border-[#593C3B]/35 hover:bg-[#FFF5F2]"
                   )}
                 >
                   <span className="flex items-center gap-2 whitespace-nowrap lg:gap-2.5 lg:whitespace-normal">
                     <CalendarDays
                       className={cn(
                         "size-4 shrink-0",
-                        isSelected ? "text-[#064E3B]" : "text-[#064E3B]"
+                        isSelected ? "text-[#593C3B]" : "text-[#593C3B]"
                       )}
                       aria-hidden="true"
                     />
@@ -95,8 +95,8 @@ export function OccasionShowcase({
                     className={cn(
                       "rounded-sm px-2 py-0.5 text-[11px] font-semibold",
                       isSelected
-                        ? "bg-[#F8F7F0]/20 text-[#F8F7F0]"
-                        : "bg-[#FFFFFF] text-[#202820]"
+                        ? "bg-[#FFF5F2]/20 text-[#FFF5F2]"
+                        : "bg-[#FFFFFF] text-[#332725]"
                     )}
                   >
                     {group.children?.length ?? 0}
@@ -108,14 +108,14 @@ export function OccasionShowcase({
 
           {/* Sub-Occasions Grid */}
           {activeGroup && (
-            <div className="flex flex-col justify-between rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-6 lg:col-span-8">
+            <div className="flex flex-col justify-between rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-6 lg:col-span-8">
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E6DC] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBDCD7] pb-4">
                   <div>
-                    <h3 className="font-heading text-xl font-bold text-[#202820]">
+                    <h3 className="font-heading text-xl font-bold text-[#332725]">
                       {activeGroup.name}
                     </h3>
-                    <p className="mt-1 text-xs text-[#5B655B]">
+                    <p className="mt-1 text-xs text-[#6F5A56]">
                       Select any specific ceremony or celebration below to filter matching return
                       gifts.
                     </p>
@@ -140,8 +140,8 @@ export function OccasionShowcase({
                         className={cn(
                           "cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
                           isActive
-                            ? "border-[#064E3B] bg-[#064E3B] text-[#F8F7F0]"
-                            : "border-[#E3E6DC] bg-[#F8F7F0] text-[#4C564C] hover:border-[#064E3B]/35 hover:bg-[#FFFFFF] hover:text-[#202820]"
+                            ? "border-[#593C3B] bg-[#593C3B] text-[#FFF5F2]"
+                            : "border-[#EBDCD7] bg-[#FFF5F2] text-[#564441] hover:border-[#593C3B]/35 hover:bg-[#FFFFFF] hover:text-[#332725]"
                         )}
                       >
                         {occ.name}
@@ -151,12 +151,12 @@ export function OccasionShowcase({
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-col justify-between gap-3 rounded-md border border-[#E3E6DC] bg-[#FFFFFF] p-4 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col justify-between gap-3 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] p-4 sm:flex-row sm:items-center">
                 <div>
-                  <div className="font-heading text-sm font-bold text-[#202820]">
+                  <div className="font-heading text-sm font-bold text-[#332725]">
                     Custom Artwork &amp; Quantity Tiering for {activeGroup.name}
                   </div>
-                  <p className="mt-0.5 text-xs text-[#4C564C]">
+                  <p className="mt-0.5 text-xs text-[#564441]">
                     Share your guest count and event date to receive curated gift recommendations
                     within your budget.
                   </p>

@@ -168,28 +168,28 @@ export function AdminBannerManager({
         }}
         className={`rounded-md border p-3.5 transition-colors ${
           dragViewport === viewport
-            ? "border-[#064E3B] bg-[#FFFFFF]"
-            : "border-[#E3E6DC] bg-[#F8F7F0]"
+            ? "border-[#593C3B] bg-[#FFFFFF]"
+            : "border-[#EBDCD7] bg-[#FFF5F2]"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#202820]">
-            <Icon className="size-4 text-[#064E3B]" />
+          <div className="flex items-center gap-2 text-xs font-bold text-[#332725]">
+            <Icon className="size-4 text-[#593C3B]" />
             <span>{preset.label}</span>
           </div>
-          <span className="text-[11px] font-medium text-[#5B655B]">
+          <span className="text-[11px] font-medium text-[#6F5A56]">
             {preset.width} × {preset.height} px
           </span>
         </div>
 
         <div
           style={{ aspectRatio: `${preset.width} / ${preset.height}` }}
-          className="mt-2.5 flex w-full items-center justify-center overflow-hidden rounded border border-dashed border-[#064E3B]/40 bg-[#FFFFFF]"
+          className="mt-2.5 flex w-full items-center justify-center overflow-hidden rounded border border-dashed border-[#593C3B]/40 bg-[#FFFFFF]"
         >
           {url ? (
             <img src={url} alt={preset.label} className="h-full w-full object-cover" />
           ) : (
-            <div className="flex flex-col items-center gap-1 p-3 text-center text-[11px] text-[#5B655B]">
+            <div className="flex flex-col items-center gap-1 p-3 text-center text-[11px] text-[#6F5A56]">
               <ImageIcon className="size-5 text-[#C995A2]" />
               <span>Drag &amp; drop or upload {viewport} image</span>
             </div>
@@ -197,7 +197,7 @@ export function AdminBannerManager({
         </div>
 
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#064E3B] px-3 py-1.5 text-[11px] font-semibold text-[#F8F7F0] hover:bg-[#04392B]">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#593C3B] px-3 py-1.5 text-[11px] font-semibold text-[#FFF5F2] hover:bg-[#432C2B]">
             <UploadCloud className="size-3.5" />
             {url ? "Re-crop / Replace" : "Upload & Crop"}
             <input
@@ -223,13 +223,13 @@ export function AdminBannerManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-5 sm:flex-row sm:items-center">
         <div>
           <Badge variant="pink">Home First Section</Badge>
-          <h2 className="mt-2 font-heading text-lg font-bold text-[#202820]">
+          <h2 className="mt-2 font-heading text-lg font-bold text-[#332725]">
             Responsive Promotional Banners (Desktop, Tablet &amp; Mobile)
           </h2>
-          <p className="mt-1 text-xs text-[#5B655B]">
+          <p className="mt-1 text-xs text-[#6F5A56]">
             Upload and crop tailored banner images for Desktop (1440×480), Tablet (1024×440), and
             Mobile (750×600), and assign where clicking each banner navigates.
           </p>
@@ -245,9 +245,9 @@ export function AdminBannerManager({
         {banners.map((banner) => (
           <div
             key={banner.id}
-            className="rounded-lg border border-[#E3E6DC] bg-[#FFFFFF] p-5 shadow-xs"
+            className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-5 shadow-xs"
           >
-            <div className="flex flex-col justify-between gap-4 border-b border-[#E3E6DC] pb-4 sm:flex-row sm:items-start">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#EBDCD7] pb-4 sm:flex-row sm:items-start">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={banner.isActive ? "default" : "outline"}>
@@ -256,11 +256,11 @@ export function AdminBannerManager({
                   <Badge variant="secondary">Slide #{banner.displayOrder}</Badge>
                   {banner.badgeText && <Badge variant="pink">{banner.badgeText}</Badge>}
                 </div>
-                <h3 className="mt-2 font-heading text-base font-bold text-[#202820]">
+                <h3 className="mt-2 font-heading text-base font-bold text-[#332725]">
                   {banner.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#5B655B]">{banner.subtitle}</p>
-                <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#064E3B]">
+                <p className="mt-1 text-xs text-[#6F5A56]">{banner.subtitle}</p>
+                <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#593C3B]">
                   <ExternalLink className="size-3.5" />
                   <span>Navigates to: {banner.navigationTarget}</span>
                 </div>
@@ -291,10 +291,10 @@ export function AdminBannerManager({
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#5B655B]">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#6F5A56]">
                   <Monitor className="size-3.5" /> Desktop (1440×480)
                 </div>
-                <div className="aspect-[3/1] overflow-hidden rounded border border-[#E3E6DC] bg-[#FFFFFF]">
+                <div className="aspect-[3/1] overflow-hidden rounded border border-[#EBDCD7] bg-[#FFFFFF]">
                   {banner.desktopImageUrl ? (
                     <img
                       src={banner.desktopImageUrl}
@@ -302,7 +302,7 @@ export function AdminBannerManager({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[11px] text-[#5B655B]">
+                    <div className="flex h-full items-center justify-center text-[11px] text-[#6F5A56]">
                       Editorial Fallback Banner
                     </div>
                   )}
@@ -310,10 +310,10 @@ export function AdminBannerManager({
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#5B655B]">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#6F5A56]">
                   <Tablet className="size-3.5" /> Tablet (1024×440)
                 </div>
-                <div className="aspect-[1024/440] overflow-hidden rounded border border-[#E3E6DC] bg-[#FFFFFF]">
+                <div className="aspect-[1024/440] overflow-hidden rounded border border-[#EBDCD7] bg-[#FFFFFF]">
                   {banner.tabletImageUrl ? (
                     <img
                       src={banner.tabletImageUrl}
@@ -321,7 +321,7 @@ export function AdminBannerManager({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[11px] text-[#5B655B]">
+                    <div className="flex h-full items-center justify-center text-[11px] text-[#6F5A56]">
                       Uses Desktop / Editorial Fallback
                     </div>
                   )}
@@ -329,10 +329,10 @@ export function AdminBannerManager({
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#5B655B]">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#6F5A56]">
                   <Smartphone className="size-3.5" /> Mobile (750×600)
                 </div>
-                <div className="aspect-[5/4] max-h-28 overflow-hidden rounded border border-[#E3E6DC] bg-[#FFFFFF]">
+                <div className="aspect-[5/4] max-h-28 overflow-hidden rounded border border-[#EBDCD7] bg-[#FFFFFF]">
                   {banner.mobileImageUrl ? (
                     <img
                       src={banner.mobileImageUrl}
@@ -340,7 +340,7 @@ export function AdminBannerManager({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[11px] text-[#5B655B]">
+                    <div className="flex h-full items-center justify-center text-[11px] text-[#6F5A56]">
                       Editorial Mobile Fallback
                     </div>
                   )}
@@ -371,14 +371,14 @@ export function AdminBannerManager({
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
               <div>
-                <label htmlFor="ban-nav-preset" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="ban-nav-preset" className="block text-xs font-semibold text-[#332725]">
                   Quick Navigation Target
                 </label>
                 <select
                   id="ban-nav-preset"
                   value={navigationTarget}
                   onChange={(e) => setNavigationTarget(e.target.value)}
-                  className="mt-1 flex h-10 w-full rounded-md border border-[#E3E6DC] bg-[#FFFFFF] px-3 text-xs text-[#202820]"
+                  className="mt-1 flex h-10 w-full rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-3 text-xs text-[#332725]"
                 >
                   <option value="#catalog">Featured Catalog (#catalog)</option>
                   <option value="#categories">Category Explorer (#categories)</option>
@@ -393,7 +393,7 @@ export function AdminBannerManager({
               </div>
 
               <div>
-                <label htmlFor="ban-nav-custom" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="ban-nav-custom" className="block text-xs font-semibold text-[#332725]">
                   Link / Target Value *
                 </label>
                 <Input
@@ -407,7 +407,7 @@ export function AdminBannerManager({
               </div>
 
               <div>
-                <label htmlFor="ban-cta" className="block text-xs font-semibold text-[#202820]">
+                <label htmlFor="ban-cta" className="block text-xs font-semibold text-[#332725]">
                   CTA Button Label (Optional)
                 </label>
                 <Input
@@ -420,9 +420,9 @@ export function AdminBannerManager({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 rounded-md border border-[#E3E6DC] bg-[#F8F7F0] px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center gap-6 rounded-md border border-[#EBDCD7] bg-[#FFF5F2] px-4 py-3 text-xs">
               <div className="flex items-center gap-2">
-                <label htmlFor="ban-order" className="font-semibold text-[#202820]">
+                <label htmlFor="ban-order" className="font-semibold text-[#332725]">
                   Slide Order:
                 </label>
                 <Input
@@ -434,12 +434,12 @@ export function AdminBannerManager({
                   className="h-8 w-20"
                 />
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#202820]">
+              <label className="inline-flex cursor-pointer items-center gap-2 font-semibold text-[#332725]">
                 <input
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="size-4 accent-[#064E3B]"
+                  className="size-4 accent-[#593C3B]"
                 />
                 Active on Home Page
               </label>

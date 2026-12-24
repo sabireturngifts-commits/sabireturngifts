@@ -4,25 +4,25 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#064E3B]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F7F0] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#593C3B]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF5F2] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-[#064E3B] text-[#F8F7F0] hover:bg-[#04392B]",
+          "bg-[#593C3B] text-[#FFF5F2] hover:bg-[#432C2B]",
         outline:
-          "border border-[#C9D2C0] bg-transparent text-[#202820] hover:border-[#064E3B] hover:bg-[#EFF3EA] hover:text-[#064E3B]",
+          "border border-[#C9D2C0] bg-transparent text-[#332725] hover:border-[#593C3B] hover:bg-[#F9ECE8] hover:text-[#593C3B]",
         secondary:
-          "bg-[#EFF3EA] text-[#064E3B] hover:bg-[#E1E9D9]",
+          "bg-[#F9ECE8] text-[#593C3B] hover:bg-[#E1E9D9]",
         softPink:
-          "border border-[#B6C9A8] bg-[#EFF3EA] text-[#064E3B] hover:bg-[#E1E9D9]",
+          "border border-[#D9A69C] bg-[#F9ECE8] text-[#593C3B] hover:bg-[#E1E9D9]",
         gold:
-          "bg-[#064E3B] text-[#F8F7F0] font-semibold hover:bg-[#04392B]",
+          "bg-[#593C3B] text-[#FFF5F2] font-semibold hover:bg-[#432C2B]",
         whatsapp:
           "bg-[#1A8744] text-white font-medium hover:bg-[#146C36]",
         ghost:
-          "text-[#202820] hover:bg-[#EFF3EA] hover:text-[#064E3B]",
-        link: "text-[#064E3B] underline underline-offset-4 hover:text-[#04392B]",
+          "text-[#332725] hover:bg-[#F9ECE8] hover:text-[#593C3B]",
+        link: "text-[#593C3B] underline underline-offset-4 hover:text-[#432C2B]",
       },
       size: {
         default: "h-10 px-5 py-2",

@@ -78,7 +78,7 @@ export function CategoryFeaturedSections({
         className="group flex flex-col justify-between"
       >
         <div>
-          <div className="relative overflow-hidden rounded-sm border border-[#E3E6DC] bg-[#FFFFFF]">
+          <div className="relative overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFFFFF]">
             <button
               type="button"
               onClick={() => onOpenProduct(product.slug)}
@@ -95,7 +95,7 @@ export function CategoryFeaturedSections({
             </button>
 
             {product.badgeText && (
-              <span className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#064E3B]">
+              <span className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#593C3B]">
                 {product.badgeText}
               </span>
             )}
@@ -104,43 +104,43 @@ export function CategoryFeaturedSections({
               type="button"
               onClick={() => onToggleWishlist(product.id)}
               aria-label={`Shortlist ${product.name}`}
-              className="absolute top-2.5 right-2.5 flex size-8 cursor-pointer items-center justify-center rounded-full border border-[#E3E6DC] bg-[#FFFFFF]/95 text-[#202820] transition-colors hover:border-[#064E3B]"
+              className="absolute top-2.5 right-2.5 flex size-8 cursor-pointer items-center justify-center rounded-full border border-[#EBDCD7] bg-[#FFFFFF]/95 text-[#332725] transition-colors hover:border-[#593C3B]"
             >
               <Heart
                 className={cn(
                   "size-3.5",
-                  isWishlisted && "fill-[#064E3B] text-[#064E3B]"
+                  isWishlisted && "fill-[#593C3B] text-[#593C3B]"
                 )}
               />
             </button>
           </div>
 
-          <h3 className="mt-3 line-clamp-2 font-heading text-sm font-medium leading-snug text-[#202820] sm:text-base">
+          <h3 className="mt-3 line-clamp-2 font-heading text-sm font-medium leading-snug text-[#332725] sm:text-base">
             <button
               type="button"
               onClick={() => onOpenProduct(product.slug)}
-              className="cursor-pointer text-left transition-colors hover:text-[#064E3B]"
+              className="cursor-pointer text-left transition-colors hover:text-[#593C3B]"
             >
               {product.name}
             </button>
           </h3>
         </div>
 
-        <div className="mt-3 border-t border-[#E3E6DC] pt-2.5">
+        <div className="mt-3 border-t border-[#EBDCD7] pt-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-1">
             <div className="flex items-baseline gap-1.5">
               {product.compareAtPrice && (
-                <span className="text-[11px] text-[#5B655B] line-through">
+                <span className="text-[11px] text-[#6F5A56] line-through">
                   {formatINR(product.compareAtPrice)}
                 </span>
               )}
-              <span className="font-heading text-sm font-medium text-[#202820] sm:text-base">
+              <span className="font-heading text-sm font-medium text-[#332725] sm:text-base">
                 {formatINR(product.price)}
               </span>
-              <span className="text-[10px] text-[#5B655B]">/pc</span>
+              <span className="text-[10px] text-[#6F5A56]">/pc</span>
             </div>
 
-            <span className="text-[10px] font-semibold text-[#064E3B]">
+            <span className="text-[10px] font-semibold text-[#593C3B]">
               Member {formatINR(memberPrice)}
             </span>
           </div>
@@ -168,7 +168,7 @@ export function CategoryFeaturedSections({
               type="button"
               aria-label={`Ask on WhatsApp about ${product.name}`}
               onClick={() => onOpenWhatsApp(product.name)}
-              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] text-[#064E3B] transition-colors hover:bg-[#EFF3EA]"
+              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#DEC9C2] text-[#593C3B] transition-colors hover:bg-[#F9ECE8]"
             >
               <MessageCircle className="size-3.5" />
             </button>
@@ -179,32 +179,32 @@ export function CategoryFeaturedSections({
   };
 
   return (
-    <div className="border-b border-[#E3E6DC] bg-[#F8F7F0]">
+    <div className="border-b border-[#EBDCD7] bg-[#FFF5F2]">
       {/* Band 1: Asymmetric Editorial Split (Left sticky intro, right 2-column gallery) */}
       <section className="py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col justify-between lg:col-span-4 lg:py-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#064E3B]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#593C3B]">
                   Curated Edit 01
                 </p>
-                <h2 className="mt-2 font-heading text-2xl font-medium tracking-tight text-[#202820] sm:text-3xl">
+                <h2 className="mt-2 font-heading text-2xl font-medium tracking-tight text-[#332725] sm:text-3xl">
                   {bandOne.category.name}
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#5B655B]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#6F5A56]">
                   {bandOne.category.tagline}
                 </p>
                 <button
                   type="button"
                   onClick={() => onOpenCategoryPage(bandOne.category.slug)}
-                  className="mt-5 inline-flex cursor-pointer items-center gap-2 border-b border-[#064E3B] pb-0.5 text-xs font-semibold text-[#064E3B] transition-opacity hover:opacity-75"
+                  className="mt-5 inline-flex cursor-pointer items-center gap-2 border-b border-[#593C3B] pb-0.5 text-xs font-semibold text-[#593C3B] transition-opacity hover:opacity-75"
                 >
                   Explore {bandOne.category.name}
                   <ArrowRight className="size-3.5" />
                 </button>
               </div>
-              <p className="mt-6 hidden border-t border-[#D6DCCF] pt-4 text-xs text-[#5B655B] lg:block">
+              <p className="mt-6 hidden border-t border-[#DEC9C2] pt-4 text-xs text-[#6F5A56] lg:block">
                 Available in bulk quantities with custom tags, ribbons, and
                 event branding.
               </p>
@@ -221,24 +221,24 @@ export function CategoryFeaturedSections({
 
       {/* Band 2: Alternate Horizontal Editorial Cards on subtle Ivory-Sage shift */}
       {bandTwo && (
-        <section className="border-t border-[#E3E6DC] bg-[#FFFFFF] py-14 sm:py-20">
+        <section className="border-t border-[#EBDCD7] bg-[#FFFFFF] py-14 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-3 border-b border-[#D6DCCF] pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-3 border-b border-[#DEC9C2] pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#064E3B]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#593C3B]">
                   Curated Edit 02
                 </p>
-                <h2 className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#202820] sm:text-3xl">
+                <h2 className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#332725] sm:text-3xl">
                   {bandTwo.category.name}
                 </h2>
-                <p className="mt-1 text-sm text-[#5B655B]">
+                <p className="mt-1 text-sm text-[#6F5A56]">
                   {bandTwo.category.tagline}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenCategoryPage(bandTwo.category.slug)}
-                className="inline-flex w-fit cursor-pointer items-center gap-2 border-b border-[#064E3B] pb-0.5 text-xs font-semibold text-[#064E3B] transition-opacity hover:opacity-75"
+                className="inline-flex w-fit cursor-pointer items-center gap-2 border-b border-[#593C3B] pb-0.5 text-xs font-semibold text-[#593C3B] transition-opacity hover:opacity-75"
               >
                 View {bandTwo.category.name}
                 <ArrowRight className="size-3.5" />
@@ -257,12 +257,12 @@ export function CategoryFeaturedSections({
                 return (
                   <article
                     key={`b2-${product.id}`}
-                    className="group grid grid-cols-1 items-center gap-5 border-b border-[#E3E6DC] pb-8 sm:grid-cols-5 md:border-b-0 md:pb-0"
+                    className="group grid grid-cols-1 items-center gap-5 border-b border-[#EBDCD7] pb-8 sm:grid-cols-5 md:border-b-0 md:pb-0"
                   >
                     <button
                       type="button"
                       onClick={() => onOpenProduct(product.slug)}
-                      className="block w-full cursor-pointer overflow-hidden rounded-sm border border-[#E3E6DC] bg-[#F8F7F0] sm:col-span-3 focus:outline-none"
+                      className="block w-full cursor-pointer overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#FFF5F2] sm:col-span-3 focus:outline-none"
                     >
                       <ProductVisual
                         visualType={product.visualType}
@@ -270,32 +270,32 @@ export function CategoryFeaturedSections({
                         secondaryImageUrl={product.secondaryImageUrl}
                         images={product.images}
                         alt={product.name}
-                        className="aspect-[4/3] rounded-none border-0 bg-[#F8F7F0]"
+                        className="aspect-[4/3] rounded-none border-0 bg-[#FFF5F2]"
                       />
                     </button>
 
                     <div className="flex flex-col justify-center sm:col-span-2">
                       {product.badgeText && (
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#064E3B]">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#593C3B]">
                           {product.badgeText}
                         </span>
                       )}
-                      <h3 className="mt-1.5 font-heading text-lg font-medium leading-snug text-[#202820]">
+                      <h3 className="mt-1.5 font-heading text-lg font-medium leading-snug text-[#332725]">
                         <button
                           type="button"
                           onClick={() => onOpenProduct(product.slug)}
-                          className="cursor-pointer text-left transition-colors hover:text-[#064E3B]"
+                          className="cursor-pointer text-left transition-colors hover:text-[#593C3B]"
                         >
                           {product.name}
                         </button>
                       </h3>
                       <div className="mt-2.5 flex items-baseline gap-1.5">
-                        <span className="font-heading text-lg font-medium text-[#202820]">
+                        <span className="font-heading text-lg font-medium text-[#332725]">
                           {formatINR(product.price)}
                         </span>
-                        <span className="text-xs text-[#5B655B]">/pc</span>
+                        <span className="text-xs text-[#6F5A56]">/pc</span>
                       </div>
-                      <p className="mt-0.5 text-[11px] font-semibold text-[#064E3B]">
+                      <p className="mt-0.5 text-[11px] font-semibold text-[#593C3B]">
                         Member {formatINR(memberPrice)}
                       </p>
 
@@ -318,7 +318,7 @@ export function CategoryFeaturedSections({
                           type="button"
                           aria-label={`Ask on WhatsApp about ${product.name}`}
                           onClick={() => onOpenWhatsApp(product.name)}
-                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm border border-[#D6DCCF] text-[#064E3B] transition-colors hover:bg-[#EFF3EA]"
+                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm border border-[#DEC9C2] text-[#593C3B] transition-colors hover:bg-[#F9ECE8]"
                         >
                           <MessageCircle className="size-3.5" />
                         </button>
@@ -329,11 +329,11 @@ export function CategoryFeaturedSections({
               })}
             </div>
 
-            <div className="mt-12 flex justify-center border-t border-[#E3E6DC] pt-8">
+            <div className="mt-12 flex justify-center border-t border-[#EBDCD7] pt-8">
               <button
                 type="button"
                 onClick={() => onOpenCategoryPage("all")}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#064E3B] px-7 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#064E3B] transition-colors hover:bg-[#064E3B] hover:text-[#F8F7F0]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-[#593C3B] px-7 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#593C3B] transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2]"
               >
                 Browse All Categories
                 <ArrowRight className="size-3.5" />

@@ -75,23 +75,23 @@ export function ShopByBudgetAndGuides({
   return (
     <>
       {/* Typographic Price-Tier Index Strip */}
-      <section className="border-b border-[#E3E6DC] bg-[#F8F7F0] py-14 sm:py-18">
+      <section className="border-b border-[#EBDCD7] bg-[#FFF5F2] py-14 sm:py-18">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#064E3B]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#593C3B]">
                 Per Guest Estimate
               </p>
-              <h2 className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#202820] sm:text-3xl">
+              <h2 className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#332725] sm:text-3xl">
                 Shop by Budget
               </h2>
             </div>
-            <p className="text-xs text-[#5B655B] sm:text-sm">
+            <p className="text-xs text-[#6F5A56] sm:text-sm">
               Select a tier to filter return gifts across all departments
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 divide-y divide-[#D6DCCF] border-y border-[#D6DCCF] bg-[#FFFFFF] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+          <div className="mt-8 grid grid-cols-2 divide-y divide-[#DEC9C2] border-y border-[#DEC9C2] bg-[#FFFFFF] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
             {BUDGET_BANDS.map((band) => {
               const active = activeBudgetRange === band.key;
               return (
@@ -102,8 +102,8 @@ export function ShopByBudgetAndGuides({
                   className={cn(
                     "cursor-pointer px-4 py-6 text-left transition-colors sm:px-5",
                     active
-                      ? "bg-[#064E3B] text-[#F8F7F0]"
-                      : "text-[#202820] hover:bg-[#EFF3EA]"
+                      ? "bg-[#593C3B] text-[#FFF5F2]"
+                      : "text-[#332725] hover:bg-[#F9ECE8]"
                   )}
                 >
                   <div className="font-heading text-lg font-medium tracking-tight sm:text-xl">
@@ -112,7 +112,7 @@ export function ShopByBudgetAndGuides({
                   <div
                     className={cn(
                       "mt-1.5 text-[11px] leading-snug",
-                      active ? "text-[#B6C9A8]" : "text-[#5B655B]"
+                      active ? "text-[#D9A69C]" : "text-[#6F5A56]"
                     )}
                   >
                     {band.subtitle}
@@ -123,22 +123,22 @@ export function ShopByBudgetAndGuides({
           </div>
 
           {/* Flat Deep-Emerald Wholesale Architectural Band */}
-          <div className="mt-12 grid grid-cols-1 items-center gap-6 bg-[#064E3B] px-6 py-10 text-[#F8F7F0] sm:px-10 lg:grid-cols-12">
+          <div className="mt-12 grid grid-cols-1 items-center gap-6 bg-[#593C3B] px-6 py-10 text-[#FFF5F2] sm:px-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B6C9A8]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D9A69C]">
                 Direct Wholesale &amp; Custom Combos
               </p>
               <h3 className="mt-2 font-heading text-2xl font-medium tracking-tight sm:text-3xl">
                 Planning 50 to 500+ return gifts?
               </h3>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#E3EAE0]">
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#F3E4DF]">
                 Receive wholesale pricing slabs, wrapper mockups, and curated
                 combo estimates directly on WhatsApp (+91 93634 38753).
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
               <Button
-                className="rounded-sm bg-[#F8F7F0] px-5 text-[#064E3B] hover:bg-[#EFF3EA]"
+                className="rounded-sm bg-[#FFF5F2] px-5 text-[#593C3B] hover:bg-[#F9ECE8]"
                 onClick={() => onOpenWhatsApp("Wholesale Catalogue Request")}
               >
                 <MessageCircle className="size-4" />
@@ -146,7 +146,7 @@ export function ShopByBudgetAndGuides({
               </Button>
               <Button
                 variant="outline"
-                className="rounded-sm border-[#B6C9A8] bg-transparent px-5 text-[#F8F7F0] hover:bg-[#04392B]"
+                className="rounded-sm border-[#D9A69C] bg-transparent px-5 text-[#FFF5F2] hover:bg-[#432C2B]"
                 onClick={() => {
                   if (onOpenComboBuilder) {
                     onOpenComboBuilder();
@@ -166,23 +166,23 @@ export function ShopByBudgetAndGuides({
       {/* Soft Sage Band — Delivery Index & Numbered Gift Buying Guides */}
       <section
         id="guides"
-        className="border-b border-[#D6DCCF] bg-[#EFF3EA] py-14 sm:py-20"
+        className="border-b border-[#DEC9C2] bg-[#F9ECE8] py-14 sm:py-20"
         aria-labelledby="guides-heading"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 border-b border-[#C9D3C1] pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-[#D9C0B8] pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#064E3B]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#593C3B]">
                 Planning Journal
               </p>
               <h2
                 id="guides-heading"
-                className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#202820] sm:text-3xl"
+                className="mt-1.5 font-heading text-2xl font-medium tracking-tight text-[#332725] sm:text-3xl"
               >
                 Gift Buying Guides
               </h2>
             </div>
-            <p className="max-w-md text-xs text-[#5B655B] sm:text-right sm:text-sm">
+            <p className="max-w-md text-xs text-[#6F5A56] sm:text-right sm:text-sm">
               Practical advice on budget planning, traditional ceremonies, and
               custom photocover wrappers.
             </p>
@@ -193,23 +193,23 @@ export function ShopByBudgetAndGuides({
             {GUIDES.map((g) => (
               <div
                 key={g.title}
-                className="flex flex-col justify-between border-t border-[#064E3B]/30 pt-4"
+                className="flex flex-col justify-between border-t border-[#593C3B]/30 pt-4"
               >
                 <div>
-                  <span className="font-heading text-2xl font-light tabular-nums text-[#064E3B]">
+                  <span className="font-heading text-2xl font-light tabular-nums text-[#593C3B]">
                     {g.index}
                   </span>
-                  <h3 className="mt-2 font-heading text-lg font-medium leading-snug text-[#202820]">
+                  <h3 className="mt-2 font-heading text-lg font-medium leading-snug text-[#332725]">
                     {g.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#4C564C]">
+                  <p className="mt-2 text-xs leading-relaxed text-[#564441]">
                     {g.summary}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onSelectCategory(g.targetCategory)}
-                  className="mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#064E3B] transition-opacity hover:opacity-75"
+                  className="mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#593C3B] transition-opacity hover:opacity-75"
                 >
                   Explore collection
                   <ArrowRight className="size-3.5" />
@@ -219,12 +219,12 @@ export function ShopByBudgetAndGuides({
           </div>
 
           {/* Quiet Delivery Directory Line */}
-          <div className="mt-14 border-t border-[#C9D3C1] pt-6">
+          <div className="mt-14 border-t border-[#D9C0B8] pt-6">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#064E3B]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#593C3B]">
                 Dispatched Across India
               </span>
-              <p className="text-xs leading-relaxed text-[#4C564C]">
+              <p className="text-xs leading-relaxed text-[#564441]">
                 {DELIVERY_CITIES.join("  ·  ")}
               </p>
             </div>
