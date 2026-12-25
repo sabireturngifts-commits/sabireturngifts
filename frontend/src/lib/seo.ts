@@ -1,4 +1,12 @@
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 const SITE_URL = "https://sabireturngifts.com";
+let lastTrackedPath: string | null = null;
 const DEFAULT_TITLE =
   "Sabi Return Gifts | Customised Return Gifts & Photocover Chocolates Across India";
 const DEFAULT_DESCRIPTION =
@@ -45,7 +53,8 @@ export function applyRouteSeo(options: {
 }) {
   const title = options.title || DEFAULT_TITLE;
   const description = options.description || DEFAULT_DESCRIPTION;
-  const canonical = `${SITE_URL}${options.path || "/"}`;
+  const path = options.path || "/";
+  const canonical = `${SITE_URL}${path}`;
   const image = options.image || DEFAULT_IMAGE;
 
   document.title = title;
@@ -59,6 +68,18 @@ export function applyRouteSeo(options: {
   upsertMeta("name", "twitter:description", description);
   upsertMeta("name", "twitter:image", image);
   upsertCanonical(canonical);
+
+  // Track SPA storefront page views in GA4 (skip admin/noindex routes & duplicate re-renders)
+  if (!options.noindex && !path.startsWith("/admin") && path !== lastTrackedPath) {
+    lastTrackedPath = path;
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "page_view", {
+        page_path: path,
+        page_title: title,
+        page_location: canonical,
+      });
+    }
+  }
 
   // Inject or remove dynamic Product JSON-LD structured data
   const scriptId = "sabi-product-jsonld";
