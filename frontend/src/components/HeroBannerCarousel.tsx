@@ -228,34 +228,6 @@ export function HeroBannerCarousel({
                         View Photocover Chocolates
                       </button>
                     </motion.div>
-
-                    {/* Quiet Ruled Trust Metrics */}
-                    <div className="mt-12 grid w-full max-w-2xl grid-cols-3 gap-4 border-t border-[#DEC9C2] pt-6">
-                      <div>
-                        <div className="font-heading text-xl font-medium text-[#593C3B] sm:text-2xl">
-                          10,000+
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-[#6F5A56]">
-                          Happy Customers
-                        </div>
-                      </div>
-                      <div className="border-x border-[#EBDCD7] px-2">
-                        <div className="font-heading text-xl font-medium text-[#593C3B] sm:text-2xl">
-                          2–4 Days
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-[#6F5A56]">
-                          Pan-India Dispatch
-                        </div>
-                      </div>
-                      <div>
-                        <div className="font-heading text-xl font-medium text-[#593C3B] sm:text-2xl">
-                          {memberDiscountPercent}% Off
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-[#6F5A56]">
-                          Member Pricing
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
               )}

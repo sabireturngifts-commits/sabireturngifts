@@ -227,11 +227,17 @@ export interface ComboPreset {
   createdAt: string;
 }
 
+export interface TrustHighlightItem {
+  value: string;
+  label: string;
+}
+
 export interface HomePayload {
   storeInfo: StoreInfo;
   config: {
     whatsappNumber: string;
     memberDiscountPercent: number;
+    trustHighlights?: TrustHighlightItem[];
     googleClientId?: string;
   };
   banners: Banner[];

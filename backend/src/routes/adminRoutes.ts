@@ -13,7 +13,10 @@ import {
   getAllCustomersAdmin,
   updateCustomerOrderStatusAdmin,
 } from "../services/customerActivityService.js";
-import { saveUploadedImageAsWebp } from "../services/mediaService.js";
+import {
+  persistUploadedVideoToMongo,
+  saveUploadedImageAsWebp,
+} from "../services/mediaService.js";
 import {
   getStoreSettings,
   updateStoreSettings,
@@ -169,15 +172,37 @@ adminRoutes.post("/admin/upload", (req, res) => {
   });
 });
 
-adminRoutes.post("/admin/upload-video", uploadVideo.single("video"), (req, res) => {
-  if (!req.file) {
-    res.status(400).json({ error: "No video file provided." });
-    return;
-  }
-  res.status(201).json({
-    videoUrl: `/uploads/${req.file.filename}`,
-    filename: req.file.filename,
-    size: req.file.size,
+adminRoutes.post("/admin/upload-video", (req, res) => {
+  uploadVideo.single("video")(req, res, async (multerErr) => {
+    if (multerErr) {
+      res.status(400).json({
+        error: multerErr instanceof Error ? multerErr.message : "Video upload failed.",
+      });
+      return;
+    }
+    if (!req.file) {
+      res.status(400).json({ error: "No video file provided." });
+      return;
+    }
+    try {
+      const storedIn = await persistUploadedVideoToMongo(
+        req.file.path,
+        req.file.filename
+      );
+      res.status(201).json({
+        videoUrl: `/uploads/${req.file.filename}`,
+        filename: req.file.filename,
+        size: req.file.size,
+        storedIn,
+      });
+    } catch (err) {
+      res.status(500).json({
+        error:
+          err instanceof Error
+            ? `Failed to store video permanently: ${err.message}`
+            : "Failed to store video.",
+      });
+    }
   });
 });
 

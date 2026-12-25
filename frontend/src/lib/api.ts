@@ -14,6 +14,7 @@ import type {
   MainCategory,
   Product,
   Testimonial,
+  TrustHighlightItem,
   VideoReel,
 } from "@/types/catalog";
 import { convertImageFileToWebp } from "@/lib/imageWebp";
@@ -478,11 +479,29 @@ export const api = {
       }
     ),
 
-  getAdminSettings: () =>
-    request<{ settings: { memberDiscountPercent: number; updatedAt: string } }>("/admin/settings"),
+  getCustomerProfile: () =>
+    request<{ profile: AdminCustomerRecord }>("/auth/profile"),
 
-  updateAdminSettings: (payload: { memberDiscountPercent: number }) =>
-    request<{ settings: { memberDiscountPercent: number; updatedAt: string } }>("/admin/settings", {
+  getAdminSettings: () =>
+    request<{
+      settings: {
+        memberDiscountPercent: number;
+        trustHighlights?: TrustHighlightItem[];
+        updatedAt: string;
+      };
+    }>("/admin/settings"),
+
+  updateAdminSettings: (payload: {
+    memberDiscountPercent?: number;
+    trustHighlights?: TrustHighlightItem[];
+  }) =>
+    request<{
+      settings: {
+        memberDiscountPercent: number;
+        trustHighlights?: TrustHighlightItem[];
+        updatedAt: string;
+      };
+    }>("/admin/settings", {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),

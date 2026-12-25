@@ -25,6 +25,7 @@ import {
 } from "@/components/HomeEditorialSections";
 import { HeroBannerCarousel } from "@/components/HeroBannerCarousel";
 import { PhotocoverSpotlightSection } from "@/components/PhotocoverSpotlightSection";
+import { TrustHighlightsSection } from "@/components/TrustHighlightsSection";
 import { VideoReelsSection } from "@/components/VideoReelsSection";
 import { WhatsAppModal } from "@/components/WhatsAppModal";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,11 @@ const SupportPageView = lazy(() =>
 const ProductDetailView = lazy(() =>
   import("@/components/ProductDetailView").then((m) => ({
     default: m.ProductDetailView,
+  }))
+);
+const AccountPageView = lazy(() =>
+  import("@/components/AccountPageView").then((m) => ({
+    default: m.AccountPageView,
   }))
 );
 
@@ -85,6 +91,7 @@ type RouteState =
   | { view: "combo" }
   | { view: "about" }
   | { view: "support" }
+  | { view: "account" }
   | { view: "admin" };
 
 function parseRouteFromLocation(): RouteState {
@@ -101,6 +108,9 @@ function parseRouteFromLocation(): RouteState {
   }
   if (path.startsWith("/support")) {
     return { view: "support" };
+  }
+  if (path.startsWith("/account")) {
+    return { view: "account" };
   }
   if (path.startsWith("/category/")) {
     const slug = path.slice("/category/".length).split("/")[0] || "all";
@@ -341,6 +351,10 @@ export function App() {
 
   const handleOpenSupportPage = () => {
     pushPath("/support", { view: "support" });
+  };
+
+  const handleOpenAccountPage = () => {
+    pushPath("/account", { view: "account" });
   };
 
   const handleSelectOccasion = (occasionSlug: string) => {
@@ -586,6 +600,16 @@ export function App() {
       return;
     }
 
+    if (route.view === "account") {
+      applyRouteSeo({
+        title: "My Account | Sabi Return Gifts",
+        description: "Manage your orders, cart, wishlist, and inquiries.",
+        path: "/account",
+        noindex: true,
+      });
+      return;
+    }
+
     applyRouteSeo({ path: "/" });
   }, [route, homeData, products]);
 
@@ -727,6 +751,7 @@ export function App() {
           }
         }}
         onOpenSignIn={() => setAuthModalOpen(true)}
+        onOpenAccount={handleOpenAccountPage}
         onSignOutCustomer={() => {
           setStoredCustomerToken(null);
           setCustomer(null);
@@ -804,6 +829,34 @@ export function App() {
             onSelectCategory={handleOpenCategoryPage}
             onOpenWhatsApp={handleOpenWhatsApp}
           />
+        ) : route.view === "account" ? (
+          <AccountPageView
+            customer={customer}
+            cart={cart}
+            allProducts={[
+              ...homeData.featuredProducts,
+              ...products.filter(
+                (p) => !homeData.featuredProducts.some((fp) => fp.id === p.id)
+              ),
+            ]}
+            wishlistProducts={[
+              ...homeData.featuredProducts,
+              ...products.filter(
+                (p) => !homeData.featuredProducts.some((fp) => fp.id === p.id)
+              ),
+            ].filter((p) => wishlistIds.includes(p.id))}
+            memberDiscountPercent={homeData.config.memberDiscountPercent}
+            onBackHome={handleGoHome}
+            onOpenCart={() => setCartOpen(true)}
+            onOpenProduct={handleOpenProductPage}
+            onToggleWishlist={handleToggleWishlist}
+            onOpenSignIn={() => setAuthModalOpen(true)}
+            onSignOut={() => {
+              setStoredCustomerToken(null);
+              setCustomer(null);
+              handleGoHome();
+            }}
+          />
         ) : route.view === "product" && activeProductObj ? (
           <ProductDetailView
             product={activeProductObj}
@@ -826,6 +879,12 @@ export function App() {
               memberDiscountPercent={homeData.config.memberDiscountPercent}
               onNavigateTarget={handleNavigateTarget}
               onOpenSignIn={() => setAuthModalOpen(true)}
+            />
+
+            {/* Admin-Editable Trust Highlights Strip Below Hero */}
+            <TrustHighlightsSection
+              highlights={homeData.config.trustHighlights}
+              memberDiscountPercent={homeData.config.memberDiscountPercent}
             />
 
             {/* 2. Signature Photocover (MAX 4 cards + View More) */}

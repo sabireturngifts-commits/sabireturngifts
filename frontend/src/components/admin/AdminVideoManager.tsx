@@ -1,7 +1,18 @@
 import { useState } from "react";
-import { Film, Image as ImageIcon, Loader2, Pencil, Plus, Trash2, UploadCloud } from "lucide-react";
+import {
+  Film,
+  Image as ImageIcon,
+  Loader2,
+  Pencil,
+  Play,
+  Plus,
+  Trash2,
+  UploadCloud,
+  X,
+} from "lucide-react";
 import type { MainCategory, Product, VideoReel } from "@/types/catalog";
 import { api } from "@/lib/api";
+import { resolveMediaUrl } from "@/lib/utils";
 import { ImageCropModal } from "@/components/admin/ImageCropModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,6 +53,7 @@ export function AdminVideoManager({
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [dragOverThumb, setDragOverThumb] = useState(false);
+  const [previewReel, setPreviewReel] = useState<VideoReel | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -154,14 +166,16 @@ export function AdminVideoManager({
               <div className="mt-3 aspect-[9/12] overflow-hidden rounded-md border border-[#EBDCD7] bg-[#332725]">
                 {reel.videoUrl ? (
                   <video
-                    src={reel.videoUrl}
-                    poster={reel.thumbnailUrl}
+                    src={resolveMediaUrl(reel.videoUrl)}
+                    poster={resolveMediaUrl(reel.thumbnailUrl)}
                     controls
+                    playsInline
+                    preload="metadata"
                     className="h-full w-full object-cover"
                   />
                 ) : reel.thumbnailUrl ? (
                   <img
-                    src={reel.thumbnailUrl}
+                    src={resolveMediaUrl(reel.thumbnailUrl)}
                     alt={reel.title}
                     className="h-full w-full object-cover"
                   />
@@ -179,6 +193,14 @@ export function AdminVideoManager({
             </div>
 
             <div className="mt-4 flex gap-2 border-t border-[#EBDCD7] pt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPreviewReel(reel)}
+              >
+                <Play className="size-3.5" />
+                Preview
+              </Button>
               <Button variant="outline" size="sm" className="flex-1" onClick={() => openEdit(reel)}>
                 <Pencil className="size-3.5" />
                 Edit
@@ -240,11 +262,38 @@ export function AdminVideoManager({
                     />
                   </label>
                   {videoUrl && (
-                    <span className="text-[11px] font-semibold text-[#593C3B]">
-                      Video ready
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setVideoUrl("")}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#DEC9C2] bg-white px-2 py-1 text-[11px] font-medium text-[#6F5A56] hover:text-[#B42318]"
+                    >
+                      <X className="size-3" />
+                      Remove
+                    </button>
                   )}
                 </div>
+
+                {/* Live Video Preview right inside the Add/Edit Modal */}
+                {videoUrl && (
+                  <div className="mt-3 overflow-hidden rounded-md border border-[#DEC9C2] bg-[#332725]">
+                    <video
+                      key={videoUrl}
+                      src={resolveMediaUrl(videoUrl)}
+                      poster={resolveMediaUrl(thumbnailUrl)}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="max-h-56 w-full object-contain"
+                    />
+                  </div>
+                )}
+
+                <Input
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  placeholder="Or paste direct MP4/WEBM URL..."
+                  className="mt-2 h-8 bg-white text-[11px]"
+                />
               </div>
 
               <div
@@ -294,7 +343,7 @@ export function AdminVideoManager({
                   </label>
                   {thumbnailUrl && (
                     <img
-                      src={thumbnailUrl}
+                      src={resolveMediaUrl(thumbnailUrl)}
                       alt="Cover"
                       className="h-9 w-7 rounded border object-cover"
                     />
@@ -420,6 +469,48 @@ export function AdminVideoManager({
         viewportType="reel"
         onCroppedUploaded={(url) => setThumbnailUrl(url)}
       />
+
+      {/* Full Video Reel Preview Modal inside Admin */}
+      <Dialog
+        open={Boolean(previewReel)}
+        onOpenChange={(open) => !open && setPreviewReel(null)}
+      >
+        <DialogContent className="max-w-md bg-[#FFFFFF] p-4 sm:p-5">
+          {previewReel && (
+            <div>
+              <DialogTitle className="pr-6 font-heading text-lg font-medium text-[#332725]">
+                {previewReel.title}
+              </DialogTitle>
+              <DialogDescription className="text-xs">
+                Admin playback preview (exact storefront playback)
+              </DialogDescription>
+              <div className="mt-3 aspect-[9/14] max-h-[62vh] w-full overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#332725]">
+                {previewReel.videoUrl ? (
+                  <video
+                    key={previewReel.id}
+                    src={resolveMediaUrl(previewReel.videoUrl)}
+                    poster={resolveMediaUrl(previewReel.thumbnailUrl)}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="h-full w-full object-contain"
+                  />
+                ) : previewReel.thumbnailUrl ? (
+                  <img
+                    src={resolveMediaUrl(previewReel.thumbnailUrl)}
+                    alt={previewReel.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-xs text-white/75">
+                    No video uploaded for this reel yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

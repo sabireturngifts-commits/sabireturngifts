@@ -35,6 +35,7 @@ export function VideoReelsSection({
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [popupReel, setPopupReel] = useState<VideoReel | null>(null);
+  const [videoError, setVideoError] = useState(false);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth < 640 : false
   );
@@ -297,7 +298,12 @@ export function VideoReelsSection({
       {/* Popup Video Player Modal */}
       <Dialog
         open={Boolean(popupReel)}
-        onOpenChange={(open) => !open && setPopupReel(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPopupReel(null);
+            setVideoError(false);
+          }
+        }}
       >
         <DialogContent className="max-w-md border-[#DEC9C2] bg-[#FFFFFF] p-4 sm:p-5">
           {popupReel && (
@@ -310,21 +316,31 @@ export function VideoReelsSection({
               </DialogDescription>
 
               <div className="mt-3 aspect-[9/14] max-h-[62vh] w-full overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#332725]">
-                {popupReel.videoUrl ? (
+                {popupReel.videoUrl && !videoError ? (
                   <video
+                    key={popupReel.id}
                     src={resolveMediaUrl(popupReel.videoUrl)}
                     poster={resolveMediaUrl(popupReel.thumbnailUrl)}
                     controls
                     autoPlay
                     playsInline
+                    preload="auto"
+                    onError={() => setVideoError(true)}
                     className="h-full w-full object-contain"
                   />
                 ) : popupReel.thumbnailUrl ? (
-                  <img
-                    src={resolveMediaUrl(popupReel.thumbnailUrl)}
-                    alt={popupReel.title}
-                    className="h-full w-full object-cover"
-                  />
+                  <div className="relative h-full w-full">
+                    <img
+                      src={resolveMediaUrl(popupReel.thumbnailUrl)}
+                      alt={popupReel.title}
+                      className="h-full w-full object-cover"
+                    />
+                    {videoError && (
+                      <div className="absolute inset-x-3 bottom-3 rounded-sm bg-[#332725]/85 px-3 py-2 text-center text-[11px] text-[#FFF5F2]">
+                        Video file could not load. Please re-upload it in Admin → Video Reels.
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#F9ECE8] p-8 text-center text-[#332725]">
                     <span className="font-heading text-lg font-medium text-[#593C3B]">

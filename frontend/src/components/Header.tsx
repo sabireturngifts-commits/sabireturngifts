@@ -11,7 +11,6 @@ import {
   X,
 } from "lucide-react";
 import type { AnnouncementItem, CustomerUser, MainCategory } from "@/types/catalog";
-import { HeaderGiftStrip } from "@/components/HeaderGiftStrip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Marquee } from "@/components/ui/marquee";
@@ -43,6 +42,7 @@ interface HeaderProps {
   onOpenCart: () => void;
   onOpenWishlist: () => void;
   onOpenSignIn: () => void;
+  onOpenAccount: () => void;
   onSignOutCustomer: () => void;
   onOpenWhatsApp: (productTitle?: string) => void;
 }
@@ -66,7 +66,7 @@ export function Header({
   onOpenCart,
   onOpenWishlist,
   onOpenSignIn,
-  onSignOutCustomer,
+  onOpenAccount,
   onOpenWhatsApp,
 }: HeaderProps) {
   const [megaOpen, setMegaOpen] = useState(false);
@@ -108,9 +108,6 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 w-full overflow-x-clip bg-[#FFF5F2]/95 backdrop-blur-sm">
-      {/* Slim Gift & Chocolate Parade Strip */}
-      <HeaderGiftStrip />
-
       {/* Slim Deep Cocoa Utility Ticker */}
       <div className="relative z-[4] overflow-hidden bg-[#593C3B] text-[#FFF5F2]">
         <Marquee
@@ -450,26 +447,33 @@ export function Header({
             </button>
 
             {customer ? (
-              <div className="hidden items-center gap-1.5 rounded-sm border border-[#D9A69C] bg-[#F9ECE8] px-2.5 py-1 text-xs font-medium text-[#593C3B] sm:inline-flex">
-                <User className="size-3.5" />
-                <span>{customer.name.split(" ")[0]}</span>
-                <button
-                  type="button"
-                  onClick={onSignOutCustomer}
-                  aria-label="Sign out"
-                  className="ml-0.5 cursor-pointer text-[#593C3B]/70 hover:text-[#593C3B]"
-                >
-                  <X className="size-3" />
-                </button>
-              </div>
+              <button
+                type="button"
+                data-no-choco="true"
+                onClick={onOpenAccount}
+                aria-label="Open My Account"
+                title="My Account"
+                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#D9A69C] bg-[#F9ECE8] text-[#593C3B] transition-colors hover:border-[#593C3B]"
+              >
+                {customer.avatarUrl ? (
+                  <img
+                    src={customer.avatarUrl}
+                    alt="My Account"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <User className="size-4" />
+                )}
+              </button>
             ) : (
               <button
                 type="button"
                 onClick={onOpenSignIn}
-                className="hidden cursor-pointer items-center gap-1.5 rounded-sm border border-[#DEC9C2] bg-white px-3 py-1.5 text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:inline-flex"
+                aria-label="Sign In"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#DEC9C2] bg-white px-2.5 py-1.5 text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:px-3"
               >
                 <User className="size-3.5" />
-                <span>Sign In</span>
+                <span className="hidden sm:inline">Sign In</span>
               </button>
             )}
 
@@ -490,12 +494,13 @@ export function Header({
             <button
               type="button"
               onClick={onOpenCart}
-              aria-label="Open cart"
-              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-sm text-[#332725] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B]"
+              aria-label="My Cart"
+              className="relative inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border border-[#DEC9C2] bg-white px-2.5 text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:px-3"
             >
-              <ShoppingBag className="size-4" />
+              <ShoppingBag className="size-4 shrink-0" />
+              <span className="hidden whitespace-nowrap sm:inline">My Cart</span>
               {cartItemCount > 0 && (
-                <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-[#593C3B] text-[9px] font-bold text-white">
+                <span className="inline-flex min-w-4.5 items-center justify-center rounded-full bg-[#593C3B] px-1 text-[9px] font-bold leading-4 text-[#FFF5F2]">
                   {cartItemCount}
                 </span>
               )}

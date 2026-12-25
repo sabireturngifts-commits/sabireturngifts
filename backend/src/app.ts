@@ -19,7 +19,7 @@ import { inquiryRoutes } from "./routes/inquiryRoutes.js";
 import { productRoutes } from "./routes/productRoutes.js";
 import { ensureUploadsDir, uploadsDir } from "./services/adminService.js";
 import { getAllCategories, queryProducts } from "./services/catalogService.js";
-import { findStoredMediaAsset } from "./services/mediaService.js";
+import { serveStoredMediaAsset } from "./services/mediaService.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendDistDir = path.resolve(__dirname, "../../frontend/dist");
@@ -108,25 +108,23 @@ export function createApp() {
       maxAge: "365d",
       immutable: true,
       dotfiles: "deny",
+      acceptRanges: true,
       setHeaders: (res) => {
         res.setHeader("X-Content-Type-Options", "nosniff");
-        res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self'");
+        res.setHeader(
+          "Content-Security-Policy",
+          "default-src 'none'; img-src 'self'; media-src 'self'"
+        );
         res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+        res.setHeader("Accept-Ranges", "bytes");
       },
     })
   );
   app.get("/uploads/:filename", async (req, res) => {
-    const asset = await findStoredMediaAsset(req.params.filename);
-    if (!asset) {
+    const served = await serveStoredMediaAsset(req.params.filename, req, res);
+    if (!served && !res.headersSent) {
       res.status(404).json({ error: "Media file not found" });
-      return;
     }
-    res.setHeader("Content-Type", asset.contentType);
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self'");
-    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
-    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-    res.send(asset.data);
   });
 
   const statusPayload = () => ({

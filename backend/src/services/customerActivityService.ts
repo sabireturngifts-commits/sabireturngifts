@@ -758,6 +758,21 @@ export async function syncOrderStatusInCustomers(
   if (changed) writeRuntimeDb(db);
 }
 
+export async function getCustomerActivityById(
+  customerId: string
+): Promise<AdminCustomerRecord | null> {
+  const customer = await findCustomerByLookup({ customerId });
+  if (!customer) return null;
+  const row = normalizeCustomerRow(customer);
+  // Return newest orders first for clean account history display
+  return {
+    ...row,
+    orders: [...row.orders].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    ),
+  };
+}
+
 export async function updateCustomerOrderStatusAdmin(
   customerId: string,
   orderId: string,

@@ -34,7 +34,11 @@ interface RuntimeDb {
   videos: VideoReel[];
   testimonials: Testimonial[];
   combos: ComboPreset[];
-  storeSettings?: { memberDiscountPercent: number; updatedAt: string };
+  storeSettings?: {
+    memberDiscountPercent: number;
+    trustHighlights?: Array<{ value: string; label: string }>;
+    updatedAt: string;
+  };
   customers: StoredCustomer[];
   carts: Record<string, Cart>;
   inquiries: BulkInquiryRecord[];

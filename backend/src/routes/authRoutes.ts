@@ -6,6 +6,7 @@ import {
   registerCustomer,
   verifyCustomerToken,
 } from "../services/authService.js";
+import { getCustomerActivityById } from "../services/customerActivityService.js";
 
 export const authRoutes = Router();
 
@@ -69,4 +70,31 @@ authRoutes.get("/auth/me", async (req, res) => {
     return;
   }
   res.json({ user });
+});
+
+authRoutes.get("/auth/profile", async (req, res) => {
+  const authHeader = req.headers.authorization;
+  const xToken = req.headers["x-customer-token"];
+  const rawToken =
+    typeof xToken === "string" && xToken.trim()
+      ? xToken.trim()
+      : authHeader && authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7).trim()
+        : "";
+
+  if (!rawToken) {
+    res.status(401).json({ error: "Please sign in to view your account." });
+    return;
+  }
+  const decoded = verifyCustomerToken(rawToken);
+  if (!decoded) {
+    res.status(401).json({ error: "Invalid or expired customer session." });
+    return;
+  }
+  const profile = await getCustomerActivityById(decoded.id);
+  if (!profile) {
+    res.status(404).json({ error: "Customer profile not found." });
+    return;
+  }
+  res.json({ profile });
 });

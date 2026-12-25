@@ -109,6 +109,13 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [combos, setCombos] = useState<ComboPreset[]>([]);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [offerPercent, setOfferPercent] = useState<number>(5);
+  const [trustHighlights, setTrustHighlights] = useState<
+    Array<{ value: string; label: string }>
+  >([
+    { value: "10,000+", label: "Happy Customers" },
+    { value: "2–4 Days", label: "Pan-India Dispatch" },
+    { value: "5% Off", label: "Member Pricing" },
+  ]);
   const [savingOffer, setSavingOffer] = useState(false);
   const [offerMsg, setOfferMsg] = useState<string | null>(null);
   const [customers, setCustomers] = useState<AdminCustomerRecord[]>([]);
@@ -189,6 +196,12 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       setSubscribers(newsRes.subscribers);
       setCombos(combosRes.combos);
       setOfferPercent(settingsRes.settings.memberDiscountPercent);
+      if (
+        Array.isArray(settingsRes.settings.trustHighlights) &&
+        settingsRes.settings.trustHighlights.length > 0
+      ) {
+        setTrustHighlights(settingsRes.settings.trustHighlights);
+      }
     } catch (err) {
       if (err instanceof Error && err.message.toLowerCase().includes("auth")) {
         setStoredAdminToken(null);
@@ -390,9 +403,13 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     try {
       const res = await api.updateAdminSettings({
         memberDiscountPercent: offerPercent,
+        trustHighlights,
       });
       setOfferPercent(res.settings.memberDiscountPercent);
-      setOfferMsg(`Saved ${res.settings.memberDiscountPercent}% Sign-In Member Offer.`);
+      if (res.settings.trustHighlights) {
+        setTrustHighlights(res.settings.trustHighlights);
+      }
+      setOfferMsg("Saved member offer & highlights strip.");
     } finally {
       setSavingOffer(false);
     }
@@ -678,46 +695,88 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                 </div>
               </div>
 
-              {/* Member Sign-In Offer Percentage Manager */}
+              {/* Member Sign-In Offer Percentage & Trust Highlights Manager */}
               <form
                 onSubmit={handleSaveOfferPercent}
-                className="flex flex-col justify-between gap-4 rounded-lg border border-[#593C3B]/35 bg-[#FFFFFF] p-5 sm:flex-row sm:items-center"
+                className="space-y-5 rounded-lg border border-[#593C3B]/35 bg-[#FFFFFF] p-5"
               >
-                <div className="flex items-start gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#593C3B]/15 text-[#593C3B]">
-                    <Percent className="size-5" />
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#593C3B]/15 text-[#593C3B]">
+                      <Percent className="size-5" />
+                    </div>
+                    <div>
+                      <h2 className="font-heading text-base font-bold text-[#332725]">
+                        Signed-In Member Offer &amp; Hero Highlights Strip
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#6F5A56]">
+                        Edit the automatic discount % and the 3 highlight stats shown directly
+                        below the Home Hero Banner.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="font-heading text-base font-bold text-[#332725]">
-                      Signed-In Member Offer Percentage
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[#6F5A56]">
-                      Controls the automatic discount % shown on Header badges, Product Member
-                      Prices, Sign-In modal, and Cart Checkout across the storefront.
-                    </p>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <Input
+                        type="number"
+                        min={0}
+                        max={50}
+                        step={0.5}
+                        value={offerPercent}
+                        onChange={(e) => setOfferPercent(Number(e.target.value) || 0)}
+                        aria-label="Member discount percentage"
+                        className="h-9 w-24 text-center font-bold"
+                      />
+                      <span className="text-xs font-bold text-[#332725]">% OFF</span>
+                    </div>
+                    <Button type="submit" size="sm" disabled={savingOffer}>
+                      {savingOffer ? "Saving..." : "Save Settings"}
+                    </Button>
+                    {offerMsg && (
+                      <span className="text-xs font-semibold text-[#593C3B]">{offerMsg}</span>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <Input
-                      type="number"
-                      min={0}
-                      max={50}
-                      step={0.5}
-                      value={offerPercent}
-                      onChange={(e) => setOfferPercent(Number(e.target.value) || 0)}
-                      aria-label="Member discount percentage"
-                      className="h-9 w-24 text-center font-bold"
-                    />
-                    <span className="text-xs font-bold text-[#332725]">% OFF</span>
-                  </div>
-                  <Button type="submit" size="sm" disabled={savingOffer}>
-                    {savingOffer ? "Saving..." : "Save Offer %"}
-                  </Button>
-                  {offerMsg && (
-                    <span className="text-xs font-semibold text-[#593C3B]">{offerMsg}</span>
-                  )}
+                {/* Editable 3-column Trust Highlights Strip (below Hero Banner) */}
+                <div className="grid grid-cols-1 gap-3 border-t border-[#EBDCD7] pt-4 sm:grid-cols-3">
+                  {trustHighlights.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="space-y-2 rounded-md border border-[#EBDCD7] bg-[#FFF5F2] p-3"
+                    >
+                      <div className="text-[10px] font-bold tracking-wider text-[#593C3B] uppercase">
+                        Highlight {idx + 1}
+                      </div>
+                      <Input
+                        value={item.value}
+                        onChange={(e) =>
+                          setTrustHighlights((prev) =>
+                            prev.map((row, i) =>
+                              i === idx ? { ...row, value: e.target.value } : row
+                            )
+                          )
+                        }
+                        placeholder="e.g. 10,000+"
+                        aria-label={`Highlight ${idx + 1} value`}
+                        className="h-8 bg-white text-xs font-semibold"
+                      />
+                      <Input
+                        value={item.label}
+                        onChange={(e) =>
+                          setTrustHighlights((prev) =>
+                            prev.map((row, i) =>
+                              i === idx ? { ...row, label: e.target.value } : row
+                            )
+                          )
+                        }
+                        placeholder="e.g. Happy Customers"
+                        aria-label={`Highlight ${idx + 1} label`}
+                        className="h-8 bg-white text-xs"
+                      />
+                    </div>
+                  ))}
                 </div>
               </form>
 

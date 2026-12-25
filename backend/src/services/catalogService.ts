@@ -297,6 +297,7 @@ export async function getHomePayload() {
     config: {
       whatsappNumber: env.whatsappNumber,
       memberDiscountPercent: settings.memberDiscountPercent,
+      trustHighlights: settings.trustHighlights,
       googleClientId: env.googleClientId,
     },
     banners,
