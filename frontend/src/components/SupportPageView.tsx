@@ -14,7 +14,6 @@ import {
 import { motion } from "motion/react";
 import type { CustomerUser, MainCategory, StoreInfo } from "@/types/catalog";
 import { api } from "@/lib/api";
-import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -207,19 +206,12 @@ export function SupportPageView({
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left: Direct Studio Contacts */}
           <div className="space-y-8 lg:col-span-4">
-            <div className="relative space-y-5 overflow-visible rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] px-6 pt-12 pb-6">
-              <ChocolateMelt
-                drips={5}
-                length={24}
-                barHeight={12}
-                cornerRadius={8}
-                fallingDrops={true}
-              />
-              <h2 className="relative z-[3] font-heading text-xl font-medium text-[#332725]">
+            <div className="space-y-5 border-t-2 border-[#593C3B] bg-[#FFFFFF] p-6">
+              <h2 className="font-heading text-xl font-medium text-[#332725]">
                 Direct Contact
               </h2>
 
-              <div className="relative z-[3] space-y-4 text-sm text-[#564441]">
+              <div className="space-y-4 text-sm text-[#564441]">
                 <div className="flex items-start gap-3">
                   <Phone className="mt-0.5 size-4 shrink-0 text-[#593C3B]" />
                   <div>
@@ -269,18 +261,11 @@ export function SupportPageView({
           </div>
 
           {/* Right: Bulk Quote & Custom Order Form */}
-          <div className="relative overflow-visible rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] px-6 pt-14 pb-6 sm:px-8 sm:pt-16 sm:pb-8 lg:col-span-8">
-            <ChocolateMelt
-              drips={10}
-              length={28}
-              barHeight={12}
-              cornerRadius={8}
-              fallingDrops={true}
-            />
-            <h2 className="relative z-[3] font-heading text-2xl font-medium text-[#332725]">
+          <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-6 sm:p-8 lg:col-span-8">
+            <h2 className="font-heading text-2xl font-medium text-[#332725]">
               Request a Bulk or Custom Quote
             </h2>
-            <p className="relative z-[3] mt-1 text-xs text-[#6F5A56] sm:text-sm">
+            <p className="mt-1 text-xs text-[#6F5A56] sm:text-sm">
               Share your event details and guest count — our team replies with tailored
               options, mockups, and wholesale slabs.
             </p>

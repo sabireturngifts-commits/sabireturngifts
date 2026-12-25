@@ -17,7 +17,6 @@ import { motion } from "motion/react";
 import type { ComboPreset, CustomerUser, MainCategory, Product } from "@/types/catalog";
 import { ComboBuilderStudio } from "@/components/ComboBuilderStudio";
 import { ProductVisual } from "@/components/ProductVisual";
-import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Button } from "@/components/ui/button";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
@@ -319,7 +318,7 @@ export function CategoryPageView({
   const renderFilterPanel = () => (
     <div className="flex h-full flex-col text-xs">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-[#EBDCD7] bg-[#FFFFFF] px-4 pt-6 pb-3.5 lg:pt-7">
+      <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-[#EBDCD7] bg-[#FFFFFF] px-4 py-3.5">
         <span className="font-heading text-base font-medium text-[#332725]">
           Filters
           {activeFilterCount > 0 && (
@@ -663,33 +662,16 @@ export function CategoryPageView({
           {/* Desktop Sticky Scrollable Filter Sidebar */}
           <aside
             aria-label="Product filters"
-            className="relative hidden w-[264px] shrink-0 overflow-visible lg:sticky lg:top-[124px] lg:block lg:max-h-[calc(100vh-148px)]"
+            className="hidden w-[264px] shrink-0 overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] lg:sticky lg:top-[124px] lg:block lg:max-h-[calc(100vh-148px)]"
           >
-            <ChocolateMelt
-              drips={5}
-              length={14}
-              barHeight={10}
-              cornerRadius={8}
-              fallingDrops={false}
-              className="!z-[15]"
-            />
-            <div className="h-full overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] lg:max-h-[calc(100vh-148px)]">
-              {renderFilterPanel()}
-            </div>
+            {renderFilterPanel()}
           </aside>
 
           {/* Right Product Listing Column */}
           <div className="min-w-0 flex-1">
             {/* Breadcrumb + Header + Sort Bar */}
-            <div className="relative overflow-visible rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] px-4 pt-9 pb-4 sm:px-5 sm:pt-10">
-              <ChocolateMelt
-                drips={12}
-                length={16}
-                barHeight={10}
-                cornerRadius={8}
-                fallingDrops={false}
-              />
-              <div className="relative z-[3] flex flex-wrap items-center gap-1.5 text-[11px] text-[#6F5A56]">
+            <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] px-4 py-4 sm:px-5">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#6F5A56]">
                 <button
                   type="button"
                   onClick={onBackHome}
@@ -1010,7 +992,7 @@ export function CategoryPageView({
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex-1 border-[#593C3B]/70 bg-[#FFF5F2] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B] sm:flex-none sm:px-5"
+                            className="flex-1 sm:flex-none sm:px-5"
                             onClick={() => void handleAdd(product)}
                           >
                             {isAdded ? (
@@ -1142,7 +1124,7 @@ export function CategoryPageView({
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 flex-1 border-[#593C3B]/70 bg-[#FFF5F2] px-2 text-[11px] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B] sm:text-xs"
+                            className="h-8 flex-1 px-2 text-[11px] sm:text-xs"
                             onClick={() => void handleAdd(product)}
                           >
                             {isAdded ? (

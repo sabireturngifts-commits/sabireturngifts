@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, MessageCircle, Share2, ShoppingCart } from "lucide-react";
 import { motion } from "motion/react";
 import type { MainCategory, Product } from "@/types/catalog";
-import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { PandaRopeButton } from "@/components/mascot/PandaRopeButton";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
@@ -135,20 +134,6 @@ export function PhotocoverSpotlightSection({
           </button>
         </motion.div>
 
-        {/* Glossy brown chocolate melt ribbon right below the header dividing line */}
-        <div
-          aria-hidden="true"
-          className="relative mb-5 h-0 w-full overflow-visible sm:mb-6"
-        >
-          <ChocolateMelt
-            drips={16}
-            length={20}
-            barHeight={10}
-            cornerRadius={4}
-            fallingDrops={false}
-          />
-        </div>
-
         {/* Clean Underline Sub-Category Tabs */}
         {subCategories.length > 0 && (
           <div className="mt-6 flex items-center gap-6 overflow-x-auto border-b border-[#EBDCD7]">
@@ -224,33 +209,24 @@ export function PhotocoverSpotlightSection({
                     className="group flex h-full flex-col justify-between"
                   >
                     <div className="flex flex-col">
-                      <div className="relative overflow-visible">
-                        <ChocolateMelt
-                          drips={4}
-                          length={22}
-                          barHeight={15}
-                          cornerRadius={8}
-                          fallingDrops={false}
+                      <button
+                        type="button"
+                        onClick={() => onOpenProduct(product.slug)}
+                        className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFF5F2] focus:outline-none"
+                      >
+                        <ProductVisual
+                          imageUrl={product.imageUrl}
+                          secondaryImageUrl={product.secondaryImageUrl}
+                          images={product.images}
+                          alt={product.name}
+                          className="h-full w-full rounded-none border-0 bg-[#F9ECE8]"
                         />
-                        <button
-                          type="button"
-                          onClick={() => onOpenProduct(product.slug)}
-                          className="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFF5F2] focus:outline-none"
-                        >
-                          <ProductVisual
-                            imageUrl={product.imageUrl}
-                            secondaryImageUrl={product.secondaryImageUrl}
-                            images={product.images}
-                            alt={product.name}
-                            className="h-full w-full rounded-none border-0 bg-[#F9ECE8]"
-                          />
-                          {product.badgeText && (
-                            <span className="absolute bottom-2.5 left-2.5 z-[3] rounded-sm bg-[#FFFFFF]/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#593C3B] sm:text-[10px]">
-                              {product.badgeText}
-                            </span>
-                          )}
-                        </button>
-                      </div>
+                        {product.badgeText && (
+                          <span className="absolute bottom-2.5 left-2.5 z-[3] rounded-sm bg-[#FFFFFF]/95 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#593C3B] sm:text-[10px]">
+                            {product.badgeText}
+                          </span>
+                        )}
+                      </button>
 
                       <button
                         type="button"
@@ -285,7 +261,7 @@ export function PhotocoverSpotlightSection({
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-8 flex-1 rounded-sm border-[#593C3B]/70 bg-[#FFF5F2] px-2 text-[11px] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
+                          className="h-8 flex-1 rounded-sm px-2 text-[11px]"
                           onClick={() => void handleAdd(product)}
                         >
                           {isAdded ? (

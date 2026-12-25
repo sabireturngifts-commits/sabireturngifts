@@ -1,7 +1,6 @@
 import { ArrowRight, Star } from "lucide-react";
 import { motion } from "motion/react";
 import type { Testimonial } from "@/types/catalog";
-import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Button } from "@/components/ui/button";
 import { resolveMediaUrl } from "@/lib/utils";
 
@@ -136,42 +135,40 @@ export function BudgetAndComboSection({
           </p>
         </div>
 
-        {/* Glossy melting-chocolate budget cards */}
+        {/* Hairline-divided typographic price ledger */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-2.5"
+          className="mt-8 grid grid-cols-2 divide-y divide-[#DEC9C2] border-y border-[#DEC9C2] bg-[#FFF5F2] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0"
         >
           {BUDGET_TIERS.map((tier) => (
             <button
               key={tier.key}
               type="button"
               onClick={() => onSelectBudget(tier.key, tier.min, tier.max)}
-              className="group relative flex h-full cursor-pointer flex-col overflow-visible rounded-lg border border-[#DEC9C2] bg-[#FFF5F2] px-4 pt-20 pb-5 text-left transition-colors hover:border-[#593C3B] hover:bg-[#593C3B] hover:text-[#FFF5F2] sm:px-4 sm:pt-[88px] sm:pb-6"
+              className="group cursor-pointer px-4 py-6 text-left transition-colors hover:bg-[#593C3B] hover:text-[#FFF5F2] sm:px-5"
             >
-              <ChocolateMelt drips={4} length={48} cornerRadius={8} />
-              <div className="relative z-[3] font-heading text-lg font-medium tracking-tight text-[#332725] transition-colors group-hover:text-[#FFF5F2] sm:text-xl">
+              <div className="font-heading text-lg font-medium tracking-tight text-[#332725] transition-colors group-hover:text-[#FFF5F2] sm:text-xl">
                 {tier.label}
               </div>
-              <div className="relative z-[3] mt-1.5 text-[11px] leading-snug text-[#6F5A56] transition-colors group-hover:text-[#D9A69C]">
+              <div className="mt-1.5 text-[11px] leading-snug text-[#6F5A56] transition-colors group-hover:text-[#D9A69C]">
                 {tier.note}
               </div>
             </button>
           ))}
         </motion.div>
 
-        {/* Flat Cocoa Architectural Combo Studio Callout with Melting Chocolate Crown */}
+        {/* Flat Cocoa Architectural Combo Studio Callout */}
         <motion.div
           initial={{ opacity: 0, y: 26 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mt-14 grid grid-cols-1 items-center gap-6 overflow-visible rounded-[10px] bg-[#593C3B] px-6 pt-24 pb-10 text-[#FFF5F2] sm:px-10 sm:pt-[100px] sm:pb-12 lg:grid-cols-12"
+          className="mt-12 grid grid-cols-1 items-center gap-6 rounded-[10px] bg-[#593C3B] px-6 py-10 text-[#FFF5F2] sm:px-10 lg:grid-cols-12"
         >
-          <ChocolateMelt drips={14} length={70} cornerRadius={10} />
-          <div className="relative z-[3] lg:col-span-7">
+          <div className="lg:col-span-7">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#D9A69C] uppercase">
               Custom Combo Studio &amp; Wholesale
             </p>
@@ -183,7 +180,7 @@ export function BudgetAndComboSection({
               request wholesale slabs for 50 to 500+ guests.
             </p>
           </div>
-          <div className="relative z-[3] flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+          <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
             <Button
               className="bg-[#FFF5F2] px-5 text-[#593C3B] hover:bg-[#F9ECE8]"
               onClick={onOpenComboPage}
@@ -257,16 +254,9 @@ export function HomeReviewsAndDelivery({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.58, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="relative flex h-full min-h-[210px] flex-col justify-between overflow-visible rounded-md border border-[#EBDCD7] border-l-2 border-l-[#593C3B] bg-[#FFFFFF] px-6 pt-9 pb-6"
+                className="flex h-full min-h-[210px] flex-col justify-between border-l-2 border-[#593C3B] bg-[#FFFFFF] p-6"
               >
-                <ChocolateMelt
-                  drips={4}
-                  length={12}
-                  barHeight={8}
-                  cornerRadius={6}
-                  fallingDrops={false}
-                />
-                <div className="relative z-[3]">
+                <div>
                   <div className="flex items-center gap-0.5 text-[#593C3B]">
                     {Array.from({ length: t.rating }).map((_, i) => (
                       <Star key={i} className="size-3.5 fill-[#593C3B]" aria-hidden="true" />
@@ -276,7 +266,7 @@ export function HomeReviewsAndDelivery({
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
                 </div>
-                <figcaption className="relative z-[3] mt-5 flex items-center gap-3">
+                <figcaption className="mt-5 flex items-center gap-3">
                   {t.avatarUrl && (
                     <img
                       src={resolveMediaUrl(t.avatarUrl)}

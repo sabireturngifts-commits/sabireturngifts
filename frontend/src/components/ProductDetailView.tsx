@@ -255,7 +255,7 @@ export function ProductDetailView({
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full border-[#593C3B]/70 bg-[#FFF5F2] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
+                className="w-full"
                 onClick={() => void handleAdd()}
               >
                 {added ? (
@@ -400,7 +400,7 @@ export function ProductDetailView({
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 border-[#593C3B]/70 bg-[#FFF5F2] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
+                        className="flex-1"
                         onClick={() => void onAddToCart(item, item.minOrderQty)}
                       >
                         <ShoppingCart className="size-3.5" />

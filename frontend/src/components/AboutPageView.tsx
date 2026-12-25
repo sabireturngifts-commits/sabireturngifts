@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 import { motion } from "motion/react";
 import type { StoreInfo, Testimonial } from "@/types/catalog";
-import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Button } from "@/components/ui/button";
 import { resolveMediaUrl } from "@/lib/utils";
 
@@ -57,16 +56,9 @@ export function AboutPageView({
         </div>
       </section>
 
-      {/* Quiet Key Milestones with Melting Chocolate Crown */}
-      <section className="relative overflow-x-clip border-b border-[#EBDCD7] bg-[#F9ECE8] pt-16 pb-10 sm:pt-20">
-        <ChocolateMelt
-          drips={18}
-          length={28}
-          barHeight={12}
-          cornerRadius={0}
-          fallingDrops={true}
-        />
-        <div className="relative z-[3] mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+      {/* Quiet Key Milestones */}
+      <section className="border-b border-[#EBDCD7] bg-[#F9ECE8] py-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
           <div>
             <div className="font-heading text-2xl font-semibold text-[#593C3B] sm:text-3xl">
               June 2024
@@ -198,16 +190,9 @@ export function AboutPageView({
               {testimonials.map((t) => (
                 <figure
                   key={t.id}
-                  className="relative flex flex-col justify-between overflow-visible rounded-md border border-[#EBDCD7] border-l-2 border-l-[#593C3B] bg-[#FFFFFF] px-6 pt-9 pb-6"
+                  className="flex flex-col justify-between border-l-2 border-[#593C3B] bg-[#FFFFFF] p-6"
                 >
-                  <ChocolateMelt
-                    drips={4}
-                    length={10}
-                    barHeight={8}
-                    cornerRadius={6}
-                    fallingDrops={false}
-                  />
-                  <div className="relative z-[3]">
+                  <div>
                     <div className="flex items-center gap-0.5 text-[#593C3B]">
                       {Array.from({ length: t.rating }).map((_, idx) => (
                         <Star key={idx} className="size-3.5 fill-[#593C3B]" aria-hidden="true" />
@@ -217,7 +202,7 @@ export function AboutPageView({
                       &ldquo;{t.quote}&rdquo;
                     </blockquote>
                   </div>
-                  <figcaption className="relative z-[3] mt-5 flex items-center gap-3 border-t border-[#EBDCD7] pt-3.5">
+                  <figcaption className="mt-5 flex items-center gap-3 border-t border-[#EBDCD7] pt-3.5">
                     {t.avatarUrl && (
                       <img
                         src={resolveMediaUrl(t.avatarUrl)}

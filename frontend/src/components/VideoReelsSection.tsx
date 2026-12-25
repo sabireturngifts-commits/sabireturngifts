@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import type { Product, VideoReel } from "@/types/catalog";
-import { ChocolateMelt } from "@/components/ChocolateMelt";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -86,17 +85,10 @@ export function VideoReelsSection({
   return (
     <section
       id="videos"
-      className="relative overflow-x-clip border-b border-[#EBDCD7] bg-[#FFF5F2] pt-18 pb-14 sm:pt-24 sm:pb-20"
+      className="overflow-hidden border-b border-[#EBDCD7] bg-[#FFF5F2] py-14 sm:py-20"
       aria-labelledby="videos-heading"
     >
-      <ChocolateMelt
-        drips={16}
-        length={18}
-        barHeight={10}
-        cornerRadius={0}
-        fallingDrops={false}
-      />
-      <div className="relative z-[3] mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 border-b border-[#DEC9C2] pb-5 sm:flex-row sm:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#593C3B]">
@@ -116,7 +108,7 @@ export function VideoReelsSection({
           <Button
             variant="outline"
             size="sm"
-            className="w-fit rounded-sm border-[#593C3B] text-[#593C3B]"
+            className="w-fit rounded-sm border-[#593C3B] text-[#593C3B] hover:bg-[#593C3B] hover:text-[#FFF5F2]"
             onClick={() => onOpenWhatsApp("Custom Video Reel Inquiry")}
           >
             <Video className="size-3.5" />
@@ -220,26 +212,11 @@ export function VideoReelsSection({
                     }
                   }}
                   className={cn(
-                    "absolute h-[290px] w-[180px] cursor-pointer overflow-visible rounded-md sm:h-[370px] sm:w-[228px]",
+                    "absolute h-[290px] w-[180px] cursor-pointer overflow-hidden rounded-md border bg-[#593C3B] shadow-md sm:h-[370px] sm:w-[228px]",
+                    isCenter ? "border-[#593C3B]" : "border-[#DEC9C2]",
                     !isVisible && "pointer-events-none"
                   )}
                 >
-                  {isCenter && (
-                    <ChocolateMelt
-                      drips={4}
-                      length={14}
-                      barHeight={9}
-                      cornerRadius={6}
-                      fallingDrops={false}
-                      className="!z-[35]"
-                    />
-                  )}
-                  <div
-                    className={cn(
-                      "relative h-full w-full overflow-hidden rounded-md border bg-[#593C3B] shadow-md",
-                      isCenter ? "border-[#593C3B]" : "border-[#DEC9C2]"
-                    )}
-                  >
                   {reel.thumbnailUrl ? (
                     <img
                       src={resolveMediaUrl(reel.thumbnailUrl)}
@@ -291,7 +268,7 @@ export function VideoReelsSection({
                   </button>
 
                   {isCenter && (
-                    <div className="absolute top-6 right-3 left-3 h-0.5 overflow-hidden bg-white/35">
+                    <div className="absolute top-3 right-3 left-3 h-0.5 overflow-hidden bg-white/35">
                       <div className="h-full w-2/3 bg-white" />
                     </div>
                   )}
@@ -300,7 +277,6 @@ export function VideoReelsSection({
                     <div className="line-clamp-1 font-heading text-xs font-medium sm:text-sm">
                       {reel.title}
                     </div>
-                  </div>
                   </div>
                 </motion.div>
               );

@@ -149,7 +149,6 @@ export function HeroBannerCarousel({
                   ) : (
                     <button
                       type="button"
-                      data-no-choco="true"
                       onClick={() => onNavigateTarget(activeBanner.navigationTarget)}
                       className="absolute inset-0 cursor-pointer focus:outline-none"
                       aria-label={activeBanner.title}
@@ -205,8 +204,7 @@ export function HeroBannerCarousel({
                     >
                       <Button
                         size="lg"
-                        variant="outline"
-                        className="border-[#593C3B]/80 bg-[#FFF5F2] px-7 font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
+                        className="px-7"
                         onClick={() =>
                           isMemberSlide
                             ? onOpenSignIn()
@@ -267,7 +265,6 @@ export function HeroBannerCarousel({
           <>
             <button
               type="button"
-              data-no-choco="true"
               onClick={goPrev}
               aria-label="Previous slide"
               className="absolute top-1/2 left-3 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#DEC9C2] bg-white/90 text-[#332725] shadow-xs transition-colors hover:border-[#593C3B] hover:text-[#593C3B]"
@@ -276,7 +273,6 @@ export function HeroBannerCarousel({
             </button>
             <button
               type="button"
-              data-no-choco="true"
               onClick={goNext}
               aria-label="Next slide"
               className="absolute top-1/2 right-3 z-20 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#DEC9C2] bg-white/90 text-[#332725] shadow-xs transition-colors hover:border-[#593C3B] hover:text-[#593C3B]"
@@ -289,7 +285,6 @@ export function HeroBannerCarousel({
                 <button
                   key={b.id}
                   type="button"
-                  data-no-choco="true"
                   onClick={() => setCurrentIndex(idx)}
                   aria-label={`Slide ${idx + 1}`}
                   className={cn(
