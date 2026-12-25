@@ -263,10 +263,34 @@ export function Header({
             </button>
           </div>
 
-          {/* Center: Clean 4-Item Primary Navigation (Desktop) */}
+          {/* Center: Inline Search Bar (Desktop & Tablet) */}
+          <div className="relative hidden flex-1 md:block md:max-w-xs lg:max-w-[260px] xl:max-w-[300px]">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#6F5A56]" />
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search return gifts..."
+              aria-label="Search return gifts"
+              className="h-9 w-full rounded-full border-[#DEC9C2] bg-white pr-8 pl-8 text-xs placeholder:text-[#8C7773] focus:border-[#593C3B]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                data-no-choco="true"
+                onClick={() => onSearchChange("")}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-[#6F5A56] hover:text-[#332725]"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Navigation Links Placed Right Next to Search Bar (Desktop) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-8 text-[13px] font-medium text-[#332725] lg:flex"
+            className="hidden shrink-0 items-center gap-6 text-[13px] font-medium text-[#332725] lg:flex xl:gap-7"
           >
             <div
               className="relative"
@@ -410,31 +434,8 @@ export function Header({
             </button>
           </nav>
 
-          {/* Right: Inline Search Bar + Minimal Utility Controls */}
+          {/* Right: Minimal Utility Controls */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            {/* Desktop & Tablet Visible Search Bar */}
-            <div className="relative hidden w-44 md:block lg:w-52 xl:w-64">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#6F5A56]" />
-              <Input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search return gifts..."
-                aria-label="Search return gifts"
-                className="h-9 rounded-full border-[#DEC9C2] bg-white pr-7 pl-8 text-xs placeholder:text-[#8C7773] focus:border-[#593C3B]"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => onSearchChange("")}
-                  aria-label="Clear search"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-[#6F5A56] hover:text-[#332725]"
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </div>
-
             {customer ? (
               <button
                 type="button"

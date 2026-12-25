@@ -28,19 +28,6 @@ interface SupportPageViewProps {
   onOpenWhatsApp: (context?: string) => void;
 }
 
-const DELIVERY_CITIES = [
-  "Chennai",
-  "Coimbatore",
-  "Madurai",
-  "Trichy",
-  "Bengaluru",
-  "Hyderabad",
-  "Mumbai",
-  "Pune",
-  "Delhi NCR",
-  "All India Courier",
-];
-
 export function SupportPageView({
   storeInfo,
   categories,
@@ -248,15 +235,6 @@ export function SupportPageView({
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div className="bg-[#F9ECE8] p-6">
-              <p className="text-[11px] font-semibold tracking-[0.16em] text-[#593C3B] uppercase">
-                Delivery Coverage
-              </p>
-              <p className="mt-2.5 text-xs leading-relaxed text-[#564441]">
-                {DELIVERY_CITIES.join("  ·  ")}
-              </p>
             </div>
           </div>
 
