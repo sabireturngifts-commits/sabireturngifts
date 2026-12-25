@@ -336,7 +336,8 @@ export function CustomerAuthModal({
 
           <Button
             type="submit"
-            className="w-full"
+            variant="outline"
+            className="w-full border-[#593C3B]/75 bg-[#FFF5F2] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
             disabled={submitting}
           >
             {submitting

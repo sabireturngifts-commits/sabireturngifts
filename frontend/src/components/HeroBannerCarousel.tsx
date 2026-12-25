@@ -149,6 +149,7 @@ export function HeroBannerCarousel({
                   ) : (
                     <button
                       type="button"
+                      data-no-choco="true"
                       onClick={() => onNavigateTarget(activeBanner.navigationTarget)}
                       className="absolute inset-0 cursor-pointer focus:outline-none"
                       aria-label={activeBanner.title}
@@ -204,7 +205,8 @@ export function HeroBannerCarousel({
                     >
                       <Button
                         size="lg"
-                        className="px-7"
+                        variant="outline"
+                        className="border-[#593C3B]/80 bg-[#FFF5F2] px-7 font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
                         onClick={() =>
                           isMemberSlide
                             ? onOpenSignIn()

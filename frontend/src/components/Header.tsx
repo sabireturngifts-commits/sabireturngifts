@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import type { AnnouncementItem, CustomerUser, MainCategory } from "@/types/catalog";
+import { HeaderGiftStrip } from "@/components/HeaderGiftStrip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Marquee } from "@/components/ui/marquee";
@@ -107,6 +108,9 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 w-full overflow-x-clip bg-[#FFF5F2]/95 backdrop-blur-sm">
+      {/* Slim Gift & Chocolate Parade Strip */}
+      <HeaderGiftStrip />
+
       {/* Slim Deep Cocoa Utility Ticker */}
       <div className="relative z-[4] overflow-hidden bg-[#593C3B] text-[#FFF5F2]">
         <Marquee

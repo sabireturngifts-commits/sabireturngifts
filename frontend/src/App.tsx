@@ -8,6 +8,7 @@ import { resolveMediaUrl } from "@/lib/utils";
 import { BulkInquiryModal } from "@/components/BulkInquiryModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CategoryDirectory } from "@/components/CategoryDirectory";
+import { ChocoButtonController } from "@/components/ChocoButtonController";
 import { ComboBuilderModal } from "@/components/ComboBuilderModal";
 import { ComboBuilderStudio } from "@/components/ComboBuilderStudio";
 import { CustomerAuthModal } from "@/components/CustomerAuthModal";
@@ -687,6 +688,7 @@ export function App() {
 
   return (
     <PandaProvider active={!showPreloader && Boolean(homeData)}>
+    <ChocoButtonController />
     <div className="flex min-h-screen flex-col bg-[#FFF5F2] text-[#332725]">
       {showPreloader && (
         <GiftPreloader

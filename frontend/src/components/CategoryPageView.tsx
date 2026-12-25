@@ -992,7 +992,7 @@ export function CategoryPageView({
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex-1 sm:flex-none sm:px-5"
+                            className="flex-1 border-[#593C3B]/70 bg-[#FFF5F2] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B] sm:flex-none sm:px-5"
                             onClick={() => void handleAdd(product)}
                           >
                             {isAdded ? (
@@ -1124,7 +1124,7 @@ export function CategoryPageView({
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 flex-1 px-2 text-[11px] sm:text-xs"
+                            className="h-8 flex-1 border-[#593C3B]/70 bg-[#FFF5F2] px-2 text-[11px] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B] sm:text-xs"
                             onClick={() => void handleAdd(product)}
                           >
                             {isAdded ? (

@@ -261,7 +261,7 @@ export function PhotocoverSpotlightSection({
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-8 flex-1 rounded-sm px-2 text-[11px]"
+                          className="h-8 flex-1 rounded-sm border-[#593C3B]/70 bg-[#FFF5F2] px-2 text-[11px] font-semibold text-[#593C3B] hover:border-[#593C3B] hover:bg-[#FFF5F2] hover:text-[#593C3B]"
                           onClick={() => void handleAdd(product)}
                         >
                           {isAdded ? (

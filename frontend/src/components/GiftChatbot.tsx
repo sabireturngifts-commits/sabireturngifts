@@ -455,7 +455,10 @@ export function GiftChatbot({
         )}
       >
         {!open && (
-          <span className="absolute -top-0.5 -right-0.5 flex size-3">
+          <span
+            data-choco-keep-color="true"
+            className="absolute -top-0.5 -right-0.5 flex size-3"
+          >
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1A8744] opacity-75" />
             <span className="relative inline-flex size-3 rounded-full border-2 border-[#FFF5F2] bg-[#1A8744]" />
           </span>
