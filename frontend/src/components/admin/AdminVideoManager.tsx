@@ -163,7 +163,7 @@ export function AdminVideoManager({
                 </span>
               </div>
 
-              <div className="mt-3 aspect-[9/12] overflow-hidden rounded-md border border-[#EBDCD7] bg-[#332725]">
+              <div className="mt-3 flex aspect-[9/16] items-center justify-center overflow-hidden rounded-md border border-[#EBDCD7]">
                 {reel.videoUrl ? (
                   <video
                     src={resolveMediaUrl(reel.videoUrl)}
@@ -180,7 +180,7 @@ export function AdminVideoManager({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full flex-col items-center justify-center text-white/70">
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#F9ECE8] text-[#6F5A56]">
                     <Film className="size-8" />
                     <span className="mt-2 text-xs">No MP4 uploaded yet</span>
                   </div>
@@ -275,7 +275,7 @@ export function AdminVideoManager({
 
                 {/* Live Video Preview right inside the Add/Edit Modal */}
                 {videoUrl && (
-                  <div className="mt-3 overflow-hidden rounded-md border border-[#DEC9C2] bg-[#332725]">
+                  <div className="mt-3 flex justify-center overflow-hidden rounded-md border border-[#DEC9C2]">
                     <video
                       key={videoUrl}
                       src={resolveMediaUrl(videoUrl)}
@@ -283,7 +283,7 @@ export function AdminVideoManager({
                       controls
                       playsInline
                       preload="metadata"
-                      className="max-h-56 w-full object-contain"
+                      className="block max-h-60 w-auto max-w-full object-cover"
                     />
                   </div>
                 )}
@@ -475,16 +475,16 @@ export function AdminVideoManager({
         open={Boolean(previewReel)}
         onOpenChange={(open) => !open && setPreviewReel(null)}
       >
-        <DialogContent className="max-w-md bg-[#FFFFFF] p-4 sm:p-5">
+        <DialogContent className="w-fit max-w-[92vw] bg-[#FFFFFF] p-3 sm:max-w-[420px] sm:p-4">
           {previewReel && (
-            <div>
-              <DialogTitle className="pr-6 font-heading text-lg font-medium text-[#332725]">
+            <div className="flex flex-col items-center">
+              <DialogTitle className="w-full pr-7 font-heading text-base font-medium text-[#332725] sm:text-lg">
                 {previewReel.title}
               </DialogTitle>
-              <DialogDescription className="text-xs">
-                Admin playback preview (exact storefront playback)
+              <DialogDescription className="w-full text-xs">
+                Admin playback preview
               </DialogDescription>
-              <div className="mt-3 aspect-[9/14] max-h-[62vh] w-full overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#332725]">
+              <div className="mt-3 flex w-fit max-w-full items-center justify-center overflow-hidden rounded-sm border border-[#EBDCD7]">
                 {previewReel.videoUrl ? (
                   <video
                     key={previewReel.id}
@@ -493,16 +493,16 @@ export function AdminVideoManager({
                     controls
                     autoPlay
                     playsInline
-                    className="h-full w-full object-contain"
+                    className="block max-h-[68vh] w-auto max-w-full object-cover"
                   />
                 ) : previewReel.thumbnailUrl ? (
                   <img
                     src={resolveMediaUrl(previewReel.thumbnailUrl)}
                     alt={previewReel.title}
-                    className="h-full w-full object-cover"
+                    className="block max-h-[68vh] w-auto max-w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-white/75">
+                  <div className="flex aspect-[9/16] w-[240px] items-center justify-center bg-[#F9ECE8] text-xs text-[#6F5A56]">
                     No video uploaded for this reel yet.
                   </div>
                 )}

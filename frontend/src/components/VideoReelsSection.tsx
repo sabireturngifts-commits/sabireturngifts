@@ -305,17 +305,17 @@ export function VideoReelsSection({
           }
         }}
       >
-        <DialogContent className="max-w-md border-[#DEC9C2] bg-[#FFFFFF] p-4 sm:p-5">
+        <DialogContent className="w-fit max-w-[92vw] border-[#DEC9C2] bg-[#FFFFFF] p-3 sm:max-w-[420px] sm:p-4">
           {popupReel && (
-            <div>
-              <DialogTitle className="pr-6 font-heading text-lg font-medium text-[#332725]">
+            <div className="flex flex-col items-center">
+              <DialogTitle className="w-full pr-7 font-heading text-base font-medium text-[#332725] sm:text-lg">
                 {popupReel.title}
               </DialogTitle>
               <DialogDescription className="sr-only">
                 Video reel preview
               </DialogDescription>
 
-              <div className="mt-3 aspect-[9/14] max-h-[62vh] w-full overflow-hidden rounded-sm border border-[#EBDCD7] bg-[#332725]">
+              <div className="mt-3 flex w-fit max-w-full items-center justify-center overflow-hidden rounded-sm border border-[#EBDCD7]">
                 {popupReel.videoUrl && !videoError ? (
                   <video
                     key={popupReel.id}
@@ -326,14 +326,14 @@ export function VideoReelsSection({
                     playsInline
                     preload="auto"
                     onError={() => setVideoError(true)}
-                    className="h-full w-full object-contain"
+                    className="block max-h-[68vh] w-auto max-w-full object-cover"
                   />
                 ) : popupReel.thumbnailUrl ? (
-                  <div className="relative h-full w-full">
+                  <div className="relative flex w-fit max-w-full items-center justify-center">
                     <img
                       src={resolveMediaUrl(popupReel.thumbnailUrl)}
                       alt={popupReel.title}
-                      className="h-full w-full object-cover"
+                      className="block max-h-[68vh] w-auto max-w-full object-cover"
                     />
                     {videoError && (
                       <div className="absolute inset-x-3 bottom-3 rounded-sm bg-[#332725]/85 px-3 py-2 text-center text-[11px] text-[#FFF5F2]">
@@ -342,7 +342,7 @@ export function VideoReelsSection({
                     )}
                   </div>
                 ) : (
-                  <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#F9ECE8] p-8 text-center text-[#332725]">
+                  <div className="flex aspect-[9/16] max-h-[62vh] w-[260px] flex-col items-center justify-center gap-3 bg-[#F9ECE8] p-8 text-center text-[#332725]">
                     <span className="font-heading text-lg font-medium text-[#593C3B]">
                       {popupReel.title}
                     </span>
@@ -355,7 +355,7 @@ export function VideoReelsSection({
                 )}
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex w-full min-w-[260px] flex-wrap gap-2">
                 <Button
                   size="sm"
                   className="flex-1 rounded-sm"

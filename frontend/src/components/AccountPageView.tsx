@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Heart,
   LogOut,
+  Menu,
   MessageSquare,
   Package,
   ShoppingBag,
@@ -19,6 +20,13 @@ import type {
 import { api } from "@/lib/api";
 import { ProductVisual } from "@/components/ProductVisual";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn, formatINR, getMemberPrice } from "@/lib/utils";
 
 type AccountTab = "orders" | "cart" | "inquiries" | "wishlist" | "profile";
@@ -76,6 +84,7 @@ export function AccountPageView({
   onSignOut,
 }: AccountPageViewProps) {
   const [activeTab, setActiveTab] = useState<AccountTab>("orders");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profile, setProfile] = useState<AdminCustomerRecord | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -294,10 +303,118 @@ export function AccountPageView({
           Back to Storefront
         </button>
 
+        {/* Mobile Compact Flipkart-style Hamburger Account Bar */}
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-3 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  data-no-choco="true"
+                  aria-label="Open account menu"
+                  className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#DEC9C2] bg-[#FFF5F2] text-[#593C3B]"
+                >
+                  <Menu className="size-4.5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[82vw] max-w-xs bg-[#FFF5F2] p-0">
+                <SheetHeader className="border-b border-[#EBDCD7] bg-[#FFFFFF] px-4 py-4 text-left">
+                  <div className="flex items-center gap-3">
+                    {customer.avatarUrl ? (
+                      <img
+                        src={customer.avatarUrl}
+                        alt={customer.name}
+                        className="size-10 shrink-0 rounded-full border border-[#DEC9C2] object-cover"
+                      />
+                    ) : (
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#593C3B] font-heading text-base font-semibold text-[#FFF5F2]">
+                        {customer.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <SheetTitle className="truncate font-heading text-sm font-semibold text-[#332725]">
+                        {customer.name}
+                      </SheetTitle>
+                      <span className="mt-0.5 inline-flex items-center gap-1 rounded-sm bg-[#F9ECE8] px-1.5 py-0.5 text-[10px] font-semibold text-[#593C3B]">
+                        <Tag className="size-2.5" />
+                        {memberDiscountPercent}% Member Off
+                      </span>
+                    </div>
+                  </div>
+                </SheetHeader>
+                <nav
+                  aria-label="Mobile account sections"
+                  className="m-3 overflow-hidden rounded-lg border border-[#EBDCD7] bg-[#FFFFFF]"
+                >
+                  <div className="divide-y divide-[#EBDCD7]">
+                    {navItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeTab === item.key;
+                      return (
+                        <button
+                          key={`mob-${item.key}`}
+                          type="button"
+                          data-no-choco="true"
+                          onClick={() => {
+                            setActiveTab(item.key);
+                            setMobileMenuOpen(false);
+                          }}
+                          className={cn(
+                            "flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left text-sm font-medium transition-colors",
+                            active
+                              ? "bg-[#F9ECE8] font-semibold text-[#593C3B]"
+                              : "text-[#332725] hover:bg-[#FFF5F2]"
+                          )}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="size-4 shrink-0" />
+                            <span>{item.label}</span>
+                          </span>
+                          {typeof item.count === "number" && (
+                            <span className="rounded-full bg-[#EBDCD7]/80 px-2 py-0.5 text-[10px] font-semibold text-[#593C3B]">
+                              {item.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      data-no-choco="true"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onSignOut();
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-3.5 text-left text-sm font-semibold text-[#B42318] transition-colors hover:bg-[#FDF2F2]"
+                    >
+                      <LogOut className="size-4 shrink-0" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </nav>
+              </SheetContent>
+            </Sheet>
+
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold tracking-wider text-[#6F5A56] uppercase">
+                My Account
+              </div>
+              <div className="truncate font-heading text-sm font-semibold text-[#332725]">
+                {navItems.find((n) => n.key === activeTab)?.label}
+              </div>
+            </div>
+          </div>
+
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-[#F9ECE8] px-2 py-1 text-[10px] font-semibold text-[#593C3B]">
+            <Tag className="size-2.5" />
+            {memberDiscountPercent}% Off
+          </span>
+        </div>
+
         {/* Flipkart-style 2-Column Account Layout */}
-        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Left Profile Sidebar */}
-          <aside className="space-y-4 lg:col-span-4 xl:col-span-3">
+        <div className="mt-4 grid grid-cols-1 gap-5 lg:mt-5 lg:grid-cols-12">
+          {/* Desktop Profile Sidebar (hidden on mobile — uses hamburger drawer above) */}
+          <aside className="hidden space-y-4 lg:col-span-4 lg:block xl:col-span-3">
             {/* Greeting Card */}
             <div className="flex items-center gap-3 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-4">
               {customer.avatarUrl ? (
