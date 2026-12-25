@@ -23,6 +23,7 @@ type IdleAct =
   | "wave"
   | "dizzy"
   | "dragging"
+  | "scroll-walk"
   | "walk-to-rope"
   | "pull-rope"
   | "walk-home";
@@ -68,11 +69,19 @@ interface PandaProviderProps {
 }
 
 const FUN_LINES = [
-  "Want a chocolate? 🍫",
-  "Ooh, great pick! 🎁",
+  "Hi! Want a chocolate? 🍫",
+  "Hello! Great pick! 🎁",
   "Spin me to see stars! 🌀",
   "Check out our combos!",
   "Wheee~ gift juggle!",
+];
+
+const WALK_GREETINGS = [
+  "Hi! 👋",
+  "Hello! Welcome! 😊",
+  "Hi there! Explore gifts!",
+  "Hello! Need a gift? 🎁",
+  "Hi! Tap me to juggle! ✨",
 ];
 
 export function PandaProvider({ children, active = true }: PandaProviderProps) {
@@ -106,8 +115,11 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
 
   // Walk-to-rope & tug coordinates relative to corner home
   const [walkDest, setWalkDest] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [bubbleAlignRight, setBubbleAlignRight] = useState(false);
   const isBusyRef = useRef(false);
   const isDizzyRef = useRef(false);
+  const isScrollingRef = useRef(false);
+  const scrollRootRef = useRef<HTMLDivElement>(null);
   const pandaRef = useRef<HTMLDivElement>(null);
   const bubbleTimerRef = useRef<number | null>(null);
   const idRef = useRef(1);
@@ -142,12 +154,135 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
     const acts: IdleAct[] = ["dance", "juggle", "idle", "wave", "juggle", "dance"];
     let idx = 0;
     const interval = window.setInterval(() => {
-      if (dragRef.current.active || isDizzyRef.current || isBusyRef.current) return;
+      if (
+        dragRef.current.active ||
+        isDizzyRef.current ||
+        isBusyRef.current ||
+        isScrollingRef.current
+      ) {
+        return;
+      }
       idx = (idx + 1) % acts.length;
       setAct(acts[idx]);
     }, 6200);
     return () => window.clearInterval(interval);
   }, [active, minimized]);
+
+  // Smooth scroll-driven left-to-right walk with friendly "Hi / Hello" greetings!
+  useEffect(() => {
+    if (!active || minimized) return;
+    let rafId = 0;
+    let stopTimer = 0;
+    let lastScrollY = window.scrollY;
+    let currentX = 0;
+    let targetX = 0;
+    let greetIdx = 0;
+    let lastGreetAt = 0;
+    let lastPuffAt = 0;
+    let running = false;
+
+    const getMaxTravel = () => {
+      const vw = window.innerWidth;
+      const mascotW = vw < 640 ? 64 : vw < 1024 ? 80 : 96;
+      const edgePad = vw < 640 ? 12 : 20;
+      const chatReserve = vw < 640 ? 124 : 152;
+      return Math.max(0, vw - edgePad * 2 - mascotW - chatReserve);
+    };
+
+    const syncTarget = () => {
+      const docH = document.documentElement.scrollHeight;
+      const vh = window.innerHeight;
+      const scrollable = Math.max(1, docH - vh);
+      const progress = Math.min(1, Math.max(0, window.scrollY / scrollable));
+      targetX = progress * getMaxTravel();
+      setBubbleAlignRight(progress > 0.58);
+    };
+
+    const step = () => {
+      if (!scrollRootRef.current) {
+        running = false;
+        return;
+      }
+      const diff = targetX - currentX;
+      currentX += diff * 0.16;
+      if (Math.abs(diff) < 0.4) {
+        currentX = targetX;
+      }
+      scrollRootRef.current.style.transform = `translate3d(${currentX.toFixed(1)}px, 0, 0)`;
+
+      if (Math.abs(targetX - currentX) >= 0.4) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        running = false;
+      }
+    };
+
+    const kick = () => {
+      if (!running) {
+        running = true;
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    const onScroll = () => {
+      const nextY = window.scrollY;
+      const dy = nextY - lastScrollY;
+      if (Math.abs(dy) < 1) return;
+      lastScrollY = nextY;
+
+      syncTarget();
+      kick();
+
+      if (dragRef.current.active || isDizzyRef.current || isBusyRef.current) return;
+
+      isScrollingRef.current = true;
+      setFacingRight(dy >= 0);
+      setAct("scroll-walk");
+
+      const now = performance.now();
+      if (now - lastGreetAt > 2600) {
+        lastGreetAt = now;
+        say(WALK_GREETINGS[greetIdx % WALK_GREETINGS.length], 2100);
+        greetIdx += 1;
+      }
+      if (now - lastPuffAt > 420) {
+        lastPuffAt = now;
+        const rect = scrollRootRef.current?.getBoundingClientRect();
+        if (rect) {
+          spawnPuff(rect.left + rect.width * 0.5, rect.bottom - 8);
+        }
+      }
+
+      if (stopTimer) window.clearTimeout(stopTimer);
+      stopTimer = window.setTimeout(() => {
+        isScrollingRef.current = false;
+        if (!dragRef.current.active && !isDizzyRef.current && !isBusyRef.current) {
+          setAct("wave");
+        }
+      }, 320);
+    };
+
+    const onResize = () => {
+      syncTarget();
+      kick();
+    };
+
+    syncTarget();
+    currentX = targetX;
+    if (scrollRootRef.current) {
+      scrollRootRef.current.style.transform = `translate3d(${currentX.toFixed(1)}px, 0, 0)`;
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (stopTimer) window.clearTimeout(stopTimer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [active, minimized, say, spawnPuff]);
 
   // Smooth circular rotation angle while juggling gifts like a joker
   useEffect(() => {
@@ -468,24 +603,25 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
         ))}
       </div>
 
-      {/* Left-Corner Interactive Panda Mascot */}
+      {/* Scroll-walking Sabi Return Gifts Plushie Mascot */}
       {active && (
         <div
+          ref={scrollRootRef}
           data-panda-root="true"
-          className="fixed bottom-3 left-3 z-40 sm:bottom-5 sm:left-5"
+          className="fixed bottom-3 left-3 z-40 will-change-transform sm:bottom-5 sm:left-5"
         >
           {minimized ? (
             <button
               type="button"
               onClick={() => {
                 setMinimized(false);
-                say("I'm back! 🎉", 2400);
+                say("Hi! I'm back! 🎉", 2400);
               }}
-              aria-label="Show Panda Mascot"
+              aria-label="Show Sabi Mascot"
               className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#DEC9C2] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#593C3B] shadow-md transition-transform hover:scale-105"
             >
               <RiggedPanda pose="wave" className="size-6 shrink-0" />
-              <span>Panda</span>
+              <span>Sabi</span>
               <ArrowRight className="size-3" />
             </button>
           ) : (
@@ -493,24 +629,32 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
               <button
                 type="button"
                 onClick={() => setMinimized(true)}
-                aria-label="Hide Panda Mascot"
-                title="Hide Panda"
+                aria-label="Hide Sabi Mascot"
+                title="Hide Mascot"
                 className="absolute -top-1 -right-1 z-30 flex size-5 cursor-pointer items-center justify-center rounded-full border border-[#DEC9C2] bg-[#FFFFFF] text-[#6F5A56] opacity-70 shadow-xs transition-opacity hover:bg-[#593C3B] hover:text-[#FFF5F2] hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
               >
                 <X className="size-2.5" />
               </button>
 
-              {/* Cute Speech Bubble */}
+              {/* Cute Speech Bubble (flips tail side past midpoint so it never clips off-screen!) */}
               <AnimatePresence>
                 {bubble && (
                   <motion.div
                     initial={{ opacity: 0, y: 8, scale: 0.9 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.92 }}
-                    className="pointer-events-none absolute bottom-full left-1 z-30 mb-2 w-max max-w-[180px] rounded-xl border border-[#DEC9C2] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#332725] shadow-md"
+                    className={cn(
+                      "pointer-events-none absolute bottom-full z-30 mb-2 w-max max-w-[180px] rounded-xl border border-[#DEC9C2] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#332725] shadow-md",
+                      bubbleAlignRight ? "right-1" : "left-1"
+                    )}
                   >
                     {bubble}
-                    <span className="absolute -bottom-1.5 left-4 size-2.5 rotate-45 border-r border-b border-[#DEC9C2] bg-[#FFFFFF]" />
+                    <span
+                      className={cn(
+                        "absolute -bottom-1.5 size-2.5 rotate-45 border-r border-b border-[#DEC9C2] bg-[#FFFFFF]",
+                        bubbleAlignRight ? "right-4" : "left-4"
+                      )}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -588,10 +732,10 @@ export function PandaProvider({ children, active = true }: PandaProviderProps) {
                   </motion.div>
                 )}
 
-                {/* Articulated Blinking & Walking Baby Panda Character */}
+                {/* Articulated Blinking & Scroll-Walking Sabi Mascot */}
                 <RiggedPanda
                   pose={
-                    (act === "walk-to-rope" || act === "walk-home"
+                    (act === "scroll-walk" || act === "walk-to-rope" || act === "walk-home"
                       ? "walk"
                       : act === "pull-rope"
                         ? "pull"

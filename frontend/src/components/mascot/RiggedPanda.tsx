@@ -20,9 +20,10 @@ interface RiggedPandaProps {
   className?: string;
 }
 
-// Exact measured pixel centers on mascot-panda.webp (318 × 360)
-const LEFT_EYE = { cx: 116, cy: 142, rx: 24, ry: 25 };
-const RIGHT_EYE = { cx: 212, cy: 122, rx: 25, ry: 25 };
+// Exact measured pixel centers on mascot-sabi.webp (340 × 353)
+const LEFT_EYE = { cx: 133, cy: 95, rx: 11, ry: 12 };
+const RIGHT_EYE = { cx: 210, cy: 95, rx: 11, ry: 12 };
+const SKIN_LID = "#f9d6b6";
 
 export function RiggedPanda({
   pose = "sit",
@@ -79,13 +80,15 @@ export function RiggedPanda({
   const isSurprised = pose === "surprised";
   const isStanding = pose === "stand" || isWalking || isPulling || isCelebrating || isDancing;
 
-  // Expressive whole-body squash, stretch, stand, and waddle motion on the real plush panda!
+  // Gentle forward lean toward travel direction WITHOUT mirroring the embroidered SR logo!
+  const leanDeg = facing === "left" ? -5 : facing === "right" ? 5 : 0;
+
   const motionAnimate = isWalking
     ? {
         y: [0, -10, 0, -10, 0],
-        rotate: [-8, 8, -8, 8, -8],
-        scaleY: [0.95, 1.07, 0.94, 1.07, 0.95],
-        scaleX: [1.04, 0.96, 1.04, 0.96, 1.04],
+        rotate: [leanDeg - 7, leanDeg + 7, leanDeg - 7, leanDeg + 7, leanDeg - 7],
+        scaleY: [0.95, 1.06, 0.94, 1.06, 0.95],
+        scaleX: [1.03, 0.97, 1.04, 0.97, 1.03],
       }
     : isPulling
       ? {
@@ -114,11 +117,11 @@ export function RiggedPanda({
                 : isDizzy
                   ? { rotate: [-9, 9, -9] }
                   : isStanding
-                    ? { scaleY: 1.04, scaleX: 0.97, y: -3 }
+                    ? { scaleY: 1.03, scaleX: 0.98, y: -2 }
                     : { scaleY: [1, 1.02, 1], scaleX: [1, 0.99, 1], y: 0 };
 
   const motionTransition = isWalking
-    ? { duration: 0.46, repeat: Infinity, ease: "easeInOut" as const }
+    ? { duration: 0.44, repeat: Infinity, ease: "easeInOut" as const }
     : isPulling
       ? { duration: 0.52, repeat: Infinity, ease: "easeInOut" as const }
       : isCelebrating
@@ -133,47 +136,36 @@ export function RiggedPanda({
                 ? { duration: 0.35, ease: "easeOut" as const }
                 : { duration: 2.2, repeat: Infinity, ease: "easeInOut" as const };
 
-  const flipX = facing === "left" ? -1 : 1;
-
   return (
     <div
       className={cn("relative inline-block select-none", className)}
-      style={{
-        aspectRatio: "318 / 360",
-        transform: `scaleX(${flipX})`,
-        transition: "transform 160ms ease",
-      }}
+      style={{ aspectRatio: "340 / 353" }}
     >
       <motion.div
         animate={motionAnimate}
         transition={motionTransition}
-        style={{ transformOrigin: "50% 92%" }}
+        style={{ transformOrigin: "50% 94%" }}
         className="relative h-full w-full"
       >
-        {/* User's Exact Fluffy Baby Panda Cutout */}
+        {/* Custom Sabi Return Gifts Plushie Mascot (keeps SR logo readable!) */}
         <img
-          src="/images/mascot-panda.webp"
-          alt="Sabi Baby Panda"
+          src="/images/mascot-sabi.webp"
+          alt="Sabi Return Gifts Mascot"
           loading="eager"
           decoding="sync"
           draggable={false}
           className="block h-full w-full object-contain"
         />
 
-        {/* Pixel-Accurate Eyelid & Expressive Eye Overlay Layer (318 × 360) */}
+        {/* Pixel-Accurate Eyelid & Expressive Eye Overlay Layer (340 × 353) */}
         <svg
-          viewBox="0 0 318 360"
+          viewBox="0 0 340 353"
           className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
           aria-hidden="true"
         >
           <defs>
-            <radialGradient id="furLidGrad" cx="50%" cy="40%" r="60%">
-              <stop offset="0%" stopColor="#261F1E" />
-              <stop offset="72%" stopColor="#1B1615" />
-              <stop offset="100%" stopColor="#1B1615" stopOpacity="0" />
-            </radialGradient>
-            <filter id="lidSoft" x="-25%" y="-25%" width="150%" height="150%">
-              <feGaussianBlur stdDeviation="2.2" />
+            <filter id="sabiLidSoft" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="1.6" />
             </filter>
           </defs>
 
@@ -184,15 +176,15 @@ export function RiggedPanda({
                 <ellipse
                   cx={LEFT_EYE.cx}
                   cy={LEFT_EYE.cy}
-                  rx={LEFT_EYE.rx + 4}
-                  ry={LEFT_EYE.ry + 4}
-                  fill="#1E1817"
-                  filter="url(#lidSoft)"
+                  rx={LEFT_EYE.rx + 2}
+                  ry={LEFT_EYE.ry + 2}
+                  fill={SKIN_LID}
+                  filter="url(#sabiLidSoft)"
                 />
                 <path
-                  d={`M${LEFT_EYE.cx - 17} ${LEFT_EYE.cy + 2} Q${LEFT_EYE.cx} ${LEFT_EYE.cy + 14} ${LEFT_EYE.cx + 17} ${LEFT_EYE.cy - 2}`}
-                  stroke="#0C0909"
-                  strokeWidth="4.2"
+                  d={`M${LEFT_EYE.cx - 10} ${LEFT_EYE.cy + 1} Q${LEFT_EYE.cx} ${LEFT_EYE.cy + 7} ${LEFT_EYE.cx + 10} ${LEFT_EYE.cy - 1}`}
+                  stroke="#2B1A12"
+                  strokeWidth="3.4"
                   strokeLinecap="round"
                   fill="none"
                 />
@@ -201,15 +193,15 @@ export function RiggedPanda({
                 <ellipse
                   cx={RIGHT_EYE.cx}
                   cy={RIGHT_EYE.cy}
-                  rx={RIGHT_EYE.rx + 4}
-                  ry={RIGHT_EYE.ry + 4}
-                  fill="#1E1817"
-                  filter="url(#lidSoft)"
+                  rx={RIGHT_EYE.rx + 2}
+                  ry={RIGHT_EYE.ry + 2}
+                  fill={SKIN_LID}
+                  filter="url(#sabiLidSoft)"
                 />
                 <path
-                  d={`M${RIGHT_EYE.cx - 18} ${RIGHT_EYE.cy + 2} Q${RIGHT_EYE.cx} ${RIGHT_EYE.cy + 13} ${RIGHT_EYE.cx + 18} ${RIGHT_EYE.cy - 2}`}
-                  stroke="#0C0909"
-                  strokeWidth="4.2"
+                  d={`M${RIGHT_EYE.cx - 10} ${RIGHT_EYE.cy - 1} Q${RIGHT_EYE.cx} ${RIGHT_EYE.cy + 7} ${RIGHT_EYE.cx + 10} ${RIGHT_EYE.cy + 1}`}
+                  stroke="#2B1A12"
+                  strokeWidth="3.4"
                   strokeLinecap="round"
                   fill="none"
                 />
@@ -220,20 +212,20 @@ export function RiggedPanda({
           {/* 2. PULLING EFFORT EYES (> <) */}
           {isPulling && (
             <>
-              <ellipse cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} rx={LEFT_EYE.rx + 5} ry={LEFT_EYE.ry + 5} fill="#1C1615" filter="url(#lidSoft)" />
-              <ellipse cx={RIGHT_EYE.cx} cy={RIGHT_EYE.cy} rx={RIGHT_EYE.rx + 5} ry={RIGHT_EYE.ry + 5} fill="#1C1615" filter="url(#lidSoft)" />
+              <ellipse cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} rx={LEFT_EYE.rx + 3} ry={LEFT_EYE.ry + 3} fill={SKIN_LID} filter="url(#sabiLidSoft)" />
+              <ellipse cx={RIGHT_EYE.cx} cy={RIGHT_EYE.cy} rx={RIGHT_EYE.rx + 3} ry={RIGHT_EYE.ry + 3} fill={SKIN_LID} filter="url(#sabiLidSoft)" />
               <path
-                d={`M${LEFT_EYE.cx - 13} ${LEFT_EYE.cy - 9} L${LEFT_EYE.cx + 11} ${LEFT_EYE.cy} L${LEFT_EYE.cx - 11} ${LEFT_EYE.cy + 12}`}
-                stroke="#FFF5F2"
-                strokeWidth="6"
+                d={`M${LEFT_EYE.cx - 8} ${LEFT_EYE.cy - 6} L${LEFT_EYE.cx + 7} ${LEFT_EYE.cy} L${LEFT_EYE.cx - 8} ${LEFT_EYE.cy + 6}`}
+                stroke="#2B1A12"
+                strokeWidth="3.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 fill="none"
               />
               <path
-                d={`M${RIGHT_EYE.cx + 13} ${RIGHT_EYE.cy - 11} L${RIGHT_EYE.cx - 11} ${RIGHT_EYE.cy} L${RIGHT_EYE.cx + 12} ${RIGHT_EYE.cy + 10}`}
-                stroke="#FFF5F2"
-                strokeWidth="6"
+                d={`M${RIGHT_EYE.cx + 8} ${RIGHT_EYE.cy - 6} L${RIGHT_EYE.cx - 7} ${RIGHT_EYE.cy} L${RIGHT_EYE.cx + 8} ${RIGHT_EYE.cy + 6}`}
+                stroke="#2B1A12"
+                strokeWidth="3.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 fill="none"
@@ -244,19 +236,19 @@ export function RiggedPanda({
           {/* 3. HAPPY CELEBRATE EYES (^ ^) */}
           {isCelebrating && (
             <>
-              <ellipse cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} rx={LEFT_EYE.rx + 5} ry={LEFT_EYE.ry + 5} fill="#1C1615" filter="url(#lidSoft)" />
-              <ellipse cx={RIGHT_EYE.cx} cy={RIGHT_EYE.cy} rx={RIGHT_EYE.rx + 5} ry={RIGHT_EYE.ry + 5} fill="#1C1615" filter="url(#lidSoft)" />
+              <ellipse cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} rx={LEFT_EYE.rx + 3} ry={LEFT_EYE.ry + 3} fill={SKIN_LID} filter="url(#sabiLidSoft)" />
+              <ellipse cx={RIGHT_EYE.cx} cy={RIGHT_EYE.cy} rx={RIGHT_EYE.rx + 3} ry={RIGHT_EYE.ry + 3} fill={SKIN_LID} filter="url(#sabiLidSoft)" />
               <path
-                d={`M${LEFT_EYE.cx - 16} ${LEFT_EYE.cy + 6} Q${LEFT_EYE.cx - 2} ${LEFT_EYE.cy - 18} ${LEFT_EYE.cx + 16} ${LEFT_EYE.cy + 1}`}
-                stroke="#FFF5F2"
-                strokeWidth="6.2"
+                d={`M${LEFT_EYE.cx - 10} ${LEFT_EYE.cy + 4} Q${LEFT_EYE.cx} ${LEFT_EYE.cy - 10} ${LEFT_EYE.cx + 10} ${LEFT_EYE.cy + 4}`}
+                stroke="#2B1A12"
+                strokeWidth="3.8"
                 strokeLinecap="round"
                 fill="none"
               />
               <path
-                d={`M${RIGHT_EYE.cx - 17} ${RIGHT_EYE.cy + 6} Q${RIGHT_EYE.cx - 1} ${RIGHT_EYE.cy - 18} ${RIGHT_EYE.cx + 17} ${RIGHT_EYE.cy + 1}`}
-                stroke="#FFF5F2"
-                strokeWidth="6.2"
+                d={`M${RIGHT_EYE.cx - 10} ${RIGHT_EYE.cy + 4} Q${RIGHT_EYE.cx} ${RIGHT_EYE.cy - 10} ${RIGHT_EYE.cx + 10} ${RIGHT_EYE.cy + 4}`}
+                stroke="#2B1A12"
+                strokeWidth="3.8"
                 strokeLinecap="round"
                 fill="none"
               />
@@ -267,32 +259,32 @@ export function RiggedPanda({
           {isDizzy && (
             <>
               <g>
-                <circle cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} r="22" fill="#FFFFFF" stroke="#1E1817" strokeWidth="3.5" />
+                <circle cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} r="13" fill="#FFFFFF" stroke="#2B1A12" strokeWidth="2.4" />
                 <motion.g
                   style={{ transformOrigin: `${LEFT_EYE.cx}px ${LEFT_EYE.cy}px` }}
                   animate={{ rotate: 360 }}
                   transition={{ duration: 0.75, repeat: Infinity, ease: "linear" }}
                 >
                   <path
-                    d={`M${LEFT_EYE.cx} ${LEFT_EYE.cy} m-2 0 a2 2 0 1 0 4 0 a5.5 5.5 0 1 0 -11 0 a10 10 0 1 0 20 0 a14.5 14.5 0 1 0 -29 0`}
-                    stroke="#1E1817"
-                    strokeWidth="3.2"
+                    d={`M${LEFT_EYE.cx} ${LEFT_EYE.cy} m-1.5 0 a1.5 1.5 0 1 0 3 0 a3.8 3.8 0 1 0 -7.6 0 a7 7 0 1 0 14 0 a9.6 9.6 0 1 0 -19.2 0`}
+                    stroke="#2B1A12"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                     fill="none"
                   />
                 </motion.g>
               </g>
               <g>
-                <circle cx={RIGHT_EYE.cx} cy={RIGHT_EYE.cy} r="23" fill="#FFFFFF" stroke="#1E1817" strokeWidth="3.5" />
+                <circle cx={RIGHT_EYE.cx} cy={RIGHT_EYE.cy} r="13" fill="#FFFFFF" stroke="#2B1A12" strokeWidth="2.4" />
                 <motion.g
                   style={{ transformOrigin: `${RIGHT_EYE.cx}px ${RIGHT_EYE.cy}px` }}
                   animate={{ rotate: -360 }}
                   transition={{ duration: 0.75, repeat: Infinity, ease: "linear" }}
                 >
                   <path
-                    d={`M${RIGHT_EYE.cx} ${RIGHT_EYE.cy} m-2 0 a2 2 0 1 0 4 0 a5.5 5.5 0 1 0 -11 0 a10 10 0 1 0 20 0 a14.5 14.5 0 1 0 -29 0`}
-                    stroke="#1E1817"
-                    strokeWidth="3.2"
+                    d={`M${RIGHT_EYE.cx} ${RIGHT_EYE.cy} m-1.5 0 a1.5 1.5 0 1 0 3 0 a3.8 3.8 0 1 0 -7.6 0 a7 7 0 1 0 14 0 a9.6 9.6 0 1 0 -19.2 0`}
+                    stroke="#2B1A12"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                     fill="none"
                   />
