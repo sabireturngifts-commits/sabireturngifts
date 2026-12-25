@@ -70,7 +70,6 @@ export function Header({
   onOpenWhatsApp,
 }: HeaderProps) {
   const [megaOpen, setMegaOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [hoveredCatSlug, setHoveredCatSlug] = useState<string>(
     categories[0]?.slug ?? ""
   );
@@ -257,7 +256,7 @@ export function Header({
                 />
               </div>
               <div className="min-w-0">
-                <span className="block truncate font-heading text-base font-semibold tracking-tight text-[#332725] sm:text-xl">
+                <span className="block whitespace-nowrap font-heading text-[15px] font-semibold tracking-tight text-[#332725] sm:text-xl">
                   Sabi Return Gifts
                 </span>
               </div>
@@ -436,16 +435,6 @@ export function Header({
               )}
             </div>
 
-            {/* Mobile Toggle Button */}
-            <button
-              type="button"
-              onClick={() => setSearchOpen((prev) => !prev)}
-              aria-label="Toggle search"
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-sm text-[#332725] transition-colors hover:bg-[#F9ECE8] hover:text-[#593C3B] md:hidden"
-            >
-              {searchOpen ? <X className="size-4" /> : <Search className="size-4" />}
-            </button>
-
             {customer ? (
               <button
                 type="button"
@@ -508,32 +497,31 @@ export function Header({
           </div>
         </div>
 
-        {/* Clean Collapsible Search Row */}
-        {searchOpen && (
-          <div className="border-t border-[#EBDCD7] bg-white px-4 py-3 sm:px-6 lg:px-8">
-            <div className="relative mx-auto max-w-2xl">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6F5A56]" />
-              <Input
-                autoFocus
-                type="search"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search photocover chocolates, tamboolam sets, kids return gifts..."
-                className="h-10 rounded-sm pr-10 pl-10 text-sm"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => onSearchChange("")}
-                  aria-label="Clear search"
-                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#6F5A56] hover:text-[#332725]"
-                >
-                  <X className="size-4" />
-                </button>
-              )}
-            </div>
+        {/* Dedicated Always-Visible Mobile Search Bar (Below Logo & Name) */}
+        <div className="px-4 pb-2.5 md:hidden">
+          <div className="relative w-full">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6F5A56]" />
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search return gifts, chocolates..."
+              aria-label="Search return gifts"
+              className="h-9.5 w-full rounded-full border-[#DEC9C2] bg-white pr-9 pl-9 text-xs placeholder:text-[#8C7773] focus:border-[#593C3B]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                data-no-choco="true"
+                onClick={() => onSearchChange("")}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#6F5A56] hover:text-[#332725]"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </header>
   );
