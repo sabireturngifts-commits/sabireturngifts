@@ -137,15 +137,15 @@ export function Header({
 
       {/* Single Clean Editorial Masthead */}
       <div className="border-b border-[#EBDCD7]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-8">
           {/* Left: Mobile Trigger + Brand Mark */}
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <button
                   type="button"
                   aria-label="Open menu"
-                  className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-sm text-[#332725] hover:bg-[#F9ECE8] lg:hidden"
+                  className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm text-[#332725] hover:bg-[#F9ECE8] sm:size-9 lg:hidden"
                 >
                   <Menu className="size-5" />
                 </button>
@@ -245,9 +245,9 @@ export function Header({
             <button
               type="button"
               onClick={onGoHome}
-              className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left focus:outline-none"
+              className="flex min-w-0 shrink cursor-pointer items-center gap-1.5 text-left focus:outline-none sm:gap-2.5"
             >
-              <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#593C3B]/30 bg-[#0e0b09] p-0.5 sm:size-9">
+              <div className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#593C3B]/30 bg-[#0e0b09] p-0.5 sm:size-9">
                 <img
                   src="/images/logo-sr-gold.webp"
                   alt="SR Monogram"
@@ -256,7 +256,7 @@ export function Header({
                 />
               </div>
               <div className="min-w-0">
-                <span className="block whitespace-nowrap font-heading text-[15px] font-semibold tracking-tight text-[#332725] sm:text-xl">
+                <span className="block whitespace-nowrap font-heading text-[clamp(12.5px,3.6vw,15px)] font-semibold leading-tight tracking-tight text-[#332725] sm:text-lg xl:text-xl">
                   Sabi Return Gifts
                 </span>
               </div>
@@ -264,7 +264,7 @@ export function Header({
           </div>
 
           {/* Center: Inline Search Bar (Desktop & Tablet) */}
-          <div className="relative hidden flex-1 md:block md:max-w-xs lg:max-w-[260px] xl:max-w-[300px]">
+          <div className="relative hidden min-w-[140px] flex-1 md:block md:max-w-xs lg:max-w-[260px] xl:max-w-[300px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#6F5A56]" />
             <Input
               type="search"
@@ -290,7 +290,7 @@ export function Header({
           {/* Navigation Links Placed Right Next to Search Bar (Desktop) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden shrink-0 items-center gap-6 text-[13px] font-medium text-[#332725] lg:flex xl:gap-7"
+            className="hidden shrink-0 items-center gap-4 whitespace-nowrap text-[13px] font-medium text-[#332725] lg:flex xl:gap-7"
           >
             <div
               className="relative"
@@ -443,7 +443,7 @@ export function Header({
                 onClick={onOpenAccount}
                 aria-label="Open My Account"
                 title="My Account"
-                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#D9A69C] bg-[#F9ECE8] text-[#593C3B] transition-colors hover:border-[#593C3B]"
+                className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#D9A69C] bg-[#F9ECE8] text-[#593C3B] transition-colors hover:border-[#593C3B] sm:size-9"
               >
                 {customer.avatarUrl ? (
                   <img
@@ -460,10 +460,10 @@ export function Header({
                 type="button"
                 onClick={onOpenSignIn}
                 aria-label="Sign In"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#DEC9C2] bg-white px-2.5 py-1.5 text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:px-3"
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-sm border border-[#DEC9C2] bg-white px-2 text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:h-9 sm:px-3"
               >
                 <User className="size-3.5" />
-                <span className="hidden sm:inline">Sign In</span>
+                <span className="hidden whitespace-nowrap sm:inline">Sign In</span>
               </button>
             )}
 
@@ -485,12 +485,12 @@ export function Header({
               type="button"
               onClick={onOpenCart}
               aria-label="My Cart"
-              className="relative inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border border-[#DEC9C2] bg-white px-2.5 text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:px-3"
+              className="relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[#DEC9C2] bg-white px-2 text-xs font-medium text-[#332725] transition-colors hover:border-[#593C3B] hover:text-[#593C3B] sm:h-9 sm:gap-1.5 sm:px-3"
             >
               <ShoppingBag className="size-4 shrink-0" />
               <span className="hidden whitespace-nowrap sm:inline">My Cart</span>
               {cartItemCount > 0 && (
-                <span className="inline-flex min-w-4.5 items-center justify-center rounded-full bg-[#593C3B] px-1 text-[9px] font-bold leading-4 text-[#FFF5F2]">
+                <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-[#593C3B] px-1 text-[9px] font-bold leading-4 text-[#FFF5F2]">
                   {cartItemCount}
                 </span>
               )}
@@ -499,7 +499,7 @@ export function Header({
         </div>
 
         {/* Dedicated Always-Visible Mobile Search Bar (Below Logo & Name) */}
-        <div className="px-4 pb-2.5 md:hidden">
+        <div className="px-3 pb-2.5 md:hidden">
           <div className="relative w-full">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6F5A56]" />
             <Input
