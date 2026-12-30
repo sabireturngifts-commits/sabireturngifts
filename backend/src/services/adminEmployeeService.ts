@@ -4,7 +4,11 @@ import { env } from "../config/env.js";
 import {
   ADMIN_PERMISSION_KEYS,
   AdminEmployeeModel,
+  EMPTY_MODULE_ACCESS,
+  FULL_MODULE_ACCESS,
+  type AdminModuleAccess,
   type AdminPermissionKey,
+  type AdminPermissionsMap,
   type PublicAdminEmployee,
   type StoredAdminEmployee,
 } from "../models/AdminEmployee.js";
@@ -16,7 +20,7 @@ function normalizeLoginId(loginId: string): string {
   return String(loginId ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-function normalizePermissions(raw: unknown): AdminPermissionKey[] {
+function normalizeLegacyPermissions(raw: unknown): AdminPermissionKey[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<AdminPermissionKey>();
   for (const item of raw) {
@@ -26,6 +30,49 @@ function normalizePermissions(raw: unknown): AdminPermissionKey[] {
     }
   }
   return Array.from(seen);
+}
+
+function normalizeSingleAccess(raw: unknown): AdminModuleAccess {
+  if (!raw || typeof raw !== "object") {
+    return { ...EMPTY_MODULE_ACCESS };
+  }
+  const obj = raw as Record<string, unknown>;
+  const write = Boolean(obj.write);
+  const edit = Boolean(obj.edit);
+  const del = Boolean(obj.delete);
+  // Any write/edit/delete permission implies read access
+  const read = Boolean(obj.read) || write || edit || del;
+  return { read, write, edit, delete: del };
+}
+
+function resolveAccessBundle(
+  rawPermissions: unknown,
+  rawAccess: unknown
+): { permissions: AdminPermissionKey[]; permissionAccess: AdminPermissionsMap } {
+  const permissionAccess: AdminPermissionsMap = {};
+
+  if (rawAccess && typeof rawAccess === "object" && !Array.isArray(rawAccess)) {
+    const rec = rawAccess as Record<string, unknown>;
+    for (const key of ADMIN_PERMISSION_KEYS) {
+      if (key in rec) {
+        const access = normalizeSingleAccess(rec[key]);
+        if (access.read || access.write || access.edit || access.delete) {
+          permissionAccess[key] = access;
+        }
+      }
+    }
+  } else {
+    // Backward compatibility for legacy employees created before granular CRUD flags
+    for (const key of normalizeLegacyPermissions(rawPermissions)) {
+      permissionAccess[key] = { ...FULL_MODULE_ACCESS };
+    }
+  }
+
+  const permissions = ADMIN_PERMISSION_KEYS.filter(
+    (key) => permissionAccess[key]?.read === true
+  );
+
+  return { permissions, permissionAccess };
 }
 
 function hashPassword(password: string): string {
@@ -46,12 +93,17 @@ function verifyPassword(password: string, storedHash: string): boolean {
 }
 
 function toPublicEmployee(emp: StoredAdminEmployee): PublicAdminEmployee {
+  const { permissions, permissionAccess } = resolveAccessBundle(
+    emp.permissions,
+    emp.permissionAccess
+  );
   return {
     id: emp.id,
     name: emp.name,
     loginId: emp.loginId,
     position: emp.position,
-    permissions: normalizePermissions(emp.permissions),
+    permissions,
+    permissionAccess,
     isActive: emp.isActive !== false,
     createdBy: emp.createdBy || env.masterAdminId,
     lastLoginAt: emp.lastLoginAt,
@@ -134,6 +186,7 @@ export async function createAdminEmployee(
     position?: unknown;
     password?: unknown;
     permissions?: unknown;
+    permissionAccess?: unknown;
     isActive?: unknown;
   },
   createdBy: string
@@ -142,7 +195,10 @@ export async function createAdminEmployee(
   const loginId = normalizeLoginId(String(payload.loginId ?? ""));
   const position = String(payload.position ?? "").trim();
   const password = String(payload.password ?? "");
-  const permissions = normalizePermissions(payload.permissions);
+  const { permissions, permissionAccess } = resolveAccessBundle(
+    payload.permissions,
+    payload.permissionAccess
+  );
   const isActive = payload.isActive !== false;
 
   if (!name || name.length < 2) {
@@ -164,7 +220,7 @@ export async function createAdminEmployee(
     throw new Error("Password must be at least 4 characters.");
   }
   if (permissions.length === 0) {
-    throw new Error("Select at least one dashboard permission for this employee.");
+    throw new Error("Grant at least Read access on one dashboard section.");
   }
 
   const now = new Date().toISOString();
@@ -175,6 +231,7 @@ export async function createAdminEmployee(
     position: position.slice(0, 80),
     passwordHash: hashPassword(password),
     permissions,
+    permissionAccess,
     isActive,
     createdBy,
     createdAt: now,
@@ -207,6 +264,7 @@ export async function updateAdminEmployee(
     position?: unknown;
     password?: unknown;
     permissions?: unknown;
+    permissionAccess?: unknown;
     isActive?: unknown;
   }
 ): Promise<PublicAdminEmployee> {
@@ -232,10 +290,13 @@ export async function updateAdminEmployee(
       : current.loginId;
   const nextPosition =
     payload.position !== undefined ? String(payload.position).trim() : current.position;
-  const nextPermissions =
-    payload.permissions !== undefined
-      ? normalizePermissions(payload.permissions)
-      : normalizePermissions(current.permissions);
+
+  const hasPermUpdate =
+    payload.permissionAccess !== undefined || payload.permissions !== undefined;
+  const { permissions: nextPermissions, permissionAccess: nextAccess } = hasPermUpdate
+    ? resolveAccessBundle(payload.permissions, payload.permissionAccess)
+    : resolveAccessBundle(current.permissions, current.permissionAccess);
+
   const nextIsActive =
     payload.isActive !== undefined ? Boolean(payload.isActive) : current.isActive;
   const newPassword =
@@ -257,7 +318,7 @@ export async function updateAdminEmployee(
     throw new Error("Employee position / designation is required.");
   }
   if (nextPermissions.length === 0) {
-    throw new Error("Select at least one dashboard permission for this employee.");
+    throw new Error("Grant at least Read access on one dashboard section.");
   }
   if (newPassword && newPassword.length < 4) {
     throw new Error("New password must be at least 4 characters.");
@@ -269,6 +330,7 @@ export async function updateAdminEmployee(
     loginId: nextLoginId.slice(0, 100),
     position: nextPosition.slice(0, 80),
     permissions: nextPermissions,
+    permissionAccess: nextAccess,
     isActive: nextIsActive,
     passwordHash: newPassword ? hashPassword(newPassword) : current.passwordHash,
     updatedAt: now,

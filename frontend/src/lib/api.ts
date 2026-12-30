@@ -4,6 +4,7 @@ import type {
   AdminEmployeeRecord,
   AdminOverview,
   AdminPermissionKey,
+  AdminPermissionsMap,
   AdminSessionUser,
   AnnouncementItem,
   Banner,
@@ -216,6 +217,7 @@ export const api = {
     position: string;
     password: string;
     permissions: AdminPermissionKey[];
+    permissionAccess: AdminPermissionsMap;
     isActive?: boolean;
   }) =>
     request<{ employee: AdminEmployeeRecord }>("/admin/employees", {
@@ -231,6 +233,7 @@ export const api = {
       position?: string;
       password?: string;
       permissions?: AdminPermissionKey[];
+      permissionAccess?: AdminPermissionsMap;
       isActive?: boolean;
     }
   ) =>

@@ -18,6 +18,42 @@ export const ADMIN_PERMISSION_KEYS = [
 
 export type AdminPermissionKey = (typeof ADMIN_PERMISSION_KEYS)[number];
 
+export const ADMIN_ACTION_KEYS = ["read", "write", "edit", "delete"] as const;
+export type AdminActionKey = (typeof ADMIN_ACTION_KEYS)[number];
+
+export interface AdminModuleAccess {
+  read: boolean;
+  write: boolean;
+  edit: boolean;
+  delete: boolean;
+}
+
+export type AdminPermissionsMap = Partial<
+  Record<AdminPermissionKey, AdminModuleAccess>
+>;
+
+export const FULL_MODULE_ACCESS: AdminModuleAccess = {
+  read: true,
+  write: true,
+  edit: true,
+  delete: true,
+};
+
+export const EMPTY_MODULE_ACCESS: AdminModuleAccess = {
+  read: false,
+  write: false,
+  edit: false,
+  delete: false,
+};
+
+export function buildFullPermissionsMap(): AdminPermissionsMap {
+  const map: AdminPermissionsMap = {};
+  for (const key of ADMIN_PERMISSION_KEYS) {
+    map[key] = { ...FULL_MODULE_ACCESS };
+  }
+  return map;
+}
+
 export interface StoredAdminEmployee {
   id: string;
   name: string;
@@ -25,6 +61,7 @@ export interface StoredAdminEmployee {
   position: string;
   passwordHash: string;
   permissions: AdminPermissionKey[];
+  permissionAccess?: AdminPermissionsMap;
   isActive: boolean;
   createdBy: string;
   lastLoginAt?: string;
@@ -38,6 +75,7 @@ export interface PublicAdminEmployee {
   loginId: string;
   position: string;
   permissions: AdminPermissionKey[];
+  permissionAccess: AdminPermissionsMap;
   isActive: boolean;
   createdBy: string;
   lastLoginAt?: string;
@@ -61,6 +99,10 @@ const AdminEmployeeSchema = new Schema<StoredAdminEmployee>(
     permissions: {
       type: [String],
       default: [],
+    },
+    permissionAccess: {
+      type: Schema.Types.Mixed,
+      default: undefined,
     },
     isActive: { type: Boolean, default: true },
     createdBy: { type: String, required: true, default: "SUBASH G" },

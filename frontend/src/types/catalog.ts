@@ -335,6 +335,19 @@ export type AdminPermissionKey =
   | "inquiries"
   | "newsletter";
 
+export type AdminActionKey = "read" | "write" | "edit" | "delete";
+
+export interface AdminModuleAccess {
+  read: boolean;
+  write: boolean;
+  edit: boolean;
+  delete: boolean;
+}
+
+export type AdminPermissionsMap = Partial<
+  Record<AdminPermissionKey, AdminModuleAccess>
+>;
+
 export interface AdminSessionUser {
   id: string;
   loginId: string;
@@ -342,6 +355,7 @@ export interface AdminSessionUser {
   role: "master" | "employee";
   position: string;
   permissions: AdminPermissionKey[];
+  permissionAccess: AdminPermissionsMap;
 }
 
 export interface AdminEmployeeRecord {
@@ -350,6 +364,7 @@ export interface AdminEmployeeRecord {
   loginId: string;
   position: string;
   permissions: AdminPermissionKey[];
+  permissionAccess: AdminPermissionsMap;
   isActive: boolean;
   createdBy: string;
   lastLoginAt?: string;

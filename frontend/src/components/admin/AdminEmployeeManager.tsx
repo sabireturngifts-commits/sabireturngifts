@@ -12,106 +12,180 @@ import {
   UserX,
   X,
 } from "lucide-react";
-import type { AdminEmployeeRecord, AdminPermissionKey } from "@/types/catalog";
+import type {
+  AdminActionKey,
+  AdminEmployeeRecord,
+  AdminModuleAccess,
+  AdminPermissionKey,
+  AdminPermissionsMap,
+} from "@/types/catalog";
 import { api } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+const ACTION_META: Array<{ key: AdminActionKey; label: string; short: string }> = [
+  { key: "read", label: "Read", short: "R" },
+  { key: "write", label: "Write", short: "W" },
+  { key: "edit", label: "Edit", short: "E" },
+  { key: "delete", label: "Delete", short: "D" },
+];
+
 export const ADMIN_PERMISSION_OPTIONS: Array<{
   key: AdminPermissionKey;
   label: string;
   description: string;
+  supportedActions: AdminActionKey[];
 }> = [
   {
     key: "overview",
     label: "Overview & Settings",
     description: "Dashboard KPIs, member discount % & hero highlights",
+    supportedActions: ["read", "edit"],
   },
   {
     key: "banners",
     label: "Hero Banners",
-    description: "Upload & manage desktop/tablet/mobile banners",
+    description: "Desktop / tablet / mobile hero banners",
+    supportedActions: ["read", "write", "edit", "delete"],
   },
   {
     key: "videos",
     label: "Video Reels",
-    description: "Upload & manage showcase reels",
+    description: "Showcase reels & uploaded videos",
+    supportedActions: ["read", "write", "edit", "delete"],
   },
   {
     key: "announcements",
     label: "Announcement Bar",
-    description: "Edit top scrolling ticker messages",
+    description: "Top scrolling ticker messages",
+    supportedActions: ["read", "write", "edit", "delete"],
   },
   {
     key: "products",
     label: "Products & Uploads",
-    description: "Create, edit, delete & reorder products",
+    description: "Catalog products, images & display order",
+    supportedActions: ["read", "write", "edit", "delete"],
   },
   {
     key: "inventory",
     label: "Inventory (SKU)",
-    description: "Update stock levels, prices & MOQ",
+    description: "Stock counts, prices, MOQ & bulk stock update",
+    supportedActions: ["read", "write", "edit"],
   },
   {
     key: "bulk-import",
     label: "Bulk CSV / JSON",
-    description: "Batch import products via file",
+    description: "Batch import products via CSV or JSON",
+    supportedActions: ["read", "write"],
   },
   {
     key: "categories",
     label: "Categories",
-    description: "Manage main & sub-categories",
+    description: "Main categories, sub-categories & order",
+    supportedActions: ["read", "write", "edit", "delete"],
   },
   {
     key: "combos",
     label: "Build a Combo",
-    description: "Create & edit combo builder sets",
+    description: "Combo builder sets & elements",
+    supportedActions: ["read", "write", "edit", "delete"],
   },
   {
     key: "testimonials",
     label: "Testimonials",
-    description: "Add & moderate customer reviews",
+    description: "Customer reviews & ratings",
+    supportedActions: ["read", "write", "edit", "delete"],
   },
   {
     key: "customers",
     label: "Customers & Orders",
-    description: "View customer carts, orders & update status",
+    description: "Customer carts, orders & order status updates",
+    supportedActions: ["read", "edit"],
   },
   {
     key: "inquiries",
     label: "Bulk Inquiries",
-    description: "Review & update quote inquiry statuses",
+    description: "Bulk quote requests & status updates",
+    supportedActions: ["read", "edit"],
   },
   {
     key: "newsletter",
     label: "Subscribers",
     description: "View newsletter subscriber emails",
+    supportedActions: ["read"],
   },
 ];
 
-const POSITION_PRESETS: Array<{
-  label: string;
+function emptyAccess(): AdminModuleAccess {
+  return { read: false, write: false, edit: false, delete: false };
+}
+
+function getModuleAccess(
+  map: AdminPermissionsMap,
+  key: AdminPermissionKey
+): AdminModuleAccess {
+  return map[key] ?? emptyAccess();
+}
+
+function formatAccessSummary(
+  opt: (typeof ADMIN_PERMISSION_OPTIONS)[number],
+  access: AdminModuleAccess
+): string {
+  const letters = opt.supportedActions
+    .filter((a) => access[a])
+    .map((a) => a[0].toUpperCase());
+  if (letters.length === opt.supportedActions.length) {
+    return `${opt.label} (Full)`;
+  }
+  return `${opt.label} (${letters.join("·")})`;
+}
+
+function buildAllReadMap(): AdminPermissionsMap {
+  const map: AdminPermissionsMap = {};
+  for (const opt of ADMIN_PERMISSION_OPTIONS) {
+    map[opt.key] = { read: true, write: false, edit: false, delete: false };
+  }
+  return map;
+}
+
+function buildFullAccessMap(): AdminPermissionsMap {
+  const map: AdminPermissionsMap = {};
+  for (const opt of ADMIN_PERMISSION_OPTIONS) {
+    map[opt.key] = {
+      read: opt.supportedActions.includes("read"),
+      write: opt.supportedActions.includes("write"),
+      edit: opt.supportedActions.includes("edit"),
+      delete: opt.supportedActions.includes("delete"),
+    };
+  }
+  return map;
+}
+
+function normalizeForSubmit(map: AdminPermissionsMap): {
   permissions: AdminPermissionKey[];
-}> = [
-  {
-    label: "Product Executive",
-    permissions: ["products", "inventory", "categories", "combos", "bulk-import"],
-  },
-  {
-    label: "Order Manager",
-    permissions: ["overview", "customers", "inquiries", "inventory"],
-  },
-  {
-    label: "Media Manager",
-    permissions: ["banners", "videos", "announcements", "testimonials"],
-  },
-  {
-    label: "Customer Support",
-    permissions: ["customers", "inquiries", "newsletter", "testimonials"],
-  },
-];
+  permissionAccess: AdminPermissionsMap;
+} {
+  const permissionAccess: AdminPermissionsMap = {};
+  const permissions: AdminPermissionKey[] = [];
+
+  for (const opt of ADMIN_PERMISSION_OPTIONS) {
+    const raw = getModuleAccess(map, opt.key);
+    const write = opt.supportedActions.includes("write") && raw.write;
+    const edit = opt.supportedActions.includes("edit") && raw.edit;
+    const del = opt.supportedActions.includes("delete") && raw.delete;
+    const read =
+      opt.supportedActions.includes("read") && (raw.read || write || edit || del);
+
+    if (read || write || edit || del) {
+      permissionAccess[opt.key] = { read, write, edit, delete: del };
+      if (read) permissions.push(opt.key);
+    }
+  }
+
+  return { permissions, permissionAccess };
+}
 
 interface AdminEmployeeManagerProps {
   employees: AdminEmployeeRecord[];
@@ -131,10 +205,7 @@ export function AdminEmployeeManager({
   const [loginId, setLoginId] = useState("");
   const [position, setPosition] = useState("");
   const [password, setPassword] = useState("");
-  const [permissions, setPermissions] = useState<AdminPermissionKey[]>([
-    "products",
-    "inventory",
-  ]);
+  const [accessMap, setAccessMap] = useState<AdminPermissionsMap>({});
   const [isActive, setIsActive] = useState(true);
 
   const [saving, setSaving] = useState(false);
@@ -146,9 +217,9 @@ export function AdminEmployeeManager({
     setEditing(null);
     setName("");
     setLoginId("");
-    setPosition("Product Executive");
+    setPosition("");
     setPassword("");
-    setPermissions(["products", "inventory", "categories"]);
+    setAccessMap({});
     setIsActive(true);
     setError(null);
     setModalOpen(true);
@@ -160,21 +231,72 @@ export function AdminEmployeeManager({
     setLoginId(emp.loginId);
     setPosition(emp.position);
     setPassword("");
-    setPermissions([...emp.permissions]);
+    const hydrated: AdminPermissionsMap = {};
+    for (const opt of ADMIN_PERMISSION_OPTIONS) {
+      const existing = emp.permissionAccess?.[opt.key];
+      if (existing) {
+        hydrated[opt.key] = { ...existing };
+      } else if (emp.permissions.includes(opt.key)) {
+        hydrated[opt.key] = {
+          read: true,
+          write: opt.supportedActions.includes("write"),
+          edit: opt.supportedActions.includes("edit"),
+          delete: opt.supportedActions.includes("delete"),
+        };
+      }
+    }
+    setAccessMap(hydrated);
     setIsActive(emp.isActive);
     setError(null);
     setModalOpen(true);
   };
 
-  const togglePermission = (key: AdminPermissionKey) => {
-    setPermissions((prev) =>
-      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
-    );
+  const toggleAction = (key: AdminPermissionKey, action: AdminActionKey) => {
+    setAccessMap((prev) => {
+      const cur = { ...getModuleAccess(prev, key) };
+      const nextVal = !cur[action];
+
+      if (action === "read") {
+        // Disabling read clears write, edit, and delete too
+        cur.read = nextVal;
+        if (!nextVal) {
+          cur.write = false;
+          cur.edit = false;
+          cur.delete = false;
+        }
+      } else {
+        cur[action] = nextVal;
+        // Enabling write/edit/delete automatically grants read
+        if (nextVal) cur.read = true;
+      }
+
+      const next = { ...prev };
+      if (!cur.read && !cur.write && !cur.edit && !cur.delete) {
+        delete next[key];
+      } else {
+        next[key] = cur;
+      }
+      return next;
+    });
   };
 
-  const applyPreset = (presetLabel: string, presetPermissions: AdminPermissionKey[]) => {
-    setPosition(presetLabel);
-    setPermissions([...presetPermissions]);
+  const toggleRowAll = (opt: (typeof ADMIN_PERMISSION_OPTIONS)[number]) => {
+    setAccessMap((prev) => {
+      const cur = getModuleAccess(prev, opt.key);
+      const isRowFull = opt.supportedActions.every((a) => cur[a]);
+      const next = { ...prev };
+      if (isRowFull) {
+        delete next[opt.key];
+      } else {
+        next[opt.key] = {
+          read: opt.supportedActions.includes("read"),
+          write: opt.supportedActions.includes("write"),
+          edit: opt.supportedActions.includes("edit"),
+          delete: opt.supportedActions.includes("delete"),
+        };
+      }
+      return next;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -182,8 +304,9 @@ export function AdminEmployeeManager({
     setError(null);
     setStatusMsg(null);
 
+    const { permissions, permissionAccess } = normalizeForSubmit(accessMap);
     if (permissions.length === 0) {
-      setError("Please select at least one dashboard module for this employee.");
+      setError("Grant at least Read access on one dashboard section.");
       return;
     }
 
@@ -195,10 +318,11 @@ export function AdminEmployeeManager({
           loginId: loginId.trim(),
           position: position.trim(),
           permissions,
+          permissionAccess,
           isActive,
           ...(password ? { password } : {}),
         });
-        setStatusMsg(`Updated access for ${name.trim()}.`);
+        setStatusMsg(`Updated access permissions for ${name.trim()}.`);
       } else {
         await api.createAdminEmployee({
           name: name.trim(),
@@ -206,6 +330,7 @@ export function AdminEmployeeManager({
           position: position.trim(),
           password,
           permissions,
+          permissionAccess,
           isActive,
         });
         setStatusMsg(`Created employee admin account for ${name.trim()}.`);
@@ -260,10 +385,9 @@ export function AdminEmployeeManager({
 
   const activeCount = employees.filter((e) => e.isActive).length;
   const inactiveCount = employees.length - activeCount;
-
-  const permLabelMap = new Map(
-    ADMIN_PERMISSION_OPTIONS.map((opt) => [opt.key, opt.label])
-  );
+  const enabledSectionCount = ADMIN_PERMISSION_OPTIONS.filter(
+    (opt) => getModuleAccess(accessMap, opt.key).read
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -279,8 +403,9 @@ export function AdminEmployeeManager({
             </h2>
             <p className="mt-0.5 text-xs text-[#6F5A56]">
               Signed in as Master Admin (<strong>{masterAdminName}</strong>). Create
-              employee logins, assign their position, and choose the exact dashboard
-              sections they are allowed to access. Changes take effect immediately.
+              employee logins, set their position, and configure granular{" "}
+              <strong>Read / Write / Edit / Delete</strong> access for each dashboard
+              section. Changes apply immediately.
             </p>
           </div>
         </div>
@@ -337,7 +462,9 @@ export function AdminEmployeeManager({
             <tr>
               <th className="px-4 py-3 font-semibold">Employee &amp; Login ID</th>
               <th className="px-4 py-3 font-semibold">Position</th>
-              <th className="px-4 py-3 font-semibold">Authorized Dashboard Sections</th>
+              <th className="px-4 py-3 font-semibold">
+                Authorized Sections (R / W / E / D)
+              </th>
               <th className="px-4 py-3 font-semibold">Status &amp; Last Login</th>
               <th className="px-4 py-3 text-right font-semibold">Actions</th>
             </tr>
@@ -355,15 +482,28 @@ export function AdminEmployeeManager({
                   <Badge variant="pink">{emp.position}</Badge>
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex max-w-md flex-wrap gap-1">
-                    {emp.permissions.map((perm) => (
-                      <span
-                        key={perm}
-                        className="rounded-sm border border-[#EBDCD7] bg-[#FFF5F2] px-1.5 py-0.5 text-[10px] font-medium text-[#332725]"
-                      >
-                        {permLabelMap.get(perm) ?? perm}
-                      </span>
-                    ))}
+                  <div className="flex max-w-lg flex-wrap gap-1">
+                    {ADMIN_PERMISSION_OPTIONS.map((opt) => {
+                      const access =
+                        emp.permissionAccess?.[opt.key] ??
+                        (emp.permissions.includes(opt.key)
+                          ? {
+                              read: true,
+                              write: opt.supportedActions.includes("write"),
+                              edit: opt.supportedActions.includes("edit"),
+                              delete: opt.supportedActions.includes("delete"),
+                            }
+                          : null);
+                      if (!access || !access.read) return null;
+                      return (
+                        <span
+                          key={opt.key}
+                          className="rounded-sm border border-[#EBDCD7] bg-[#FFF5F2] px-1.5 py-0.5 text-[10px] font-medium text-[#332725]"
+                        >
+                          {formatAccessSummary(opt, access)}
+                        </span>
+                      );
+                    })}
                   </div>
                 </td>
                 <td className="px-4 py-3">
@@ -385,7 +525,9 @@ export function AdminEmployeeManager({
                       size="icon-sm"
                       disabled={rowBusyId === emp.id}
                       title={emp.isActive ? "Suspend Login" : "Re-activate Login"}
-                      aria-label={emp.isActive ? `Suspend ${emp.name}` : `Activate ${emp.name}`}
+                      aria-label={
+                        emp.isActive ? `Suspend ${emp.name}` : `Activate ${emp.name}`
+                      }
                       onClick={() => void handleToggleActive(emp)}
                     >
                       {emp.isActive ? (
@@ -427,7 +569,7 @@ export function AdminEmployeeManager({
                   </p>
                   <p className="mt-1 text-xs text-[#6F5A56]">
                     Click &ldquo;Create Employee Admin&rdquo; to give a team member their own
-                    login ID, position, and selected dashboard access.
+                    login ID, position, and Read / Write / Edit / Delete permissions.
                   </p>
                   <Button size="sm" className="mt-4" onClick={openCreateModal}>
                     <Plus className="size-3.5" />
@@ -448,7 +590,7 @@ export function AdminEmployeeManager({
           aria-modal="true"
           aria-labelledby="employee-modal-title"
         >
-          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-[#EBDCD7] bg-white shadow-xl">
+          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-[#EBDCD7] bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-[#EBDCD7] bg-[#FFF5F2] px-6 py-4">
               <div>
                 <h3
@@ -458,7 +600,8 @@ export function AdminEmployeeManager({
                   {editing ? `Edit Employee: ${editing.name}` : "Create Employee Sub-Admin"}
                 </h3>
                 <p className="text-xs text-[#6F5A56]">
-                  Assign their login credentials, role position, and allowed dashboard sections.
+                  Assign login credentials, position, and granular Read / Write / Edit /
+                  Delete authorization per dashboard section.
                 </p>
               </div>
               <button
@@ -508,7 +651,7 @@ export function AdminEmployeeManager({
                     required
                     value={position}
                     onChange={(e) => setPosition(e.target.value)}
-                    placeholder="e.g. Order Manager"
+                    placeholder="e.g. Store Executive"
                     className="mt-1"
                   />
                 </div>
@@ -533,84 +676,128 @@ export function AdminEmployeeManager({
                 </div>
               </div>
 
-              {/* Quick Position Presets */}
-              <div className="rounded-md border border-[#EBDCD7] bg-[#FFF5F2] p-3">
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-[#6F5A56]">
-                  Quick Role Presets (Click to auto-select permissions)
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {POSITION_PRESETS.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => applyPreset(preset.label, preset.permissions)}
-                      className="cursor-pointer rounded-sm border border-[#D9A69C] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#593C3B] transition-colors hover:bg-[#593C3B] hover:text-white"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Dashboard Permission Checkboxes */}
+              {/* Granular Read / Write / Edit / Delete Permission Matrix */}
               <div>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#332725]">
-                    Dashboard Authorization ({permissions.length} /{" "}
-                    {ADMIN_PERMISSION_OPTIONS.length} selected) *
-                  </label>
-                  <div className="flex gap-2">
+                  <div>
+                    <label className="text-xs font-semibold text-[#332725]">
+                      Dashboard Authorization ({enabledSectionCount} /{" "}
+                      {ADMIN_PERMISSION_OPTIONS.length} sections enabled) *
+                    </label>
+                    <p className="text-[10px] text-[#6F5A56]">
+                      Enabling Write, Edit, or Delete automatically grants Read. Turning off
+                      Read disables all actions for that section.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
                     <button
                       type="button"
-                      onClick={() =>
-                        setPermissions(ADMIN_PERMISSION_OPTIONS.map((opt) => opt.key))
-                      }
-                      className="cursor-pointer text-[11px] font-semibold text-[#593C3B] hover:underline"
+                      onClick={() => setAccessMap(buildAllReadMap())}
+                      className="cursor-pointer text-[#593C3B] hover:underline"
                     >
-                      Select All
+                      All Read
                     </button>
                     <span className="text-[#DEC9C2]">|</span>
                     <button
                       type="button"
-                      onClick={() => setPermissions([])}
-                      className="cursor-pointer text-[11px] font-semibold text-[#6F5A56] hover:underline"
+                      onClick={() => setAccessMap(buildFullAccessMap())}
+                      className="cursor-pointer text-[#593C3B] hover:underline"
+                    >
+                      Full Access
+                    </button>
+                    <span className="text-[#DEC9C2]">|</span>
+                    <button
+                      type="button"
+                      onClick={() => setAccessMap({})}
+                      className="cursor-pointer text-[#6F5A56] hover:underline"
                     >
                       Clear All
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {ADMIN_PERMISSION_OPTIONS.map((opt) => {
-                    const checked = permissions.includes(opt.key);
-                    return (
-                      <button
-                        key={opt.key}
-                        type="button"
-                        onClick={() => togglePermission(opt.key)}
-                        className={cn(
-                          "flex cursor-pointer items-start gap-2.5 rounded-md border p-2.5 text-left transition-colors",
-                          checked
-                            ? "border-[#593C3B] bg-[#F9ECE8]"
-                            : "border-[#EBDCD7] bg-white hover:bg-[#FFF5F2]"
-                        )}
-                      >
-                        {checked ? (
-                          <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#593C3B]" />
-                        ) : (
-                          <Square className="mt-0.5 size-4 shrink-0 text-[#B8A39E]" />
-                        )}
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold text-[#332725]">
-                            {opt.label}
-                          </div>
-                          <div className="text-[10px] leading-snug text-[#6F5A56]">
-                            {opt.description}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="overflow-x-auto rounded-md border border-[#EBDCD7]">
+                  <table className="w-full min-w-[560px] text-left text-xs">
+                    <thead className="border-b border-[#EBDCD7] bg-[#F9ECE8] text-[11px] font-semibold text-[#332725]">
+                      <tr>
+                        <th className="px-3 py-2.5">Dashboard Section</th>
+                        {ACTION_META.map((action) => (
+                          <th key={action.key} className="w-16 px-2 py-2.5 text-center">
+                            {action.label}
+                          </th>
+                        ))}
+                        <th className="w-16 px-2 py-2.5 text-center">Row</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EBDCD7]">
+                      {ADMIN_PERMISSION_OPTIONS.map((opt) => {
+                        const access = getModuleAccess(accessMap, opt.key);
+                        const hasAny = access.read;
+                        const isRowFull = opt.supportedActions.every((a) => access[a]);
+                        return (
+                          <tr
+                            key={opt.key}
+                            className={cn(
+                              "transition-colors",
+                              hasAny ? "bg-[#FFF5F2]" : "bg-white hover:bg-[#FFF5F2]/50"
+                            )}
+                          >
+                            <td className="px-3 py-2.5">
+                              <div className="font-semibold text-[#332725]">{opt.label}</div>
+                              <div className="text-[10px] leading-snug text-[#6F5A56]">
+                                {opt.description}
+                              </div>
+                            </td>
+                            {ACTION_META.map((action) => {
+                              const supported = opt.supportedActions.includes(action.key);
+                              if (!supported) {
+                                return (
+                                  <td
+                                    key={action.key}
+                                    className="px-2 py-2.5 text-center text-[#C8B8B3]"
+                                  >
+                                    &mdash;
+                                  </td>
+                                );
+                              }
+                              const checked = access[action.key];
+                              return (
+                                <td key={action.key} className="px-2 py-2.5 text-center">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleAction(opt.key, action.key)}
+                                    aria-label={`${opt.label} ${action.label}`}
+                                    aria-pressed={checked}
+                                    className="inline-flex cursor-pointer items-center justify-center rounded p-1 hover:bg-[#F9ECE8]"
+                                  >
+                                    {checked ? (
+                                      <CheckSquare className="size-4 text-[#593C3B]" />
+                                    ) : (
+                                      <Square className="size-4 text-[#B8A39E]" />
+                                    )}
+                                  </button>
+                                </td>
+                              );
+                            })}
+                            <td className="px-2 py-2.5 text-center">
+                              <button
+                                type="button"
+                                onClick={() => toggleRowAll(opt)}
+                                className={cn(
+                                  "cursor-pointer rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold transition-colors",
+                                  isRowFull
+                                    ? "border-[#593C3B] bg-[#593C3B] text-[#FFF5F2]"
+                                    : "border-[#DEC9C2] bg-white text-[#593C3B] hover:bg-[#F9ECE8]"
+                                )}
+                              >
+                                {isRowFull ? "None" : "All"}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </div>
 

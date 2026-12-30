@@ -30,6 +30,7 @@ import {
   Users,
 } from "lucide-react";
 import type {
+  AdminActionKey,
   AdminCustomerRecord,
   AdminCustomersSummary,
   AdminEmployeeRecord,
@@ -53,7 +54,7 @@ import { AdminBulkImport } from "@/components/admin/AdminBulkImport";
 import { AdminCategoryManager } from "@/components/admin/AdminCategoryManager";
 import { AdminComboManager } from "@/components/admin/AdminComboManager";
 import { AdminCustomerManager } from "@/components/admin/AdminCustomerManager";
-import { AdminEmployeeManager } from "@/components/admin/AdminEmployeeManager";
+import { AdminEmployeeManager, ADMIN_PERMISSION_OPTIONS } from "@/components/admin/AdminEmployeeManager";
 import { AdminInventoryManager } from "@/components/admin/AdminInventoryManager";
 import {
   AdminPreviewModal,
@@ -147,14 +148,29 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     document.title = "Sabi Return Gifts | Backend Management";
   }, []);
 
+  const canAction = useCallback(
+    (
+      tab: AdminPermissionKey,
+      action: AdminActionKey,
+      user: AdminSessionUser | null = adminUser
+    ): boolean => {
+      if (!user) return false;
+      if (user.role === "master") return true;
+      const mod = user.permissionAccess?.[tab];
+      if (mod) return Boolean(mod[action]);
+      return action === "read" && user.permissions.includes(tab);
+    },
+    [adminUser]
+  );
+
   const canAccess = useCallback(
     (tab: AdminTab, user: AdminSessionUser | null = adminUser): boolean => {
       if (!user) return false;
       if (user.role === "master") return true;
       if (tab === "employees") return false;
-      return user.permissions.includes(tab);
+      return canAction(tab, "read", user);
     },
-    [adminUser]
+    [adminUser, canAction]
   );
 
   const loadDashboardData = useCallback(async () => {
@@ -507,7 +523,23 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
 
   const navItems = allNavItems.filter((item) => canAccess(item.id));
   const isMaster = adminUser?.role === "master";
-  const canUploadProducts = canAccess("products");
+  const canUploadProducts = canAction("products", "write");
+  const activeTabMeta =
+    activeTab !== "employees"
+      ? ADMIN_PERMISSION_OPTIONS.find((opt) => opt.key === activeTab) ?? null
+      : null;
+  const activeTabRestrictedActions =
+    !isMaster && activeTabMeta
+      ? activeTabMeta.supportedActions.filter(
+          (a) => !canAction(activeTabMeta.key, a)
+        )
+      : [];
+  const activeTabAllowedActions =
+    !isMaster && activeTabMeta
+      ? activeTabMeta.supportedActions.filter((a) =>
+          canAction(activeTabMeta.key, a)
+        )
+      : [];
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#FFF5F2] text-[#564441]">
@@ -711,6 +743,22 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         </div>
 
         <main className="flex-1 overflow-y-auto p-6">
+          {!isMaster && activeTabMeta && activeTabRestrictedActions.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D9A69C] bg-[#F9ECE8] px-4 py-2 text-xs text-[#332725]">
+              <span>
+                <strong>{activeTabMeta.label} access:</strong>{" "}
+                {activeTabAllowedActions
+                  .map((a) => a[0].toUpperCase() + a.slice(1))
+                  .join(" · ")}
+              </span>
+              <span className="text-[11px] font-medium text-[#6F5A56]">
+                Restricted:{" "}
+                {activeTabRestrictedActions
+                  .map((a) => a[0].toUpperCase() + a.slice(1))
+                  .join(", ")}
+              </span>
+            </div>
+          )}
           {dashboardError && (
             <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-[#F3CACA] bg-[#FDF2F2] px-4 py-2.5 text-xs font-medium text-[#9B2C2C]">
               <span>{dashboardError}</span>
@@ -805,6 +853,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                         min={0}
                         max={50}
                         step={0.5}
+                        disabled={!canAction("overview", "edit")}
                         value={offerPercent}
                         onChange={(e) => setOfferPercent(Number(e.target.value) || 0)}
                         aria-label="Member discount percentage"
@@ -812,9 +861,11 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                       />
                       <span className="text-xs font-bold text-[#332725]">% OFF</span>
                     </div>
-                    <Button type="submit" size="sm" disabled={savingOffer}>
-                      {savingOffer ? "Saving..." : "Save Settings"}
-                    </Button>
+                    {canAction("overview", "edit") && (
+                      <Button type="submit" size="sm" disabled={savingOffer}>
+                        {savingOffer ? "Saving..." : "Save Settings"}
+                      </Button>
+                    )}
                     {offerMsg && (
                       <span className="text-xs font-semibold text-[#593C3B]">{offerMsg}</span>
                     )}
@@ -832,6 +883,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                         Highlight {idx + 1}
                       </div>
                       <Input
+                        disabled={!canAction("overview", "edit")}
                         value={item.value}
                         onChange={(e) =>
                           setTrustHighlights((prev) =>
@@ -845,6 +897,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                         className="h-8 bg-white text-xs font-semibold"
                       />
                       <Input
+                        disabled={!canAction("overview", "edit")}
                         value={item.label}
                         onChange={(e) =>
                           setTrustHighlights((prev) =>
@@ -1017,6 +1070,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                     {paginatedProducts.map((p) => {
                       const fullIdx = products.findIndex((item) => item.id === p.id);
                       const canReorder =
+                        canAction("products", "edit") &&
                         !productSearch.trim() &&
                         productCategoryFilter === "all" &&
                         productSubcategoryFilter === "all";
@@ -1101,26 +1155,30 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                             >
                               <Eye className="size-3.5" />
                             </Button>
-                            <Button
-                              variant="outline"
-                              size="icon-sm"
-                              aria-label={`Edit ${p.name}`}
-                              onClick={() => {
-                                setEditingProduct(p);
-                                setProductDialogOpen(true);
-                              }}
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="icon-sm"
-                              aria-label={`Delete ${p.name}`}
-                              onClick={() => void handleDeleteProduct(p)}
-                              className="text-[#B42318] hover:border-red-500/50 hover:bg-[#FDF2F2]"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </Button>
+                            {canAction("products", "edit") && (
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
+                                aria-label={`Edit ${p.name}`}
+                                onClick={() => {
+                                  setEditingProduct(p);
+                                  setProductDialogOpen(true);
+                                }}
+                              >
+                                <Pencil className="size-3.5" />
+                              </Button>
+                            )}
+                            {canAction("products", "delete") && (
+                              <Button
+                                variant="outline"
+                                size="icon-sm"
+                                aria-label={`Delete ${p.name}`}
+                                onClick={() => void handleDeleteProduct(p)}
+                                className="text-[#B42318] hover:border-red-500/50 hover:bg-[#FDF2F2]"
+                              >
+                                <Trash2 className="size-3.5" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -1226,13 +1284,14 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
                       <td className="px-4 py-3">
                         <select
                           value={inq.status}
+                          disabled={!canAction("inquiries", "edit")}
                           onChange={(e) =>
                             void handleInquiryStatusChange(
                               inq.id,
                               e.target.value as BulkInquiryRecord["status"]
                             )
                           }
-                          className="h-8 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#332725]"
+                          className="h-8 rounded-md border border-[#EBDCD7] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#332725] disabled:opacity-60"
                         >
                           <option value="received">Received</option>
                           <option value="quoted">Quoted</option>

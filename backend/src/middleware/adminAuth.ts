@@ -3,7 +3,10 @@ import type { NextFunction, Request, Response } from "express";
 import { env } from "../config/env.js";
 import {
   ADMIN_PERMISSION_KEYS,
+  buildFullPermissionsMap,
+  type AdminActionKey,
   type AdminPermissionKey,
+  type AdminPermissionsMap,
 } from "../models/AdminEmployee.js";
 import {
   getAdminEmployeeById,
@@ -19,6 +22,7 @@ export interface AdminSessionUser {
   role: "master" | "employee";
   position: string;
   permissions: AdminPermissionKey[];
+  permissionAccess: AdminPermissionsMap;
 }
 
 declare global {
@@ -117,6 +121,18 @@ function verifyTokenPayload(token: string): AdminTokenPayload | null {
   }
 }
 
+function buildMasterAdminSession(): AdminSessionUser {
+  return {
+    id: "master-admin",
+    loginId: env.masterAdminId,
+    name: env.masterAdminId,
+    role: "master",
+    position: "Master Admin",
+    permissions: [...ADMIN_PERMISSION_KEYS],
+    permissionAccess: buildFullPermissionsMap(),
+  };
+}
+
 export async function issueAdminSession(
   rawIdentifier: string,
   password: string
@@ -145,14 +161,7 @@ export async function issueAdminSession(
   );
 
   if ((masterIdMatch && masterPassMatch) || (envEmailMatch && envPassMatch)) {
-    const admin: AdminSessionUser = {
-      id: "master-admin",
-      loginId: env.masterAdminId,
-      name: env.masterAdminId,
-      role: "master",
-      position: "Master Admin",
-      permissions: [...ADMIN_PERMISSION_KEYS],
-    };
+    const admin = buildMasterAdminSession();
     const token = signToken({
       sub: admin.id,
       loginId: admin.loginId,
@@ -172,6 +181,7 @@ export async function issueAdminSession(
     role: "employee",
     position: employee.position,
     permissions: employee.permissions,
+    permissionAccess: employee.permissionAccess,
   };
   const token = signToken({
     sub: admin.id,
@@ -200,14 +210,7 @@ export async function requireAdminAuth(
   }
 
   if (payload.role === "master") {
-    req.admin = {
-      id: "master-admin",
-      loginId: env.masterAdminId,
-      name: env.masterAdminId,
-      role: "master",
-      position: "Master Admin",
-      permissions: [...ADMIN_PERMISSION_KEYS],
-    };
+    req.admin = buildMasterAdminSession();
     next();
     return;
   }
@@ -229,6 +232,7 @@ export async function requireAdminAuth(
       role: "employee",
       position: employee.position,
       permissions: employee.permissions,
+      permissionAccess: employee.permissionAccess,
     };
     next();
   } catch {
@@ -248,26 +252,42 @@ export function requireMasterAdmin(
   next();
 }
 
-export function requireAdminPermission(permission: AdminPermissionKey) {
+export function hasAdminPermission(
+  admin: AdminSessionUser | undefined,
+  permission: AdminPermissionKey,
+  action: AdminActionKey = "read"
+): boolean {
+  if (!admin) return false;
+  if (admin.role === "master") return true;
+  const mod = admin.permissionAccess?.[permission];
+  if (mod) return Boolean(mod[action]);
+  // Legacy fallback
+  return action === "read" && admin.permissions.includes(permission);
+}
+
+export function requireAdminPermission(
+  permission: AdminPermissionKey,
+  action: AdminActionKey = "read"
+) {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.admin) {
       res.status(401).json({ error: "Admin authentication required." });
       return;
     }
-    if (
-      req.admin.role === "master" ||
-      req.admin.permissions.includes(permission)
-    ) {
+    if (hasAdminPermission(req.admin, permission, action)) {
       next();
       return;
     }
     res.status(403).json({
-      error: `Access denied: your account does not have '${permission}' permission.`,
+      error: `Access denied: you need '${action.toUpperCase()}' permission for '${permission}'.`,
     });
   };
 }
 
-export function requireAnyAdminPermission(permissions: AdminPermissionKey[]) {
+export function requireAnyAdminPermission(
+  permissions: AdminPermissionKey[],
+  actions: AdminActionKey[] = ["read"]
+) {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.admin) {
       res.status(401).json({ error: "Admin authentication required." });
@@ -275,13 +295,13 @@ export function requireAnyAdminPermission(permissions: AdminPermissionKey[]) {
     }
     if (
       req.admin.role === "master" ||
-      permissions.some((p) => req.admin!.permissions.includes(p))
+      permissions.some((p) => actions.some((a) => hasAdminPermission(req.admin, p, a)))
     ) {
       next();
       return;
     }
     res.status(403).json({
-      error: "Access denied: insufficient dashboard permissions.",
+      error: "Access denied: insufficient dashboard permissions for this action.",
     });
   };
 }
