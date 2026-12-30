@@ -319,3 +319,40 @@ export interface AdminOverview {
   };
   recentInquiries: BulkInquiryRecord[];
 }
+
+export type AdminPermissionKey =
+  | "overview"
+  | "banners"
+  | "videos"
+  | "announcements"
+  | "products"
+  | "inventory"
+  | "bulk-import"
+  | "categories"
+  | "combos"
+  | "testimonials"
+  | "customers"
+  | "inquiries"
+  | "newsletter";
+
+export interface AdminSessionUser {
+  id: string;
+  loginId: string;
+  name: string;
+  role: "master" | "employee";
+  position: string;
+  permissions: AdminPermissionKey[];
+}
+
+export interface AdminEmployeeRecord {
+  id: string;
+  name: string;
+  loginId: string;
+  position: string;
+  permissions: AdminPermissionKey[];
+  isActive: boolean;
+  createdBy: string;
+  lastLoginAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}

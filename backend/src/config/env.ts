@@ -29,6 +29,8 @@ export const env = {
   memberDiscountPercent: Number(process.env.MEMBER_DISCOUNT_PERCENT ?? 5),
   adminEmail: process.env.ADMIN_EMAIL ?? "admin@sabireturngifts.com",
   adminPassword: process.env.ADMIN_PASSWORD ?? "SabiAdmin@2026",
+  masterAdminId: (process.env.MASTER_ADMIN_ID ?? "SUBASH G").trim(),
+  masterAdminPassword: process.env.MASTER_ADMIN_PASSWORD ?? "561997",
   customerAuthSecret:
     process.env.CUSTOMER_AUTH_SECRET ?? "sabi-return-gifts-member-secret-2026",
   googleClientId: rawGoogleClientId.startsWith("GOCSPX-") ? "" : rawGoogleClientId,
@@ -38,6 +40,11 @@ if (env.nodeEnv === "production") {
   if (env.adminPassword === "SabiAdmin@2026") {
     console.warn(
       "[Security] Using default ADMIN_PASSWORD in production. Set a strong ADMIN_PASSWORD in Render environment variables."
+    );
+  }
+  if (env.masterAdminPassword === "561997") {
+    console.warn(
+      "[Security] Using default MASTER_ADMIN_PASSWORD in production. You can override MASTER_ADMIN_ID and MASTER_ADMIN_PASSWORD in Render environment variables."
     );
   }
   if (env.customerAuthSecret === "sabi-return-gifts-member-secret-2026") {

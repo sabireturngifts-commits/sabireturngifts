@@ -25,13 +25,17 @@ import {
   Plus,
   RefreshCw,
   Search,
+  ShieldCheck,
   Trash2,
   Users,
 } from "lucide-react";
 import type {
   AdminCustomerRecord,
   AdminCustomersSummary,
+  AdminEmployeeRecord,
   AdminOverview,
+  AdminPermissionKey,
+  AdminSessionUser,
   AnnouncementItem,
   Banner,
   BulkInquiryRecord,
@@ -49,6 +53,7 @@ import { AdminBulkImport } from "@/components/admin/AdminBulkImport";
 import { AdminCategoryManager } from "@/components/admin/AdminCategoryManager";
 import { AdminComboManager } from "@/components/admin/AdminComboManager";
 import { AdminCustomerManager } from "@/components/admin/AdminCustomerManager";
+import { AdminEmployeeManager } from "@/components/admin/AdminEmployeeManager";
 import { AdminInventoryManager } from "@/components/admin/AdminInventoryManager";
 import {
   AdminPreviewModal,
@@ -69,19 +74,8 @@ import {
 import { cn, formatINR } from "@/lib/utils";
 
 type AdminTab =
-  | "overview"
-  | "banners"
-  | "videos"
-  | "announcements"
-  | "products"
-  | "inventory"
-  | "bulk-import"
-  | "categories"
-  | "combos"
-  | "testimonials"
-  | "customers"
-  | "inquiries"
-  | "newsletter";
+  | AdminPermissionKey
+  | "employees";
 
 const ADMIN_PAGE_SIZE = 30;
 
@@ -91,7 +85,8 @@ interface AdminDashboardProps {
 
 export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [token, setToken] = useState<string | null>(() => getStoredAdminToken());
-  const [email, setEmail] = useState("admin@sabireturngifts.com");
+  const [adminUser, setAdminUser] = useState<AdminSessionUser | null>(null);
+  const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
@@ -107,6 +102,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [inquiries, setInquiries] = useState<BulkInquiryRecord[]>([]);
   const [combos, setCombos] = useState<ComboPreset[]>([]);
+  const [employees, setEmployees] = useState<AdminEmployeeRecord[]>([]);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [offerPercent, setOfferPercent] = useState<number>(5);
   const [trustHighlights, setTrustHighlights] = useState<
@@ -151,11 +147,28 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     document.title = "Sabi Return Gifts | Backend Management";
   }, []);
 
+  const canAccess = useCallback(
+    (tab: AdminTab, user: AdminSessionUser | null = adminUser): boolean => {
+      if (!user) return false;
+      if (user.role === "master") return true;
+      if (tab === "employees") return false;
+      return user.permissions.includes(tab);
+    },
+    [adminUser]
+  );
+
   const loadDashboardData = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     setDashboardError(null);
     try {
+      const meRes = await api.getAdminMe();
+      const me = meRes.admin;
+      setAdminUser(me);
+
+      const has = (perm: AdminPermissionKey) =>
+        me.role === "master" || me.permissions.includes(perm);
+
       const [
         ovRes,
         prodRes,
@@ -169,20 +182,35 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
         newsRes,
         combosRes,
         settingsRes,
+        empRes,
       ] = await Promise.all([
-        api.getAdminOverview(),
+        has("overview") ? api.getAdminOverview() : Promise.resolve(null),
         api.getProducts({}),
         api.getCategories(),
-        api.getAdminBanners(),
-        api.getAdminVideos(),
-        api.getAdminTestimonials(),
-        api.getAdminAnnouncements(),
-        api.getAdminInquiries(),
-        api.getAdminCustomers(),
-        api.getAdminNewsletter(),
-        api.getAdminCombos(),
-        api.getAdminSettings(),
+        has("banners") ? api.getAdminBanners() : Promise.resolve({ banners: [] }),
+        has("videos") ? api.getAdminVideos() : Promise.resolve({ videos: [] }),
+        has("testimonials")
+          ? api.getAdminTestimonials()
+          : Promise.resolve({ testimonials: [] }),
+        has("announcements")
+          ? api.getAdminAnnouncements()
+          : Promise.resolve({ announcements: [] }),
+        has("inquiries")
+          ? api.getAdminInquiries()
+          : Promise.resolve({ inquiries: [] }),
+        has("customers")
+          ? api.getAdminCustomers()
+          : Promise.resolve({ customers: [], summary: null }),
+        has("newsletter")
+          ? api.getAdminNewsletter()
+          : Promise.resolve({ subscribers: [] }),
+        has("combos") ? api.getAdminCombos() : Promise.resolve({ combos: [] }),
+        has("overview") ? api.getAdminSettings() : Promise.resolve(null),
+        me.role === "master"
+          ? api.getAdminEmployees()
+          : Promise.resolve({ employees: [] }),
       ]);
+
       setOverview(ovRes);
       setProducts(prodRes.products);
       setCategories(catRes.categories);
@@ -195,17 +223,34 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       setCustomersSummary(custRes.summary);
       setSubscribers(newsRes.subscribers);
       setCombos(combosRes.combos);
-      setOfferPercent(settingsRes.settings.memberDiscountPercent);
-      if (
-        Array.isArray(settingsRes.settings.trustHighlights) &&
-        settingsRes.settings.trustHighlights.length > 0
-      ) {
-        setTrustHighlights(settingsRes.settings.trustHighlights);
+      setEmployees(empRes.employees);
+      if (settingsRes) {
+        setOfferPercent(settingsRes.settings.memberDiscountPercent);
+        if (
+          Array.isArray(settingsRes.settings.trustHighlights) &&
+          settingsRes.settings.trustHighlights.length > 0
+        ) {
+          setTrustHighlights(settingsRes.settings.trustHighlights);
+        }
       }
+
+      setActiveTab((prev) => {
+        if (me.role === "master") return prev;
+        if (prev !== "employees" && me.permissions.includes(prev)) return prev;
+        return me.permissions[0] ?? "overview";
+      });
     } catch (err) {
-      if (err instanceof Error && err.message.toLowerCase().includes("auth")) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : "";
+      if (
+        msg.includes("auth") ||
+        msg.includes("session") ||
+        msg.includes("inactive") ||
+        msg.includes("removed")
+      ) {
         setStoredAdminToken(null);
         setToken(null);
+        setAdminUser(null);
+        if (err instanceof Error) setAuthError(err.message);
       } else {
         setDashboardError(
           err instanceof Error ? err.message : "Failed to load data from backend API."
@@ -225,9 +270,15 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     setAuthError(null);
     setLoggingIn(true);
     try {
-      const res = await api.adminLogin(email, password);
+      const res = await api.adminLogin(loginId.trim(), password);
+      setAdminUser(res.admin);
       setToken(res.token);
       setPassword("");
+      setActiveTab(
+        res.admin.role === "master"
+          ? "overview"
+          : (res.admin.permissions[0] ?? "overview")
+      );
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Sign in failed.");
     } finally {
@@ -238,6 +289,9 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
   const handleLogout = () => {
     setStoredAdminToken(null);
     setToken(null);
+    setAdminUser(null);
+    setEmployees([]);
+    setActiveTab("overview");
   };
 
   const handleDeleteProduct = async (product: Product) => {
@@ -301,25 +355,24 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               </h1>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-[#6F5A56]">
-              Sign in with your administrator credentials configured in{" "}
-              <code className="rounded bg-[#F9ECE8] px-1 py-0.5 text-[#332725]">
-                backend/.env
-              </code>{" "}
-              to upload products, manage images, and review bulk inquiries.
+              Sign in with your Master Admin ID or your assigned Employee Admin ID
+              to access your authorized dashboard modules.
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="admin-email" className="block text-xs font-semibold text-[#332725]">
-                Administrator Email
+              <label htmlFor="admin-login-id" className="block text-xs font-semibold text-[#332725]">
+                Admin ID / Username / Email
               </label>
               <Input
-                id="admin-email"
-                type="email"
+                id="admin-login-id"
+                type="text"
+                autoComplete="username"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
+                placeholder="Enter Admin ID or Email"
                 className="mt-1"
               />
             </div>
@@ -415,7 +468,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
     }
   };
 
-  const navItems: Array<{
+  const allNavItems: Array<{
     id: AdminTab;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
@@ -444,7 +497,17 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
       badge: overview?.metrics.pendingInquiries,
     },
     { id: "newsletter", label: "Subscribers", icon: Mail, badge: subscribers.length },
+    {
+      id: "employees",
+      label: "Staff & Access",
+      icon: ShieldCheck,
+      badge: employees.length,
+    },
   ];
+
+  const navItems = allNavItems.filter((item) => canAccess(item.id));
+  const isMaster = adminUser?.role === "master";
+  const canUploadProducts = canAccess("products");
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#FFF5F2] text-[#564441]">
@@ -465,8 +528,19 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               </span>
             </div>
             <div className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#6F5A56]">
-              Backend Management
+              {isMaster ? "Master Admin Panel" : "Employee Admin Panel"}
             </div>
+            {adminUser && (
+              <div className="mt-2.5 rounded-md border border-[#EBDCD7] bg-[#FFF5F2] px-2.5 py-2">
+                <div className="truncate text-xs font-bold text-[#332725]">
+                  {adminUser.name}
+                </div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-[10px] font-semibold text-[#593C3B]">
+                  <ShieldCheck className="size-3 shrink-0" />
+                  <span className="truncate">{adminUser.position}</span>
+                </div>
+              </div>
+            )}
           </div>
 
           <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin navigation">
@@ -546,6 +620,12 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {adminUser && (
+              <Badge variant={isMaster ? "default" : "pink"} className="lg:hidden">
+                <ShieldCheck className="mr-1 size-3" />
+                {adminUser.name} · {adminUser.position}
+              </Badge>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -563,16 +643,18 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
               <RefreshCw className={cn("size-3.5", loading && "animate-spin")} />
               Refresh
             </Button>
-            <Button
-              size="sm"
-              onClick={() => {
-                setEditingProduct(null);
-                setProductDialogOpen(true);
-              }}
-            >
-              <Plus className="size-3.5" />
-              Upload Product
-            </Button>
+            {canUploadProducts && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setEditingProduct(null);
+                  setProductDialogOpen(true);
+                }}
+              >
+                <Plus className="size-3.5" />
+                Upload Product
+              </Button>
+            )}
           </div>
         </header>
 
@@ -642,7 +724,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             </div>
           )}
           {/* OVERVIEW TAB */}
-          {activeTab === "overview" && overview && (
+          {activeTab === "overview" && canAccess("overview") && overview && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-5">
@@ -834,7 +916,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* BANNERS TAB */}
-          {activeTab === "banners" && (
+          {activeTab === "banners" && canAccess("banners") && (
             <AdminBannerManager
               banners={banners}
               categories={categories}
@@ -843,7 +925,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* VIDEOS TAB */}
-          {activeTab === "videos" && (
+          {activeTab === "videos" && canAccess("videos") && (
             <AdminVideoManager
               videos={videos}
               products={products}
@@ -853,7 +935,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* ANNOUNCEMENTS TAB */}
-          {activeTab === "announcements" && (
+          {activeTab === "announcements" && canAccess("announcements") && (
             <AdminAnnouncementManager
               announcements={announcements}
               onRefresh={loadDashboardData}
@@ -861,7 +943,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* PRODUCTS TAB */}
-          {activeTab === "products" && (
+          {activeTab === "products" && canAccess("products") && (
             <div className="space-y-4">
               <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-4 sm:flex-row sm:items-center">
                 <div className="relative flex-1 sm:max-w-sm">
@@ -1059,7 +1141,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* INVENTORY BY SKU TAB */}
-          {activeTab === "inventory" && (
+          {activeTab === "inventory" && canAccess("inventory") && (
             <AdminInventoryManager
               products={products}
               onRefresh={loadDashboardData}
@@ -1067,7 +1149,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* TESTIMONIALS TAB */}
-          {activeTab === "testimonials" && (
+          {activeTab === "testimonials" && canAccess("testimonials") && (
             <AdminTestimonialManager
               testimonials={testimonials}
               onRefresh={loadDashboardData}
@@ -1075,12 +1157,12 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* BULK IMPORT TAB */}
-          {activeTab === "bulk-import" && (
+          {activeTab === "bulk-import" && canAccess("bulk-import") && (
             <AdminBulkImport onImported={loadDashboardData} />
           )}
 
           {/* CATEGORIES TAB (Full Main & Sub-Category CRUD) */}
-          {activeTab === "categories" && (
+          {activeTab === "categories" && canAccess("categories") && (
             <AdminCategoryManager
               categories={categories}
               products={products}
@@ -1098,7 +1180,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* BUILD A COMBO TAB */}
-          {activeTab === "combos" && (
+          {activeTab === "combos" && canAccess("combos") && (
             <AdminComboManager
               combos={combos}
               products={products}
@@ -1107,7 +1189,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
           )}
 
           {/* INQUIRIES TAB */}
-          {activeTab === "inquiries" && (
+          {activeTab === "inquiries" && canAccess("inquiries") && (
             <div className="overflow-x-auto rounded-lg border border-[#EBDCD7] bg-[#FFFFFF]">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[#EBDCD7] bg-[#F9ECE8] text-[#332725]">
@@ -1172,8 +1254,29 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             </div>
           )}
 
+          {adminUser && navItems.length === 0 && (
+            <div className="rounded-lg border border-[#EBDCD7] bg-white p-10 text-center">
+              <h2 className="font-heading text-lg font-bold text-[#332725]">
+                No Dashboard Modules Assigned
+              </h2>
+              <p className="mt-1 text-xs text-[#6F5A56]">
+                Please ask the Master Admin to assign dashboard access permissions to
+                your employee account.
+              </p>
+            </div>
+          )}
+
+          {/* MASTER ADMIN ONLY — STAFF & EMPLOYEE ACCESS */}
+          {activeTab === "employees" && isMaster && (
+            <AdminEmployeeManager
+              employees={employees}
+              masterAdminName={adminUser?.name || "Master Admin"}
+              onRefresh={loadDashboardData}
+            />
+          )}
+
           {/* NEWSLETTER SUBSCRIBERS TAB */}
-          {activeTab === "customers" && (
+          {activeTab === "customers" && canAccess("customers") && (
             <AdminCustomerManager
               customers={customers}
               summary={customersSummary}
@@ -1181,7 +1284,7 @@ export function AdminDashboard({ onBackToStorefront }: AdminDashboardProps) {
             />
           )}
 
-          {activeTab === "newsletter" && (
+          {activeTab === "newsletter" && canAccess("newsletter") && (
             <div className="rounded-lg border border-[#EBDCD7] bg-[#FFFFFF] p-6">
               <h2 className="font-heading text-base font-bold text-[#332725]">
                 Catalog &amp; Seasonal Subscribers ({subscribers.length})

@@ -10,6 +10,7 @@ import {
 import { categoriesData } from "../data/categories.js";
 import { defaultCombosData } from "../data/combos.js";
 import { productsData } from "../data/products.js";
+import type { StoredAdminEmployee } from "../models/AdminEmployee.js";
 import type { StoredCustomer } from "../models/Customer.js";
 import type {
   AnnouncementItem,
@@ -40,6 +41,7 @@ interface RuntimeDb {
     updatedAt: string;
   };
   customers: StoredCustomer[];
+  adminEmployees: StoredAdminEmployee[];
   carts: Record<string, Cart>;
   inquiries: BulkInquiryRecord[];
   newsletterEmails: Array<{ email: string; subscribedAt: string }>;
@@ -57,6 +59,7 @@ function createInitialDb(): RuntimeDb {
     testimonials: [...defaultTestimonialsData],
     combos: [...defaultCombosData],
     customers: [],
+    adminEmployees: [],
     carts: {},
     inquiries: [],
     newsletterEmails: [],
@@ -102,6 +105,9 @@ export function readRuntimeDb(): RuntimeDb {
         : [...defaultCombosData],
       storeSettings: parsed.storeSettings,
       customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+      adminEmployees: Array.isArray(parsed.adminEmployees)
+        ? parsed.adminEmployees
+        : [],
       carts: parsed.carts ?? {},
       inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
       newsletterEmails: Array.isArray(parsed.newsletterEmails)

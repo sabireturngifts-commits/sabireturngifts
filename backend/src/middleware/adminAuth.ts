@@ -1,20 +1,55 @@
 import crypto from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { env } from "../config/env.js";
+import {
+  ADMIN_PERMISSION_KEYS,
+  type AdminPermissionKey,
+} from "../models/AdminEmployee.js";
+import {
+  getAdminEmployeeById,
+  verifyAdminEmployeeCredentials,
+} from "../services/adminEmployeeService.js";
 
 const ADMIN_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-function signToken(email: string): string {
-  const now = Date.now();
-  const payload = Buffer.from(
-    JSON.stringify({ email, iat: now, exp: now + ADMIN_TOKEN_TTL_MS }),
-    "utf8"
-  ).toString("base64url");
-  const sig = crypto
-    .createHmac("sha256", env.adminPassword)
-    .update(payload)
-    .digest("base64url");
-  return `${payload}.${sig}`;
+export interface AdminSessionUser {
+  id: string;
+  loginId: string;
+  name: string;
+  role: "master" | "employee";
+  position: string;
+  permissions: AdminPermissionKey[];
+}
+
+declare global {
+  namespace Express {
+    interface Request {
+      admin?: AdminSessionUser;
+    }
+  }
+}
+
+interface AdminTokenPayload {
+  sub: string;
+  loginId: string;
+  role: "master" | "employee";
+  iat: number;
+  exp: number;
+}
+
+function getSigningSecret(): string {
+  return crypto
+    .createHash("sha256")
+    .update(`${env.masterAdminPassword}:${env.adminPassword}:${env.customerAuthSecret}`)
+    .digest("hex");
+}
+
+function normalizeId(value: string): string {
+  return String(value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function hashForCompare(value: string): Buffer {
+  return crypto.createHash("sha256").update(value, "utf8").digest();
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -24,58 +59,133 @@ function safeEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function hashForCompare(value: string): Buffer {
-  return crypto.createHash("sha256").update(value, "utf8").digest();
-}
+function signToken(payloadData: {
+  sub: string;
+  loginId: string;
+  role: "master" | "employee";
+}): string {
+  const now = Date.now();
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: payloadData.sub,
+      loginId: payloadData.loginId,
+      role: payloadData.role,
+      iat: now,
+      exp: now + ADMIN_TOKEN_TTL_MS,
+    } satisfies AdminTokenPayload),
+    "utf8"
+  ).toString("base64url");
 
-function verifyToken(token: string): boolean {
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
-  const [payload, sig] = parts;
-  if (!payload || !sig) return false;
-
-  const expected = crypto
-    .createHmac("sha256", env.adminPassword)
+  const sig = crypto
+    .createHmac("sha256", getSigningSecret())
     .update(payload)
     .digest("base64url");
-  if (!safeEqual(sig, expected)) return false;
+
+  return `${payload}.${sig}`;
+}
+
+function verifyTokenPayload(token: string): AdminTokenPayload | null {
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  if (!payload || !sig) return null;
+
+  const expected = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(payload)
+    .digest("base64url");
+  if (!safeEqual(sig, expected)) return null;
 
   try {
-    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
-      exp?: number;
-      email?: string;
-    };
-    if (typeof parsed.exp === "number" && Date.now() > parsed.exp) {
-      return false;
+    const parsed = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8")
+    ) as Partial<AdminTokenPayload>;
+
+    if (typeof parsed.exp !== "number" || Date.now() > parsed.exp) {
+      return null;
     }
     if (
-      parsed.email &&
-      parsed.email.trim().toLowerCase() !== env.adminEmail.trim().toLowerCase()
+      !parsed.sub ||
+      !parsed.loginId ||
+      (parsed.role !== "master" && parsed.role !== "employee")
     ) {
-      return false;
+      return null;
     }
-    return true;
+    return parsed as AdminTokenPayload;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export function issueAdminToken(email: string, password: string): string | null {
-  const emailMatch = crypto.timingSafeEqual(
-    hashForCompare(email.trim().toLowerCase()),
-    hashForCompare(env.adminEmail.trim().toLowerCase())
+export async function issueAdminSession(
+  rawIdentifier: string,
+  password: string
+): Promise<{ token: string; admin: AdminSessionUser } | null> {
+  const identifier = normalizeId(rawIdentifier);
+  if (!identifier || !password) return null;
+
+  // 1. Check Master Admin credentials (SUBASH G / 561997 or configured env)
+  const masterIdMatch = crypto.timingSafeEqual(
+    hashForCompare(identifier),
+    hashForCompare(normalizeId(env.masterAdminId))
   );
-  const passwordMatch = crypto.timingSafeEqual(
+  const masterPassMatch = crypto.timingSafeEqual(
+    hashForCompare(password),
+    hashForCompare(env.masterAdminPassword)
+  );
+
+  // Also allow legacy ADMIN_EMAIL / ADMIN_PASSWORD as Master Admin fallback
+  const envEmailMatch = crypto.timingSafeEqual(
+    hashForCompare(identifier),
+    hashForCompare(normalizeId(env.adminEmail))
+  );
+  const envPassMatch = crypto.timingSafeEqual(
     hashForCompare(password),
     hashForCompare(env.adminPassword)
   );
-  if (!emailMatch || !passwordMatch) {
-    return null;
+
+  if ((masterIdMatch && masterPassMatch) || (envEmailMatch && envPassMatch)) {
+    const admin: AdminSessionUser = {
+      id: "master-admin",
+      loginId: env.masterAdminId,
+      name: env.masterAdminId,
+      role: "master",
+      position: "Master Admin",
+      permissions: [...ADMIN_PERMISSION_KEYS],
+    };
+    const token = signToken({
+      sub: admin.id,
+      loginId: admin.loginId,
+      role: "master",
+    });
+    return { token, admin };
   }
-  return signToken(email.trim().toLowerCase());
+
+  // 2. Check Sub-Admin / Employee credentials
+  const employee = await verifyAdminEmployeeCredentials(rawIdentifier, password);
+  if (!employee) return null;
+
+  const admin: AdminSessionUser = {
+    id: employee.id,
+    loginId: employee.loginId,
+    name: employee.name,
+    role: "employee",
+    position: employee.position,
+    permissions: employee.permissions,
+  };
+  const token = signToken({
+    sub: admin.id,
+    loginId: admin.loginId,
+    role: "employee",
+  });
+  return { token, admin };
 }
 
-export function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+export async function requireAdminAuth(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     res.status(401).json({ error: "Admin authentication required." });
@@ -83,10 +193,95 @@ export function requireAdminAuth(req: Request, res: Response, next: NextFunction
   }
 
   const token = authHeader.slice(7).trim();
-  if (!verifyToken(token)) {
+  const payload = verifyTokenPayload(token);
+  if (!payload) {
     res.status(401).json({ error: "Invalid or expired admin session." });
     return;
   }
 
+  if (payload.role === "master") {
+    req.admin = {
+      id: "master-admin",
+      loginId: env.masterAdminId,
+      name: env.masterAdminId,
+      role: "master",
+      position: "Master Admin",
+      permissions: [...ADMIN_PERMISSION_KEYS],
+    };
+    next();
+    return;
+  }
+
+  // Re-verify employee against live DB so deactivation or permission edits apply immediately
+  try {
+    const employee = await getAdminEmployeeById(payload.sub);
+    if (!employee || !employee.isActive) {
+      res.status(401).json({
+        error: "Your employee admin account is inactive or has been removed.",
+      });
+      return;
+    }
+
+    req.admin = {
+      id: employee.id,
+      loginId: employee.loginId,
+      name: employee.name,
+      role: "employee",
+      position: employee.position,
+      permissions: employee.permissions,
+    };
+    next();
+  } catch {
+    res.status(401).json({ error: "Could not verify admin session." });
+  }
+}
+
+export function requireMasterAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  if (!req.admin || req.admin.role !== "master") {
+    res.status(403).json({ error: "Master Admin access required." });
+    return;
+  }
   next();
+}
+
+export function requireAdminPermission(permission: AdminPermissionKey) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.admin) {
+      res.status(401).json({ error: "Admin authentication required." });
+      return;
+    }
+    if (
+      req.admin.role === "master" ||
+      req.admin.permissions.includes(permission)
+    ) {
+      next();
+      return;
+    }
+    res.status(403).json({
+      error: `Access denied: your account does not have '${permission}' permission.`,
+    });
+  };
+}
+
+export function requireAnyAdminPermission(permissions: AdminPermissionKey[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.admin) {
+      res.status(401).json({ error: "Admin authentication required." });
+      return;
+    }
+    if (
+      req.admin.role === "master" ||
+      permissions.some((p) => req.admin!.permissions.includes(p))
+    ) {
+      next();
+      return;
+    }
+    res.status(403).json({
+      error: "Access denied: insufficient dashboard permissions.",
+    });
+  };
 }

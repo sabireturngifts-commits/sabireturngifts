@@ -2,7 +2,19 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { Router } from "express";
 import multer from "multer";
-import { issueAdminToken, requireAdminAuth } from "../middleware/adminAuth.js";
+import {
+  issueAdminSession,
+  requireAdminAuth,
+  requireAdminPermission,
+  requireAnyAdminPermission,
+  requireMasterAdmin,
+} from "../middleware/adminAuth.js";
+import {
+  createAdminEmployee,
+  deleteAdminEmployee,
+  listAdminEmployees,
+  updateAdminEmployee,
+} from "../services/adminEmployeeService.js";
 import {
   createComboPreset,
   deleteComboPreset,
@@ -125,25 +137,100 @@ const uploadVideo = multer({
 
 export const adminRoutes = Router();
 
-adminRoutes.post("/admin/login", (req, res) => {
-  const email = String(req.body?.email ?? "");
-  const password = String(req.body?.password ?? "");
-  const token = issueAdminToken(email, password);
-  if (!token) {
-    res.status(401).json({ error: "Invalid administrator email or password." });
-    return;
+const param = (value: string | string[]): string =>
+  Array.isArray(value) ? (value[0] ?? "") : value;
+
+adminRoutes.post("/admin/login", async (req, res) => {
+  try {
+    const loginId = String(req.body?.loginId ?? req.body?.email ?? "");
+    const password = String(req.body?.password ?? "");
+    const session = await issueAdminSession(loginId, password);
+    if (!session) {
+      res.status(401).json({ error: "Invalid Admin ID or password." });
+      return;
+    }
+    res.json({
+      token: session.token,
+      email: session.admin.loginId,
+      admin: session.admin,
+    });
+  } catch (err) {
+    res.status(500).json({
+      error: err instanceof Error ? err.message : "Could not sign in.",
+    });
   }
-  res.json({ token, email });
 });
 
 adminRoutes.use("/admin", requireAdminAuth);
 
-adminRoutes.get("/admin/overview", async (_req, res) => {
+adminRoutes.get("/admin/me", (req, res) => {
+  res.json({ admin: req.admin });
+});
+
+// Master Admin Only — Employee / Sub-Admin Access Management
+adminRoutes.get("/admin/employees", requireMasterAdmin, async (_req, res) => {
+  try {
+    const employees = await listAdminEmployees();
+    res.json({ employees });
+  } catch (err) {
+    res.status(500).json({
+      error: err instanceof Error ? err.message : "Failed to load employees.",
+    });
+  }
+});
+
+adminRoutes.post("/admin/employees", requireMasterAdmin, async (req, res) => {
+  try {
+    const employee = await createAdminEmployee(
+      req.body ?? {},
+      req.admin?.loginId || "SUBASH G"
+    );
+    res.status(201).json({ employee });
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to create employee.",
+    });
+  }
+});
+
+adminRoutes.patch("/admin/employees/:id", requireMasterAdmin, async (req, res) => {
+  try {
+    const employee = await updateAdminEmployee(param(req.params.id), req.body ?? {});
+    res.json({ employee });
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to update employee.",
+    });
+  }
+});
+
+adminRoutes.delete("/admin/employees/:id", requireMasterAdmin, async (req, res) => {
+  try {
+    await deleteAdminEmployee(param(req.params.id));
+    res.json({ deleted: true });
+  } catch (err) {
+    res.status(404).json({
+      error: err instanceof Error ? err.message : "Employee not found.",
+    });
+  }
+});
+
+adminRoutes.get("/admin/overview", requireAdminPermission("overview"), async (_req, res) => {
   const overview = await getAdminOverview();
   res.json(overview);
 });
 
-adminRoutes.post("/admin/upload", (req, res) => {
+adminRoutes.post(
+  "/admin/upload",
+  requireAnyAdminPermission([
+    "banners",
+    "videos",
+    "products",
+    "categories",
+    "combos",
+    "testimonials",
+  ]),
+  (req, res) => {
   upload.single("image")(req, res, async (multerErr) => {
     if (multerErr) {
       res.status(400).json({
@@ -172,7 +259,7 @@ adminRoutes.post("/admin/upload", (req, res) => {
   });
 });
 
-adminRoutes.post("/admin/upload-video", (req, res) => {
+adminRoutes.post("/admin/upload-video", requireAdminPermission("videos"), (req, res) => {
   uploadVideo.single("video")(req, res, async (multerErr) => {
     if (multerErr) {
       res.status(400).json({
@@ -206,7 +293,7 @@ adminRoutes.post("/admin/upload-video", (req, res) => {
   });
 });
 
-adminRoutes.post("/admin/products", async (req, res) => {
+adminRoutes.post("/admin/products", requireAdminPermission("products"), async (req, res) => {
   try {
     const product = await createProduct(req.body ?? {});
     res.status(201).json({ product });
@@ -215,25 +302,25 @@ adminRoutes.post("/admin/products", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/products/:id", async (req, res) => {
+adminRoutes.patch("/admin/products/:id", requireAdminPermission("products"), async (req, res) => {
   try {
-    const product = await updateProduct(req.params.id, req.body ?? {});
+    const product = await updateProduct(param(req.params.id), req.body ?? {});
     res.json({ product });
   } catch (err) {
     res.status(400).json({ error: err instanceof Error ? err.message : "Failed to update product" });
   }
 });
 
-adminRoutes.delete("/admin/products/:id", async (req, res) => {
+adminRoutes.delete("/admin/products/:id", requireAdminPermission("products"), async (req, res) => {
   try {
-    await deleteProduct(req.params.id);
+    await deleteProduct(param(req.params.id));
     res.json({ deleted: true });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Product not found" });
   }
 });
 
-adminRoutes.post("/admin/products/bulk", async (req, res) => {
+adminRoutes.post("/admin/products/bulk", requireAdminPermission("bulk-import"), async (req, res) => {
   try {
     const items = req.body?.products;
     const result = await bulkImportProducts(items);
@@ -243,7 +330,7 @@ adminRoutes.post("/admin/products/bulk", async (req, res) => {
   }
 });
 
-adminRoutes.post("/admin/categories", async (req, res) => {
+adminRoutes.post("/admin/categories", requireAdminPermission("categories"), async (req, res) => {
   try {
     const category = await createMainCategory(req.body ?? {});
     res.status(201).json({ category });
@@ -252,19 +339,19 @@ adminRoutes.post("/admin/categories", async (req, res) => {
   }
 });
 
-adminRoutes.delete("/admin/categories/:slug", async (req, res) => {
+adminRoutes.delete("/admin/categories/:slug", requireAdminPermission("categories"), async (req, res) => {
   try {
-    await deleteMainCategory(req.params.slug);
+    await deleteMainCategory(param(req.params.slug));
     res.json({ deleted: true });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Category not found" });
   }
 });
 
-adminRoutes.post("/admin/categories/:slug/subcategories", async (req, res) => {
+adminRoutes.post("/admin/categories/:slug/subcategories", requireAdminPermission("categories"), async (req, res) => {
   try {
     const category = await addSubcategoryToCategory(
-      req.params.slug,
+      param(req.params.slug),
       String(req.body?.name ?? ""),
       req.body?.parentSubSlug ? String(req.body.parentSubSlug) : undefined
     );
@@ -274,11 +361,11 @@ adminRoutes.post("/admin/categories/:slug/subcategories", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/categories/:slug/subcategories/:subSlug", async (req, res) => {
+adminRoutes.patch("/admin/categories/:slug/subcategories/:subSlug", requireAdminPermission("categories"), async (req, res) => {
   try {
     const category = await updateSubcategoryInCategory(
-      req.params.slug,
-      req.params.subSlug,
+      param(req.params.slug),
+      param(req.params.subSlug),
       String(req.body?.name ?? "")
     );
     res.json({ category });
@@ -287,45 +374,45 @@ adminRoutes.patch("/admin/categories/:slug/subcategories/:subSlug", async (req, 
   }
 });
 
-adminRoutes.delete("/admin/categories/:slug/subcategories/:subSlug", async (req, res) => {
+adminRoutes.delete("/admin/categories/:slug/subcategories/:subSlug", requireAdminPermission("categories"), async (req, res) => {
   try {
-    const category = await deleteSubcategoryFromCategory(req.params.slug, req.params.subSlug);
+    const category = await deleteSubcategoryFromCategory(param(req.params.slug), param(req.params.subSlug));
     res.json({ category });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Sub-category not found" });
   }
 });
 
-adminRoutes.get("/admin/inquiries", async (_req, res) => {
+adminRoutes.get("/admin/inquiries", requireAdminPermission("inquiries"), async (_req, res) => {
   const inquiries = await getAllInquiries();
   res.json({ inquiries });
 });
 
-adminRoutes.patch("/admin/inquiries/:id", async (req, res) => {
+adminRoutes.patch("/admin/inquiries/:id", requireAdminPermission("inquiries"), async (req, res) => {
   try {
     const status = req.body?.status;
     if (!["received", "quoted", "confirmed", "completed"].includes(status)) {
       res.status(400).json({ error: "Invalid inquiry status." });
       return;
     }
-    const inquiry = await updateInquiryStatus(req.params.id, status);
+    const inquiry = await updateInquiryStatus(param(req.params.id), status);
     res.json({ inquiry });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Inquiry not found" });
   }
 });
 
-adminRoutes.get("/admin/newsletter", async (_req, res) => {
+adminRoutes.get("/admin/newsletter", requireAdminPermission("newsletter"), async (_req, res) => {
   const subscribers = await getAllNewsletterSubscribers();
   res.json({ subscribers });
 });
 
-adminRoutes.get("/admin/banners", async (_req, res) => {
+adminRoutes.get("/admin/banners", requireAdminPermission("banners"), async (_req, res) => {
   const banners = await getAllBannersAdmin();
   res.json({ banners });
 });
 
-adminRoutes.post("/admin/banners", async (req, res) => {
+adminRoutes.post("/admin/banners", requireAdminPermission("banners"), async (req, res) => {
   try {
     const banner = await createBanner(req.body ?? {});
     res.status(201).json({ banner });
@@ -334,30 +421,30 @@ adminRoutes.post("/admin/banners", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/banners/:id", async (req, res) => {
+adminRoutes.patch("/admin/banners/:id", requireAdminPermission("banners"), async (req, res) => {
   try {
-    const banner = await updateBanner(req.params.id, req.body ?? {});
+    const banner = await updateBanner(param(req.params.id), req.body ?? {});
     res.json({ banner });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Banner not found" });
   }
 });
 
-adminRoutes.delete("/admin/banners/:id", async (req, res) => {
+adminRoutes.delete("/admin/banners/:id", requireAdminPermission("banners"), async (req, res) => {
   try {
-    await deleteBanner(req.params.id);
+    await deleteBanner(param(req.params.id));
     res.json({ deleted: true });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Banner not found" });
   }
 });
 
-adminRoutes.get("/admin/announcements", async (_req, res) => {
+adminRoutes.get("/admin/announcements", requireAdminPermission("announcements"), async (_req, res) => {
   const announcements = await getAllAnnouncementsAdmin();
   res.json({ announcements });
 });
 
-adminRoutes.post("/admin/announcements", async (req, res) => {
+adminRoutes.post("/admin/announcements", requireAdminPermission("announcements"), async (req, res) => {
   try {
     const announcement = await createAnnouncement(req.body ?? {});
     res.status(201).json({ announcement });
@@ -368,9 +455,9 @@ adminRoutes.post("/admin/announcements", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/announcements/:id", async (req, res) => {
+adminRoutes.patch("/admin/announcements/:id", requireAdminPermission("announcements"), async (req, res) => {
   try {
-    const announcement = await updateAnnouncement(req.params.id, req.body ?? {});
+    const announcement = await updateAnnouncement(param(req.params.id), req.body ?? {});
     res.json({ announcement });
   } catch (err) {
     res.status(404).json({
@@ -379,9 +466,9 @@ adminRoutes.patch("/admin/announcements/:id", async (req, res) => {
   }
 });
 
-adminRoutes.delete("/admin/announcements/:id", async (req, res) => {
+adminRoutes.delete("/admin/announcements/:id", requireAdminPermission("announcements"), async (req, res) => {
   try {
-    await deleteAnnouncement(req.params.id);
+    await deleteAnnouncement(param(req.params.id));
     res.json({ deleted: true });
   } catch (err) {
     res.status(404).json({
@@ -390,21 +477,21 @@ adminRoutes.delete("/admin/announcements/:id", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/categories/:slug", async (req, res) => {
+adminRoutes.patch("/admin/categories/:slug", requireAdminPermission("categories"), async (req, res) => {
   try {
-    const category = await updateCategoryDetails(req.params.slug, req.body ?? {});
+    const category = await updateCategoryDetails(param(req.params.slug), req.body ?? {});
     res.json({ category });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Category not found" });
   }
 });
 
-adminRoutes.get("/admin/videos", async (_req, res) => {
+adminRoutes.get("/admin/videos", requireAdminPermission("videos"), async (_req, res) => {
   const videos = await getAllVideosAdmin();
   res.json({ videos });
 });
 
-adminRoutes.post("/admin/videos", async (req, res) => {
+adminRoutes.post("/admin/videos", requireAdminPermission("videos"), async (req, res) => {
   try {
     const video = await createVideoReel(req.body ?? {});
     res.status(201).json({ video });
@@ -413,30 +500,30 @@ adminRoutes.post("/admin/videos", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/videos/:id", async (req, res) => {
+adminRoutes.patch("/admin/videos/:id", requireAdminPermission("videos"), async (req, res) => {
   try {
-    const video = await updateVideoReel(req.params.id, req.body ?? {});
+    const video = await updateVideoReel(param(req.params.id), req.body ?? {});
     res.json({ video });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Video reel not found" });
   }
 });
 
-adminRoutes.delete("/admin/videos/:id", async (req, res) => {
+adminRoutes.delete("/admin/videos/:id", requireAdminPermission("videos"), async (req, res) => {
   try {
-    await deleteVideoReel(req.params.id);
+    await deleteVideoReel(param(req.params.id));
     res.json({ deleted: true });
   } catch (err) {
     res.status(404).json({ error: err instanceof Error ? err.message : "Video reel not found" });
   }
 });
 
-adminRoutes.get("/admin/testimonials", async (_req, res) => {
+adminRoutes.get("/admin/testimonials", requireAdminPermission("testimonials"), async (_req, res) => {
   const testimonials = await getAllTestimonialsAdmin();
   res.json({ testimonials });
 });
 
-adminRoutes.post("/admin/testimonials", async (req, res) => {
+adminRoutes.post("/admin/testimonials", requireAdminPermission("testimonials"), async (req, res) => {
   try {
     const testimonial = await createTestimonial(req.body ?? {});
     res.status(201).json({ testimonial });
@@ -447,9 +534,9 @@ adminRoutes.post("/admin/testimonials", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/testimonials/:id", async (req, res) => {
+adminRoutes.patch("/admin/testimonials/:id", requireAdminPermission("testimonials"), async (req, res) => {
   try {
-    const testimonial = await updateTestimonial(req.params.id, req.body ?? {});
+    const testimonial = await updateTestimonial(param(req.params.id), req.body ?? {});
     res.json({ testimonial });
   } catch (err) {
     res.status(404).json({
@@ -458,9 +545,9 @@ adminRoutes.patch("/admin/testimonials/:id", async (req, res) => {
   }
 });
 
-adminRoutes.delete("/admin/testimonials/:id", async (req, res) => {
+adminRoutes.delete("/admin/testimonials/:id", requireAdminPermission("testimonials"), async (req, res) => {
   try {
-    await deleteTestimonial(req.params.id);
+    await deleteTestimonial(param(req.params.id));
     res.json({ deleted: true });
   } catch (err) {
     res.status(404).json({
@@ -469,9 +556,9 @@ adminRoutes.delete("/admin/testimonials/:id", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/inventory/:sku", async (req, res) => {
+adminRoutes.patch("/admin/inventory/:sku", requireAdminPermission("inventory"), async (req, res) => {
   try {
-    const product = await updateInventoryBySku(req.params.sku, req.body ?? {});
+    const product = await updateInventoryBySku(param(req.params.sku), req.body ?? {});
     res.json({ product });
   } catch (err) {
     res.status(404).json({
@@ -480,7 +567,7 @@ adminRoutes.patch("/admin/inventory/:sku", async (req, res) => {
   }
 });
 
-adminRoutes.post("/admin/inventory/bulk", async (req, res) => {
+adminRoutes.post("/admin/inventory/bulk", requireAdminPermission("inventory"), async (req, res) => {
   try {
     const rows = Array.isArray(req.body?.items) ? req.body.items : [];
     const result = await bulkUpdateInventoryBySku(rows);
@@ -492,7 +579,7 @@ adminRoutes.post("/admin/inventory/bulk", async (req, res) => {
   }
 });
 
-adminRoutes.post("/admin/categories/reorder", async (req, res) => {
+adminRoutes.post("/admin/categories/reorder", requireAdminPermission("categories"), async (req, res) => {
   try {
     const orderedSlugs = Array.isArray(req.body?.orderedSlugs)
       ? req.body.orderedSlugs.map(String)
@@ -506,7 +593,7 @@ adminRoutes.post("/admin/categories/reorder", async (req, res) => {
   }
 });
 
-adminRoutes.post("/admin/products/reorder", async (req, res) => {
+adminRoutes.post("/admin/products/reorder", requireAdminPermission("products"), async (req, res) => {
   try {
     const orderedIds = Array.isArray(req.body?.orderedIds)
       ? req.body.orderedIds.map(String)
@@ -520,7 +607,7 @@ adminRoutes.post("/admin/products/reorder", async (req, res) => {
   }
 });
 
-adminRoutes.get("/admin/customers", async (_req, res) => {
+adminRoutes.get("/admin/customers", requireAdminPermission("customers"), async (_req, res) => {
   try {
     const result = await getAllCustomersAdmin();
     res.json(result);
@@ -531,7 +618,7 @@ adminRoutes.get("/admin/customers", async (_req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/customers/:customerId/orders/:orderId", async (req, res) => {
+adminRoutes.patch("/admin/customers/:customerId/orders/:orderId", requireAdminPermission("customers"), async (req, res) => {
   try {
     const status = String(req.body?.status ?? "received") as
       | "received"
@@ -539,8 +626,8 @@ adminRoutes.patch("/admin/customers/:customerId/orders/:orderId", async (req, re
       | "confirmed"
       | "completed";
     const customer = await updateCustomerOrderStatusAdmin(
-      req.params.customerId,
-      req.params.orderId,
+      param(req.params.customerId),
+      param(req.params.orderId),
       status
     );
     res.json({ customer });
@@ -551,12 +638,12 @@ adminRoutes.patch("/admin/customers/:customerId/orders/:orderId", async (req, re
   }
 });
 
-adminRoutes.get("/admin/settings", async (_req, res) => {
+adminRoutes.get("/admin/settings", requireAdminPermission("overview"), async (_req, res) => {
   const settings = await getStoreSettings();
   res.json({ settings });
 });
 
-adminRoutes.patch("/admin/settings", async (req, res) => {
+adminRoutes.patch("/admin/settings", requireAdminPermission("overview"), async (req, res) => {
   try {
     const settings = await updateStoreSettings(req.body ?? {});
     res.json({ settings });
@@ -567,12 +654,12 @@ adminRoutes.patch("/admin/settings", async (req, res) => {
   }
 });
 
-adminRoutes.get("/admin/combos", async (_req, res) => {
+adminRoutes.get("/admin/combos", requireAdminPermission("combos"), async (_req, res) => {
   const combos = await getAllCombosAdmin();
   res.json({ combos });
 });
 
-adminRoutes.post("/admin/combos", async (req, res) => {
+adminRoutes.post("/admin/combos", requireAdminPermission("combos"), async (req, res) => {
   try {
     const combo = await createComboPreset(req.body ?? {});
     res.status(201).json({ combo });
@@ -583,9 +670,9 @@ adminRoutes.post("/admin/combos", async (req, res) => {
   }
 });
 
-adminRoutes.patch("/admin/combos/:id", async (req, res) => {
+adminRoutes.patch("/admin/combos/:id", requireAdminPermission("combos"), async (req, res) => {
   try {
-    const combo = await updateComboPreset(req.params.id, req.body ?? {});
+    const combo = await updateComboPreset(param(req.params.id), req.body ?? {});
     res.json({ combo });
   } catch (err) {
     res.status(404).json({
@@ -594,9 +681,9 @@ adminRoutes.patch("/admin/combos/:id", async (req, res) => {
   }
 });
 
-adminRoutes.delete("/admin/combos/:id", async (req, res) => {
+adminRoutes.delete("/admin/combos/:id", requireAdminPermission("combos"), async (req, res) => {
   try {
-    await deleteComboPreset(req.params.id);
+    await deleteComboPreset(param(req.params.id));
     res.json({ deleted: true });
   } catch (err) {
     res.status(404).json({

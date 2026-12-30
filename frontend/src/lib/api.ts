@@ -1,7 +1,10 @@
 import type {
   AdminCustomerRecord,
   AdminCustomersSummary,
+  AdminEmployeeRecord,
   AdminOverview,
+  AdminPermissionKey,
+  AdminSessionUser,
   AnnouncementItem,
   Banner,
   BulkInquiryPayload,
@@ -188,15 +191,61 @@ export const api = {
       body: JSON.stringify({ email }),
     }),
 
-  // Admin API
-  adminLogin: async (email: string, password: string) => {
-    const res = await request<{ token: string; email: string }>("/admin/login", {
+  // Admin API (Master Admin & Employee Sub-Admin)
+  adminLogin: async (loginId: string, password: string) => {
+    const res = await request<{
+      token: string;
+      email: string;
+      admin: AdminSessionUser;
+    }>("/admin/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ loginId, email: loginId, password }),
     });
     setStoredAdminToken(res.token);
     return res;
   },
+
+  getAdminMe: () => request<{ admin: AdminSessionUser }>("/admin/me"),
+
+  getAdminEmployees: () =>
+    request<{ employees: AdminEmployeeRecord[] }>("/admin/employees"),
+
+  createAdminEmployee: (payload: {
+    name: string;
+    loginId: string;
+    position: string;
+    password: string;
+    permissions: AdminPermissionKey[];
+    isActive?: boolean;
+  }) =>
+    request<{ employee: AdminEmployeeRecord }>("/admin/employees", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateAdminEmployee: (
+    id: string,
+    payload: {
+      name?: string;
+      loginId?: string;
+      position?: string;
+      password?: string;
+      permissions?: AdminPermissionKey[];
+      isActive?: boolean;
+    }
+  ) =>
+    request<{ employee: AdminEmployeeRecord }>(
+      `/admin/employees/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  deleteAdminEmployee: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/employees/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 
   getAdminOverview: () => request<AdminOverview>("/admin/overview"),
 
